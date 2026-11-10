@@ -42,3 +42,7 @@ blanket/refs/*
 blanket/damage/runs/**/*.h5
 blanket/damage/runs/**/*.npz
 blanket/damage/runs/**/model.xml
+
+# exhaust/: public inputs, re-fetched by exhaust/fetch_refs.sh
+exhaust/refs/
+exhaust/cfs/

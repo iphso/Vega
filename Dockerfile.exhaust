@@ -1,0 +1,10 @@
+# Tokamak heat exhaust: reproduces CFS's ARC exhaust analysis (Eich & Body 2026,
+# Zenodo 18869845) with its pinned stack (cfspopcon, extended-lengyel, radas),
+# and hosts our own Python references for the StoneLab exhaust solvers.
+FROM python:3.12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends git build-essential gfortran \
+    && rm -rf /var/lib/apt/lists/*
+COPY exhaust/cfs/requirements.txt /tmp/cfs-requirements.txt
+RUN pip install --no-cache-dir -r /tmp/cfs-requirements.txt
+WORKDIR /work
+ENV MPLBACKEND=Agg HOME=/tmp

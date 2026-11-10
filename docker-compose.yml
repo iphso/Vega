@@ -270,3 +270,14 @@ services:
 volumes:
   hf-cache:
   viewer-node-modules:
+
+  exhaust:
+    # Tokamak heat exhaust (exhaust/): CFS ARC reproduction + our references.
+    build:
+      context: .
+      dockerfile: Dockerfile.exhaust
+    user: "${UID:-1001}:${GID:-1001}"
+    volumes:
+      - ./exhaust:/work/exhaust
+    working_dir: /work/exhaust
+    entrypoint: ["python3"]
