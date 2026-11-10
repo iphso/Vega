@@ -8,3 +8,5 @@ COPY exhaust/cfs/requirements.txt /tmp/cfs-requirements.txt
 RUN pip install --no-cache-dir -r /tmp/cfs-requirements.txt
 WORKDIR /work
 ENV MPLBACKEND=Agg HOME=/tmp
+# extended_lengyel creates site-packages/output on import; let the non-root user write it.
+RUN mkdir -p /usr/local/lib/python3.12/site-packages/output && chmod 777 /usr/local/lib/python3.12/site-packages/output
