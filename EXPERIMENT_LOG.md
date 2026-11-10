@@ -2624,3 +2624,41 @@ Needed regardless: adaptive resolution that follows the front (moving mesh or eq
 - Cold diffusive neutrals overstate CX losses.
 - First-order convection.
 - The cold region has no cross-field loss, so it fills to n of about 5e21.
+
+### Exhaust: adaptive grid. The cliff and staircase were a resolution artifact (2026-11-10)
+
+**Built** in StoneLab numeric/adapt1d.ts:
+- `equidistribute`: monitor equidistribution with smoothing and a soft neighbour-ratio target.
+- `remapConservative`: minmod piecewise-linear, volume (A) weighted; exact integrals, positivity kept.
+
+**Leg1D:**
+- `monitor()`: gradients of ln T, ln n and ln n0, plus radiation.
+- `regrid()`.
+- `solveAdaptive()`: regrids DURING the pseudo-time march, every 25 steps, if the ideal grid has drifted by more than 1.5 cells. Converged when T_t is within 1% and the front within max(5 cm, 2%) between cycles.
+
+**Failure modes found on the way:**
+1. Smoothing the monitor until a hard ratio of 1.25 holds flattens it back to uniform. The ratio is now soft (30 extra passes).
+2. Runaway refinement into the first-order sheath layer: each regrid halved the last cell (9 mm, then 1 mm, then 0.2 mm), and then Newton failed. Fixed by flooring the gradient length at 2 cm.
+3. Regridding only at steady state chases a front that moves when it is resolved. The fix is to regrid during the march.
+
+**Result, uniform tube** (L = 182.6 m, q_u = 6.6 GW/m2, n_u = 1e20; scripts/exhaust/leg-adapt-check.ts):
+
+| c_Ar | front, 160 cells | front, 320 cells |
+|---|---|---|
+| 2.20% | 10.0 m | 11.8 m |
+| 2.22% | 11.6 m | 14.8 m |
+| 2.25% | 14.1 m | 16.8 m |
+| 2.30% | 18.5 m | — |
+| 2.40% | 26.6 m | — |
+
+- The 5 to 50 eV front width is 0.31 to 0.34 m at both resolutions, over 22 to 71 cells.
+- Converged points close energy to 1e-9 and particles to 1e-16. Some first attempts did not converge (energy residual 1e-2 / 5e-4); they are flagged.
+- The front now moves CONTINUOUSLY and monotonically with c_Ar.
+- The front is steep in c_Ar (about 100 m per 1% absolute), so a 3 m gap between resolutions is about 0.03% absolute (1.5% relative) in the c_Ar needed for a given front height.
+- For comparison, a fixed grid at the same point put the front at 75 m (target-packed, 200 cells) and the static adaptive grid at 56 m.
+
+**Conclusion:** EVERY earlier front result (the "cliff", the 7-9 m staircase, the large hysteresis, the ARC vs uniform onset shift) came from a radiation front about 0.3 m wide sitting in one cell. Those numbers are retracted. The ARC vs uniform comparison is being redone in the explorer bake.
+
+**Explorer bake started** (StoneLab apps/exhaust/public/data/bake; scripts/exhaust/bake-explorer.ts, 26 workers):
+- 8 tubes (0.3 to 5.5 mm), ARC and uniform, P_sep in {80, 120, 160} MW, n_sep in {0.7, 1.0, 1.3}e20.
+- 16-point c_Ar ladder from 0 to 6%; ramp-up continuation, 160 adaptive cells.
