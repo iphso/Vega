@@ -2587,3 +2587,40 @@ Fixtures come from CFS's own pipeline: exhaust/ref/export_xlengyel.py, run with 
 - StoneLab commit: see the git log after 5aacb8a.
 
 **What this enables:** full operating-space maps (P_sep x n_sep x I_p x b_div x f_mom) and uncertainty propagation in the browser. In particular, b_div (assumed 4; the cited scalings give 1.8 to 5.4) and the Kallenbach fits can be sampled, instead of the paper's 1-D scans.
+
+### Exhaust: Leg1D, first detachment scans, and a resolution problem (2026-11-10)
+
+**Leg1D (StoneLab edge/, 4748234).** An SD1D-class model with a Bohm ghost cell. Without the ghost cell, the cell-centred velocity reversed near the target and charge-exchange friction pushed the plasma the wrong way. Checks:
+- Conservation to 1e-17 for particles and 4e-11 for energy (the v dp/ds flow work is reported separately).
+- Upstream T within 0.8% of the two-point model.
+- Rates from radas (OpenADAS): SCD, ACD, CCD, PLT and PRB for D, plus argon L_z(T, n_e).
+- The allocation-free bicubic gave a 10x speedup (66 s to 6 s per ARC-like solve).
+
+**Argon scan, 120 m uniform tube** (q_u = 6.6 GW/m2, n_u = 1e20, ion mass 2.5): attached down to T_t of about 23 eV at 2.48%, with an abrupt detachment between 2.48% and 2.85%. Extended Lengyel with b = 1, power entering at the OMP and its own q (5.6 GW/m2) gives onset at 2.14%. The two models are consistent.
+
+**Front continuation** (scripts/exhaust/leg-front.ts; L = 182.6 m; argon ramp with adaptive steps):
+
+| Run | Last attached | First detached state | End of scan |
+|---|---|---|---|
+| Uniform tube, 200 cells | 8.1 eV at 1.755% | front at 48 m at 1.757% | front about 96 m at 2.95% |
+| Uniform tube, 400 cells | 1.849% (front 0.13 m) | front at 47 m at 1.861% | 81 m at 2.56% |
+| ARC traced tube, 400 cells | about 2.1% | front at 34 m at 2.13% | 63 m at 3.08% |
+
+- ARC tube: A ~ 1/B with B_x/B_t = 1.25, so the DLS window is about 1.57x in c_z. The ARC leg delays onset by about 14% in c_z and keeps the front lower.
+- Both geometries show a cliff, with no states between a front at about 0.1 m and about 30 m.
+- After the cliff, the front advances as a STAIRCASE: about 0.01 m per step, then jumps of about 7 m at 400 cells and about 9 m at 200 cells.
+- The 200-cell ARC run was killed by its timeout; its output was lost because it was piped through tail.
+
+**Diagnosis: the radiation front is under-resolved.** Detached profile at 2.2%, uniform tube, 200 cells:
+- T goes 2.6, 7.0, 65 eV over about 3 m.
+- The argon radiation peak (2.65e9 W/m3) sits in ONE 1.1 m cell.
+- Behind the front is a 75 m stagnant cold region (2.14 eV, n up to 4.8e21, v/c_s about 0.001).
+- The grid packing puts resolution at the target, while the front sits 75 m upstream.
+- From that state: 2.2% to 2.3% moves the front by 0.08 m; 2.4% jumps it 8 m.
+
+The staircase is grid pinning. The size of the cliff is also not trustworthy until the front is resolved. Test running: interpolate onto a uniform 1600-cell grid (0.11 m) and step c_z in small increments.
+
+Needed regardless: adaptive resolution that follows the front (moving mesh or equidistribution), as a generic numeric/ capability. Also known model limits:
+- Cold diffusive neutrals overstate CX losses.
+- First-order convection.
+- The cold region has no cross-field loss, so it fills to n of about 5e21.
