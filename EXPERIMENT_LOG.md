@@ -2515,3 +2515,32 @@ Docker service `exhaust` (Dockerfile.exhaust) installs CFS's pinned requirements
 1. Run CFS's analysis in Docker and reconcile.
 2. Port the two-point model and extended Lengyel model into StoneLab as a reference.
 3. Build a 1-D time-dependent leg model (SD1D/DIV1D class) on the field-line geometry, using the existing sparse/implicit machinery (ehd/sparse, wasm-compute-kit). Validate it on published TCV / MAST-U front-position data and the AUG detachment-onset scaling.
+
+### Exhaust: CFS analysis reproduced exactly (2026-11-10)
+
+Ran with `exhaust/cfs_run_all.sh`: `docker run --network none` on image vega-exhaust-exhaust. Compose can't create networks on this host ("all predefined address pools have been fully subnetted").
+- Run it as root and chown the outputs, or rebuild. Dockerfile.exhaust now pre-creates extended_lengyel's site-packages/output, which it writes on import.
+
+**Result:** all five .tex outputs are **byte-identical** to the shipped output/ (kept as output_shipped/): results, detachment_onset, machine_table, nomenclature, custom_commands. Table 2 reproduces:
+
+| Ip (MA) | c_Ar (%) | f_rad (%) | lambda_q (mm) | p_div (Pa) | alpha_t |
+|---|---|---|---|---|---|
+| 12 | 0.9 | 93 | 0.72 | 21 | 0.21 |
+| 11 | 0.65 | 92 | 0.81 | 23 | 0.25 |
+| 10 | 0.32 | 89 | 0.97 | 28 | 0.32 |
+
+**Field-line reconciliation** with the StoneLab tracer from CFS's own start point. CFS's script starts at the max-Bpol point (5.443, -0.919), not the outboard midplane.
+
+| Quantity | StoneLab | CFS |
+|---|---|---|
+| L total | 177.97 m | 177.91 m |
+| L at the lowest point | 163.89 m | 163.90 m |
+| L at the min-R point | 56.39 m | 57.76 m |
+| Strike point | (4.9928, -3.4958) | (4.9912, -3.4970) |
+
+- The min-R point is a flat extremum on their 1000x1001 contour, so it's the noisiest of these landmarks.
+- psiN at OMP+1 mm: 1.0012099 vs 1.0012052.
+- The script gives L_div = 120 m and L = 178 m; the paper's prose says 123 m and 170 m (probably an earlier trace).
+- The paper's analysis uses 120 m total / 73 m leg / 47 m main-chamber in arc_parameters.yml, not the trace.
+
+Regression test: StoneLab 38f3df1.
