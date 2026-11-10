@@ -2544,3 +2544,46 @@ Ran with `exhaust/cfs_run_all.sh`: `docker run --network none` on image vega-exh
 - The paper's analysis uses 120 m total / 73 m leg / 47 m main-chamber in arc_parameters.yml, not the trace.
 
 Regression test: StoneLab 38f3df1.
+
+### Exhaust: extended Lengyel in StoneLab, on CPU (float64) and WebGPU (2026-11-10)
+
+Fixtures come from CFS's own pipeline: exhaust/ref/export_xlengyel.py, run with `docker run --network none`; outputs go to exhaust/out/.
+- Contents:
+  - radas tables for Ar, Ne, H and D.
+  - Every dataset variable for 253 points: nominal; I_p 11 and 10 MA; n_sep scan (50 points); P_sep scan (50 points); b_div scan for each of 3 I_p (150 points).
+- Nominal result: c_Ar 0.904562%, f_rad 92.853%, lambda_q 0.71837 mm, p_div 20.558 Pa, T_sep 275.02 eV, alpha_t 0.21134.
+
+**StoneLab (branch exhaust):** new core modules, not one-offs.
+- `atomic/`: radas L_z and <Z> at a reference n_e (linear in n_e, like xarray .interp). L_INT is computed as the exact integral of the not-a-knot spline of L_z sqrt(T). Zero outside the table, matching FITPACK splint.
+- `plasma/`:
+  - Formulary (CODATA 2018).
+  - 0-D shaping (q*, q_cyl, average B_p).
+  - extendedLengyel: a line-for-line port of run_extended_lengyel_model_with_S_Zeff_and_alphat_correction plus its pre and post steps.
+  - arcV3A preset, with CFS's 12 MA / I_p connection-length scaling.
+
+**float64 port (5aacb8a):**
+- Every pipeline variable matches on all 253 points to < 2e-9 relative.
+- The residual is consistent with mu_0: pint uses 4 pi e-7, scipy uses CODATA.
+- 0.39 ms per point in node, vs about 100 ms per point for CFS's Python.
+
+**WebGPU port (LengyelBatch, WGSL f32):**
+- One operating point per invocation.
+- Per-point inputs: P_sep, n_sep, I_p, b, L, L_xpt, f_mom, B0.
+- Fixed per batch: shape and the impurity mix (up to 4 seed and 4 fixed species, weighted).
+- f32 range handling:
+  - Constants with e^4/eps0^2, m_i/e and the D2 flux-to-pressure factor are folded on the CPU in f64.
+  - The Lengyel balance runs in n20, GW/m2 and L_INT*1e22 units. In SI, k*L_INT is about 1e48 * 1e-28, which f32 can't hold.
+- WGSL rejects NaN literals, so the host masks c_z <= 0 to NaN.
+
+**GPU vs float64:**
+- About 1e-6 relative on the three ARC table-2 points.
+- Over 4096 random points (I_p 9-13 MA, P_sep 60-200 MW, n_sep 0.6-1.6e20, b 1.5-7.5, f_mom 0.3-0.7, B 10-12 T, Ar seed + 0.2% Ne fixed): worst c_z 4.6e-4, p_div 6.7e-6, alpha_t 3.4e-6, T_sep 8.9e-7.
+- 210 of those points are unreachable (c_z <= 0) on both CPU and GPU.
+
+**Throughput (RTX, node Dawn):**
+- 1,048,576 points in 84 ms including upload and readback: 12.5 M points/s.
+- 65k points in 6 ms.
+- Tests: test/plasma (CPU, 253 points) and test/plasma/gpu.
+- StoneLab commit: see the git log after 5aacb8a.
+
+**What this enables:** full operating-space maps (P_sep x n_sep x I_p x b_div x f_mom) and uncertainty propagation in the browser. In particular, b_div (assumed 4; the cited scalings give 1.8 to 5.4) and the Kallenbach fits can be sampled, instead of the paper's 1-D scans.
