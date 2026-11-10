@@ -267,10 +267,6 @@ services:
       - ./scripts:/work/scripts
     working_dir: /work
 
-volumes:
-  hf-cache:
-  viewer-node-modules:
-
   exhaust:
     # Tokamak heat exhaust (exhaust/): CFS ARC reproduction + our references.
     build:
@@ -281,3 +277,7 @@ volumes:
       - ./exhaust:/work/exhaust
     working_dir: /work/exhaust
     entrypoint: ["python3"]
+
+volumes:
+  hf-cache:
+  viewer-node-modules:
