@@ -78,8 +78,10 @@ function massWeights(diam, mmd, gsd) {
   return diam.map((_, i) => cdf(edges[i + 1]) - cdf(edges[i]));
 }
 function sparkV(gap, pol) { const gc = gap * 100; return 1e3 * (pol > 0 ? 4.5 : 8.0) * (1 + 1 / Math.sqrt(gc)) * gc; }
-function from3D(rows, I_uA, kV, dpPitch, c) {
-  const Q = TABBED.air_flow_m3_s, w = waterIn(Q, c), wt = massWeights(rows.map(q => q.d_um), c.mist_mmd_um, c.mist_gsd);
+// the ring's fan flow: designs saved before the control existed (and the 130 m^3/h default) carry no key
+const tabQ = d => d.air_flow_m3_s ?? TABBED.air_flow_m3_s;
+function from3D(rows, I_uA, kV, dpPitch, c, Q = TABBED.air_flow_m3_s) {
+  const w = waterIn(Q, c), wt = massWeights(rows.map(q => q.d_um), c.mist_mmd_um, c.mist_gsd);
   const mistCap = rows.reduce((a, q, i) => a + wt[i] * Math.max(0, q.reduction), 0), capLh = mistCap * w.mist;
   const elec = TABBED.plates * I_uA * 1e-6 * kV * 1e3, dp = dpPitch * TABBED.plates, fan = dp * Q / 0.6;
   return metric(capLh / (w.vapor + w.mist), capLh, elec + fan, dp, 1 - kV * 1e3 / sparkV(TABBED.tube_diameter_m / 2 - TABBED.tipApexR, 1),
@@ -331,25 +333,32 @@ async function run3D(x, d, tier) {
   running[key] = { frac: 0.03, note: "starting" }; render();
   try {
     await d3init();
-    const fl = leanKey(d), base = "pre:off" + fl;
-    let flow, field, I_uA;
+    const fl = leanKey(d), Q = tabQ(d), f = Q / TABBED.air_flow_m3_s, U = Q / (Math.PI * (TABBED.tube_diameter_m / 2) ** 2);
+    let base = "pre:off" + fl, flow, field, I_uA;
     running[key].frac = 0.1;
     const tip = await d3call("tip", { rTip: String(d.tip_radius_mm), kV: [d.corona_voltage_kV], fieldKV: d.corona_voltage_kV }, note);
     I_uA = tip.rows[0]?.I_uA ?? 0;
     d3owner.tip = rkey(x, d) + "|" + dk;
+    // quick: the precomputed 130 m^3/h flows, rescaled to this fan flow (rescaleFlow in device3d.ts)
     if (tier === "3dq") { flow = "pre:on" + fl; field = "tip"; }
     else {
       running[key].frac = 0.2; note("LES");
-      const r = await d3call("les", { kV: d.corona_voltage_kV, rTip: String(d.tip_radius_mm), flip: !!fl, tEnd: 2.5, statsStart: 0.5 }, s => { const m = /t=([\d.]+)/.exec(s); if (m) running[key].frac = 0.2 + 0.7 * Math.min(1, +m[1] / 2.5); note(s.slice(0, 60)); });
+      const r = await d3call("les", { kV: d.corona_voltage_kV, rTip: String(d.tip_radius_mm), flip: !!fl, tEnd: 2.5, statsStart: 0.5, ...(f !== 1 ? { U } : {}) }, s => { const m = /t=([\d.]+)/.exec(s); if (m) running[key].frac = 0.2 + 0.7 * Math.min(1, +m[1] / 2.5); note(s.slice(0, 60)); });
       flow = r.flowKey; field = r.fieldKey || "tip"; if (r.summary.ehd) I_uA = r.summary.ehd.I_uA;
       d3owner[flow] = d3owner[field] = rkey(x, d) + "|" + dk;
       lesRuns[rkey(x, d)] = r.summary;
     }
     running[key].frac = 0.92; note("capture");
-    await d3load([...new Set([flow, base].filter(k => k.startsWith("pre:")).map(k => k.slice(4)))]);
-    const cap = await d3call("mist", { field, flow, baseline: base, perClass: 20000, inertia: "none" }, note);
-    const dpPitch = tier === "3df" ? lesRuns[rkey(x, d)].dp_per_pitch_Pa : REF_DP["on" + fl];
-    const v = { cond: ck, dk, m: from3D(cap.rows, I_uA, d.corona_voltage_kV, dpPitch, cond), at: Date.now(), by: "", secs: (performance.now() - t0) / 1e3,
+    await d3load(["off" + fl, ...(tier === "3dq" ? ["on" + fl] : [])]);
+    if (f !== 1) {
+      base = (await d3call("rescale", { off: base, f, name: "q:off" + fl })).flowKey;
+      if (tier === "3dq") flow = (await d3call("rescale", { off: "pre:off" + fl, on: flow, f, name: "q:on" + fl })).flowKey;
+      d3owner[flow] = d3owner[base] = rkey(x, d) + "|" + dk;
+    }
+    const cap = await d3call("mist", { field, flow, baseline: base, perClass: 20000, inertia: "none", U }, note);
+    // quick: plate drag ~ U^2 on the corona-off drop, the corona's push held as at 130 m^3/h
+    const dpPitch = tier === "3df" ? lesRuns[rkey(x, d)].dp_per_pitch_Pa : REF_DP["off" + fl] * f * f + REF_DP["on" + fl] - REF_DP["off" + fl];
+    const v = { cond: ck, dk, m: from3D(cap.rows, I_uA, d.corona_voltage_kV, dpPitch, cond, Q), at: Date.now(), by: "", secs: (performance.now() - t0) / 1e3,
       bySize: cap.rows.map(q => [q.d_um, q.reduction]), view: { flow, field } };
     resOf(x, d)[tier] = v;
     if (rkey(x, d) === x.id) putResult(x.id, tier, v);
@@ -488,17 +497,18 @@ const TAB_P = [
   { g: "Electrode", k: "tip_radius_mm", n: "Tip radius", u: "mm", opts: [[0.05, "0.05 mm"], [0.1, "0.1 mm"], [0.25, "0.25 mm"], [0.5, "0.5 mm"]] },
   { g: "Electrode", k: "corona_voltage_kV", n: "Voltage", u: "kV", s: 1, st: 0.5, lo: 6, hi: 20 },
   { g: "Electrode", k: "tab_lean", n: "Tips lean", opts: [["downstream", "downstream"], ["upstream", "upstream"]] },
-  { g: "Tube", fixed: "15 cm", n: "Diameter" }, { g: "Tube", fixed: "8 × 31.25 mm", n: "Plates" }, { g: "Tube", fixed: "130 m³/h", n: "Air flow" },
+  { g: "Tube", k: "air_flow_m3_s", n: "Air flow", u: "m³/h", s: 3600, st: 10, lo: 40, hi: 400, def: TABBED.air_flow_m3_s },
+  { g: "Tube", fixed: "15 cm", n: "Diameter" }, { g: "Tube", fixed: "8 × 31.25 mm", n: "Plates" },
 ];
 function renderParams() {
   const x = sel, d = curD(), P = x.kind === "tabbed" ? TAB_P : DISC_P, groups = {};
   for (const p of P) {
-    if (p.k && d[p.k] === undefined && !p.opts) continue;
+    if (p.k && d[p.k] === undefined && !p.opts && p.def === undefined) continue;
     if (p.when && !p.when(d)) continue;
     let ctl;
     if (p.fixed) ctl = `<input value="${p.fixed}" readonly aria-label="${p.n}">`;
     else if (p.opts) ctl = `<select data-k="${p.k}" aria-label="${p.n}">${p.opts.map(([v, n]) => `<option value="${v}"${String(d[p.k] ?? p.opts[0][0]) === String(v) ? " selected" : ""}>${n}</option>`).join("")}</select>`;
-    else ctl = `<input type="number" data-k="${p.k}" value="${+(d[p.k] * p.s).toPrecision(3)}" step="${p.st}" min="${p.lo}" max="${p.hi}" aria-label="${p.n} (${p.u})">`;
+    else ctl = `<input type="number" data-k="${p.k}" value="${+((d[p.k] ?? p.def) * p.s).toPrecision(3)}" step="${p.st}" min="${p.lo}" max="${p.hi}" aria-label="${p.n} (${p.u})">`;
     (groups[p.g] ||= []).push(`<label class="prow${p.fixed ? " fixed" : ""}"><span>${p.n}${p.u && !p.opts ? ` <span class="u">${p.u}</span>` : ""}</span>${ctl}</label>`);
   }
   $("#params").innerHTML = Object.entries(groups).map(([g, rows]) => `<div class="pgroup"><h2>${g}</h2>${rows.join("")}</div>`).join("");
@@ -507,6 +517,7 @@ function renderParams() {
     let v = el.value;
     if (!p.opts) { v = +v / p.s; if (!isFinite(v)) return; } else if (!isNaN(+v) && typeof p.opts[0][0] === "number") v = +v;
     draft = { ...curD(), [p.k]: v };
+    if (p.def !== undefined && Math.abs(v - p.def) < 1e-9) delete draft[p.k];   // the default keeps older results valid
     if (!isDraft()) draft = null;
     onDesignChange();
   });
