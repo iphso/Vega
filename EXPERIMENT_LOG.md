@@ -2448,3 +2448,70 @@ StoneLab worktree ~/Projects/StoneLab-blanket-tank, branch `blanket-tank` (from 
 - `blanket_web/reel.html` + `cinema/blanket_reel.js`: an 82 s film on newwater's cinema engine (three.js, vendored). Chapters: the blanket, neutrons, heat, breeding, vessel heat (close-up of the layer stack), tritium in the salt (k-epsilon flow tracers), design sweeps, end card. Save video in the player renders a 1080p WebM.
 - Data: `StoneLab-blanket packages/physics/scripts/reel-bake.ts` -> `cinema/blanket_reel.json` (3.4 MB): the Resolved ARC baseline (8M histories, RANS tank; TBR 1.1343, 263 mg, inner vessel 1240 K), a 10-point Fast first-wall sweep (seed 1; TBR 1.053 at 0 cm -> 1.166 at 2.5 cm -> 1.089 at 5 cm), 600 analog neutron paths sampled from the same pack and geometry (multiplying reactions continue as one neutron; illustration, not a tally).
 - Rendering notes: cut faces are canvas textures of the (R, Z) section at 5 mm; the vessel close-up uses a 1 mm patch whose edges are anti-aliased from the first-wall distance and whose temperature is averaged along the wall tangent (the 2-D field's 5 mm grid otherwise shows a saw-tooth across the 1-2 cm layers). The camera spline overshoots between wide and close shots: close-ups use cut: true.
+
+## Exhaust: kickoff, the ARC exhaust basis, and the equilibrium core (2026-11-10)
+
+**Why.** ARC's lead engineer told the user that "basically nothing works" for exhaust simulation and that there's plenty of good experimental data out there. The reference he pointed to is Eich & Body et al., "Power and particle exhaust for the ARC fusion power plant", JPP 92 E66 (2026), open access, part of the ARC Physics Basis (June 4, 2026).
+
+**What CFS's case rests on.** Everything is 0-D:
+- Eich 2013 lambda_q.
+- The two-point model.
+- The extended Lengyel model (Body, Kallenbach & Eich, NF 2025; github cfs-energy/extended-lengyel, about 100 ms per evaluation).
+- Kallenbach 2024 enrichment.
+- The free-streaming ELM model.
+
+SOLPS-ITER and SOLEDGE3X are "later publications".
+
+ARC V3A numbers:
+
+| Quantity | Value |
+|---|---|
+| Psep | 120 MW |
+| q_par,u | 8.5 GW/m2 |
+| lambda_q | 0.56 mm (Eich #9), 0.72 mm (Eich 2020 alpha_t) |
+| Dissipation needed | about 97% (f_rad 93%) |
+| c_Ar,div | 0.9% |
+| p_div | 20 Pa |
+| alpha_t | 0.21 |
+| Pfus at 12 MA | 890 MW (POPCON 1133) |
+
+Open problems they name:
+1. b_div: no multi-machine scaling. They assume 4; the cited scalings give 1.8 to 5.4.
+2. Enrichment: they need 6. The AUG regression gives about 1, and SOLPS can't match impurity transport.
+3. Leg-stable detachment front at high power on a metal wall: only seen on MAST-U and TCV, and "if SPARC finds it isn't possible we will need to change our power exhaust solution".
+4. ELMs are not buffered. QCE filaments might be (not yet observed). QCE access needs alpha_t of 0.43 to 0.55; ARC has 0.21.
+5. Helium pumping.
+
+**Inputs.** Fetched by exhaust/fetch_refs.sh (gitignored):
+- Zenodo 18869845: CFS analysis code. The LICENSE file says MIT; the record says CC-BY-NC-ND. Pinned cfspopcon and extended_lengyel, with radas Ar/Ne/D/H data.
+- Zenodo 19498373: ARC V3A assets, CC-BY.
+  - The FreeGS gEQDSK is byte-identical to the analysis' start-flattop file.
+  - A TokaMaker 800x800 kinetic eqdsk.
+  - device_V3A.json (PF coils and the same 33-point wall).
+  - input.gacode.
+
+Docker service `exhaust` (Dockerfile.exhaust) installs CFS's pinned requirements. The build is blocked by the auto-mode classifier, so it is waiting for the user to run `docker compose build exhaust`. The CFS reproduction has NOT been run yet.
+
+**StoneLab core.** Branch `exhaust`, worktree ~/Projects/StoneLab-exhaust, commit 53e3dd0. Generic modules, not exhaust one-offs:
+- `numeric/`: not-a-knot cubic and bicubic splines (C2, analytic second derivatives; exact on cubics and bicubics), Dormand-Prince RK45 with a segment stop callback, polygon containment and crossings.
+- `magnetics/`: gEQDSK reader; Equilibrium (psi spline, B, Newton critical points, X-point search, midplane separatrix, field-line tracing to the wall in parallel length); fluxTube (B, total and poloidal flux expansion, X-point passes).
+- Tests:
+  - An analytic circular field (exact parallel length per turn, 1e-6).
+  - The ARC fixture.
+- Speed: about 10 ms per field line in node.
+
+**ARC V3A geometry findings** (scripts/exhaust/arc-trace.ts, arc-sweep.ts):
+- Primary X-points at (3.901, +/-2.236), which matches the paper's R_xpt = 3.9.
+- Secondary X-points at (4.926, +/-3.639).
+- Bp at the OMP separatrix is 1.84 T (the paper uses 2).
+- The **secondary X-point sits at psiN = 0.99936**, on the private-flux side of the primary separatrix (about 0.5 mm inside when mapped to the OMP). It is NOT 0.5 to 1 lambda_q into the SOL as an ideal X-point target wants. This matches the paper's caveat ("possible challenges in achieving an ideal XPT") and its conservative choice of 120 m.
+- The 1 mm line passes the secondary X-point at L = 170.0 m (the paper's 170 m) and then strikes the outer baffle roof at (4.99, -3.50), total 182.6 m.
+- Grazing incidence is 0.1 to 0.5 deg against the coarse wall; the paper assumes 2.5 deg for tolerances.
+- L versus distance into the SOL: 248 m at 0.1 mm, 183 m at 1 mm, 153 m at 2 mm, 122 m at 5 mm. This steep sensitivity near the secondary separatrix is exactly what a 0-D model with a single L_par can't represent.
+- Distance from the primary X-point to the target: 108 to 118 m (the paper says 123 m; its index definition differs: it starts at max Bpol and uses the min-R point).
+- The TokaMaker kinetic eqdsk has no secondary X-point inside the wall; its lines strike the inner pocket at R of about 4.3 for under 2 mm. It is not the divertor-design equilibrium.
+
+**Next.**
+1. Run CFS's analysis in Docker and reconcile.
+2. Port the two-point model and extended Lengyel model into StoneLab as a reference.
+3. Build a 1-D time-dependent leg model (SD1D/DIV1D class) on the field-line geometry, using the existing sparse/implicit machinery (ehd/sparse, wasm-compute-kit). Validate it on published TCV / MAST-U front-position data and the AUG detachment-onset scaling.
