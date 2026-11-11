@@ -103,6 +103,12 @@ def model_profiles(field):
             lw = json.load(open(p))["rows"]
             assert [x["rcm"] for x in lw] == list(r), "tube sets differ"
             out[f"Leg1D-w{w}"] = {k: np.array([x[k] for x in lw]) for k in ["Tt", "nt", "jsat", "qt"]}
+    for fi in ["0.5", "0.3"]:  # two-temperature Leg1D (+ 5 cm escape), ion share of the SOL power
+        p = f"{SCR.replace('/v2', '/v4')}/tcv2T_{field}_fi{fi}.json"
+        if os.path.exists(p):
+            lw = json.load(open(p))["rows"]
+            if [x["rcm"] for x in lw] == list(r):
+                out[f"Leg1D-2T-fi{fi}"] = {k: np.array([x[k] for x in lw]) for k in ["Tt", "nt", "jsat", "qt"]}
     tp = [two_point(x["nu"], x["Tu"], x["L"]) for x in leg]
     out["2PM"] = {k: np.array([t[k] for t in tp]) for k in ["Tt", "nt", "jsat", "qt"]}
     return r, out

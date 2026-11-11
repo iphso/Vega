@@ -2858,3 +2858,19 @@ User asked for "experimental results from literature, what a 0-D or other existi
 - Single-T Leg1D is a different plasma: lower total pressure, hotter and thinner target.
 - Near detachment, collisional coupling ties T_i ≈ T_e, which is why the codes agree there (1.5%: T_t 3.92 vs 3.86; front at 2% 3.8 vs 3.7 m).
 - The TCV T_e overshoot (open-divertor Leg1D) points the same way. **Next physics extension: two-temperature Leg1D.**
+
+### Exhaust — 2026-11-12: two-temperature Leg1D (StoneLab 761b92c + kinetic sheath)
+
+- **Model.** State [n, nv, E_e, n0, E_i]. Spitzer κ_e and Braginskii κ_i (κ0i 60). Equipartition 3(m_e/m_i) n ν_e (T_e − T_i). v·dp_s/ds work per species. Electrons take radiation, ionisation and their share of recombination; ions take CX and the ionised neutral's energy (T_n,eff = min(T_n, T_i)). Upstream q split by ionHeatFraction.
+- **Kinetic sheath:** γ_e = 2 + eφ/T_e (zero current), γ_i = 2.5.
+  - Bug caught: γ_i = 2.5 + m c_s²/2T_i double-counts the flow energy that v·dp/ds already removed from E_i, and drained target-cell ions to the 0.05 eV floor (Newton stalled at dt 5e-11).
+  - Hermes adds that term and subtracts it again in its boundary flux (sheath_boundary.cxx:785).
+- **Tests:** collapses onto single-T under very strong equipartition (lnΛ ≥ 1e7: T_u 0.65%, T_t/flux 1.2%; the residual is ion conduction); power balance closes; T_i,u > T_e,u. Single-T results unchanged.
+- **Hermes two-T benchmark** (0% Ar; Hermes / Leg1D-2T / Leg1D-1T):
+  - T_e,t 10.6 / **9.35** / 32.5; T_i,u 138 / **132** / —; T_e,u 66.6 / 52.8 / 63.1; n_t 8.2 / 13.0 / 1.9e19; flux 2.47 / 3.51 / 1.05e24.
+  - **The attached gap mostly closes.**
+  - New offsets: T_e,u 20% low; detachment ~0.5% Ar earlier (1.5%: front 3.4 m vs Hermes attached at 3.9 eV; Hermes reaches 3.8 m at 2%).
+  - Density scan at 2, 3, 5e19 fails to start in 2T mode (robustness bug, open).
+- **TCV-X21 with 2T** (mean d over 8 target observables): fi 0.3 gives 2.29 and fi 0.5 gives 3.23, vs 1T-escape 2.20 and 2PM 2.25.
+  - **The hypothesis that T_i ≠ T_e explains the TCV T_e overshoot is NOT supported**: d(T_e,t) ≈ 3.0 is unchanged. fi 0.5 worsens the IR q∥, because with the upstream T_e matched the ion power is added on top.
+  - The TCV T_e,t overshoot has another cause (candidates: probe T_e systematics, cross-field transport in the far SOL, the closure itself).
