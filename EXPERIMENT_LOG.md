@@ -2834,3 +2834,27 @@ User asked for "experimental results from literature, what a 0-D or other existi
   - Remaining suspects: T_i ≠ T_e (Hermes T_i,t 13 > T_e,t 10.6), distributed upstream fuelling vs a one-cell pin, neutral momentum/pressure.
   - Note this sits in tension with TCV, where the closed-tube Leg1D was too dense (fixed there by escape).
 - ARC window trace (tube 0.6 mm, 120 MW, 1e20) running: traced front 0.1 → 0.7 m so far. c_Ar is flat (ARC 1.425%, uniform 1.247%): the onset edge is neutrally stable.
+
+### Exhaust — 2026-11-11 night: apples-to-apples with CFS's code + the Hermes attached gap explained
+
+**CFS setup (cfs-energy/extended-lengyel notebooks/config.yml `AUG_39520_t5s`, notebook 8):**
+- Lz from radas ADAS netCDF (N ADF11 1996, Ar 1989), reference_ne_tau 0.5 ms·n20 = 5e16.
+- Weights N 1.0, Ar 0.05; sheath γ **8**; κ_e0 2390 with **no Z_eff correction**; λ_q 2.4 mm from α_t; f_share (1 − 1/e)·2/3.
+- Outputs: c_N 3.7% (paper 3.8%), T_sep 102.7 eV, f_mom 0.58, p_div 1.7 Pa.
+
+**Nitrogen curve check:**
+- Hermes-3's N fit equals Mavrin N at ne_τ 5e16 within 10–15% (3–100 eV).
+- Mavrin Ar vs our radas Ar (CFS's file) agree within ~25%.
+- New fixture nitrogen_mavrin_5e16.json, from CFS's pinned radas 2025.6.2 Mavrin coefficients; 1 eV value held below the fit's floor.
+
+**Leg1D with CFS-matched inputs (γ 8, κ_Z 1, Mavrin N):**
+- c_N **3.95%** at 3.3e19 (Hermes N: 3.84%); **2.72%** at 3.9e19. Measured 2.0 ± 0.5%.
+- Agrees with extended Lengyel within ~5%, so the Lz choice is a ~3% effect.
+- The ~2× excess vs experiment is shared by the 0-D and 1-D models: common inputs or common missing physics (λ_q as a model output, T_i ≠ T_e, molecules), not atomic data.
+- Leg1D predicts f_mom 0.81 vs their fitted 0.58; T_u 95 vs 102.7 eV.
+
+**Hermes attached gap, root cause: T_i ≠ T_e.**
+- In Hermes' two-T benchmark the ions run ~2× hotter than the electrons (T_i 138 vs T_e 67 eV upstream, 26 vs 14 near the target). Power is split 50/50 and ion conduction is ~40× weaker, so the ions carry their energy convectively.
+- Single-T Leg1D is a different plasma: lower total pressure, hotter and thinner target.
+- Near detachment, collisional coupling ties T_i ≈ T_e, which is why the codes agree there (1.5%: T_t 3.92 vs 3.86; front at 2% 3.8 vs 3.7 m).
+- The TCV T_e overshoot (open-divertor Leg1D) points the same way. **Next physics extension: two-temperature Leg1D.**
