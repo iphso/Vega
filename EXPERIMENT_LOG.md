@@ -2903,3 +2903,16 @@ User asked for "experimental results from literature, what a 0-D or other existi
 - **Neutral model:** Hermes with simplified neutrals (isothermal 3.5 eV, v = 0, density only) at 0% Ar moves n_t 7.45 → 9.48e19 and flux 24.8 → 26.6e23, vs Leg1D-2T 13.0 / 35.1. So it explains ~⅓ of the remaining low-density target gap; deprioritised.
 - **Hermes 3%:** fails from a cold start and from a direct 2 → 3% restart. Restart ramp 2.25 → 3% (bench2/ramp.sh) running, slowly.
 - ARC traces (pseudo-time version, stalled near 5 m): ARC geometry rose 1.426 → 1.462% over 0.1–5 m; uniform stayed flat within ±1%. Full traces are rerunning with Newton continuation.
+
+### Exhaust — 2026-11-12: known-broken list, part 2 (StoneLab fb824ef)
+
+- **Steady Newton continuation, three bugs/limits found and fixed:**
+  1. The bordered step refused a negative denominator (a pseudo-time stability check). With a hard constraint, any sign is valid, and the sign flips exactly where dc_Ar/dfront ≤ 0, i.e. where continuation is needed. On ARC, Newton had been failing at iteration 0 and silently falling back to the march, so the earlier "Newton" ARC run was identical to the march run.
+  2. The constraint ln(T(s*)/5) is ill-conditioned for sharp fronts (ARC: 5 → 20 eV within 5 cm). New `frontPosition` measure: the interpolated 5 eV crossing, continuous through onset.
+  3. Newton's basin near the target is ~1 mm of front motion (df 0.001 converges in 6 iterations; 0.005 does not). Added a secant predictor and Newton-first step halving (march only at the smallest step).
+- **ARC trace still not usable (OPEN).**
+  - Closed tube: steps stay ~0.5–1 mm because the plasma below the front collapses into an extremely dense cold cushion (n ≈ 1e22, n_n ≈ 1e23 m⁻³ ≈ 400 Pa at T 0.9 eV, vs ARC's design p_div ≈ 20 Pa). That is unphysical neutral trapping in a closed tube with no pumping.
+  - With neutral escape (5 or 20 cm), the trace lands on an unphysical branch (c_Ar ≈ 30%, T_u 380 → 259 eV).
+  - Needs a physically grounded neutral sink for ARC (pumping / p_div target) and a better-posed continuation; not solved today.
+  - Partial ARC result (march traces, closed tube, first ~5 m): ARC geometry c_Ar 1.426 → 1.462%; uniform flat within ±1%. Only the sign of the trend, not a window.
+- Bench (two-temperature) traces 0.1–20 m complete. Hermes 3% ramp: step 2.25%, output 19 of 40 (very slow).
