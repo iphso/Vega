@@ -1,0 +1,9 @@
+{
+  "note": "Validation scoreboard rows. Each row runs only if `validation-gate.ts <requires>` passes on the current StoneLab Leg1D. Every row is reported, favourable or not.",
+  "rows": [
+    {"id": "tcvx21-attached", "experiment": "TCV-X21 L-mode reference (Oliveira et al. NF 2022), outer target LFS-LP n, Te, jsat; LFS-IR q_par", "zeroD": "basic two-point model, same upstream inputs", "others": "GBS, GRILLIX, TOKAM3X (published simulation data)", "metric": "TCV-X21 Ricci distance d", "requires": ["noNeutralHeatBath"], "runner": "tcvx21_score.py score 0.2 3.0", "status": "scored 2026-11-11 (closed tube); re-score with neutralEscape"},
+    {"id": "onset-aug-jet", "experiment": "c_N at detachment onset, AUG and JET (Henderson et al. NME 2021)", "zeroD": "standard Lengyel; extended Lengyel (Body, Kallenbach, Eich)", "metric": "log-ratio model/experiment per point (mean, scatter)", "requires": ["noNeutralHeatBath", "neutralEscape", "frontConstraint"], "data": "data/detachment_onset_aug_jet.json", "status": "data being assembled; gated"},
+    {"id": "front-mastu-shape", "experiment": "detachment front position vs control, MAST-U conventional / elongated / Super-X", "zeroD": "DLS model (Lipschultz/Cowley), SOLPS-ITER where published", "metric": "front position RMS vs data; sensitivity ratio Super-X / conventional", "requires": ["noNeutralHeatBath", "neutralEscape", "frontConstraint"], "data": "data/front_sensitivity_mastu.json", "status": "data being assembled; gated"},
+    {"id": "hermes3-uniform", "experiment": "(code-to-code) Hermes-3 two-temperature 1-D, uniform 30 m tube, Ar and density scans", "metric": "T_u, T_t, n_t, flux, front position", "requires": ["noNeutralHeatBath"], "status": "Hermes runs in progress (bench2)"}
+  ]
+}

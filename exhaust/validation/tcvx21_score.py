@@ -97,6 +97,12 @@ def model_profiles(field):
     leg = json.load(open(f"{SCR}/tcv_{field}.json"))["rows"]
     r = np.array([x["rcm"] for x in leg])
     out = {"Leg1D": {k: np.array([x[k] for x in leg]) for k in ["Tt", "nt", "jsat", "qt"]}}
+    for w in ["0.02", "0.05", "0.1"]:  # open-divertor neutral escape widths (m), a scan, all reported
+        p = f"{SCR}/tcv_{field}_w{w}.json"
+        if os.path.exists(p):
+            lw = json.load(open(p))["rows"]
+            assert [x["rcm"] for x in lw] == list(r), "tube sets differ"
+            out[f"Leg1D-w{w}"] = {k: np.array([x[k] for x in lw]) for k in ["Tt", "nt", "jsat", "qt"]}
     tp = [two_point(x["nu"], x["Tu"], x["L"]) for x in leg]
     out["2PM"] = {k: np.array([t[k] for t in tp]) for k in ["Tt", "nt", "jsat", "qt"]}
     return r, out

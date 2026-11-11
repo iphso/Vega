@@ -2787,3 +2787,13 @@ User asked for "experimental results from literature, what a 0-D or other existi
     - rev: n 2.81/2.68/4.78/2.03; Te 1.21/0.91/3.67/2.14; jsat 2.16/2.43/17.8/4.10; q∥ 5.70/3.31/11.7/6.42
   - **On attached TCV L-mode, 2PM matches or beats Leg1D.** Leg1D's target is too dense and cold (n_t ~1.8× too high): a closed tube with R = 0.99 over-traps neutrals in TCV's open, unbaffled divertor. Next: neutral leakage physics (reported either way, no tuning to win).
 - Rows planned: AUG/JET c_N at detachment (Henderson NME 2021) vs Lengyel / extended Lengyel / Leg1D; MAST-U front position and sensitivity vs DLS; Hermes-3 code-to-code.
+
+### Exhaust — 2026-11-11: TCV-X21 re-scored with open-divertor neutral escape (StoneLab, LEG1D_FEATURES)
+
+- Physics: `neutralEscape.width` makes neutrals leave sideways at v_n / w. Width scan 2/5/10 cm, all reported; 5 cm was fixed in advance from λ_n (1.6 cm) × f_x (~2–3).
+- Results barely depend on w, so this is physics, not a knob. d at w = 5 cm (Leg1D-open / Leg1D-closed / 2PM):
+  - fwd: n 1.87/5.06/3.23; Te 3.08/1.76/1.23; jsat 1.41/1.93/1.76; q∥ 2.70/4.54/2.46
+  - rev: n 1.72/2.81/2.68; Te 2.10/1.21/0.91; jsat 2.32/2.16/2.43; q∥ 2.42/5.70/3.31
+- Mean d over the 8 target observables: **Leg1D-open 2.20**, 2PM 2.25, Leg1D-closed 3.15, GRILLIX 2.90 (same 0.2–3 cm range), GBS 6.0.
+- Leg1D-open beats 2PM on 5 of 8 (n, jsat, q∥) and loses on T_e in both fields: its target is now too hot. The remaining candidate is the single-temperature energy channel (T_i ≠ T_e), which was flagged earlier.
+- Rows 2 and 3 (onset AUG/JET, MAST-U front) are set up in validation/rows.json and gated on `frontConstraint` (validation-gate.ts exits 3 until it's set). Literature data is being assembled into validation/data/.
