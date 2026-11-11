@@ -2874,3 +2874,20 @@ User asked for "experimental results from literature, what a 0-D or other existi
 - **TCV-X21 with 2T** (mean d over 8 target observables): fi 0.3 gives 2.29 and fi 0.5 gives 3.23, vs 1T-escape 2.20 and 2PM 2.25.
   - **The hypothesis that T_i ≠ T_e explains the TCV T_e overshoot is NOT supported**: d(T_e,t) ≈ 3.0 is unchanged. fi 0.5 worsens the IR q∥, because with the upstream T_e matched the ion power is added on top.
   - The TCV T_e,t overshoot has another cause (candidates: probe T_e systematics, cross-field transport in the far SOL, the closure itself).
+
+### Exhaust — 2026-11-12: fixing the obvious ones (2T start-up, T_e,u gap, comparison bug)
+
+1. **2T higher-density start-up "failure"** was the balance guard rejecting converged states: "exchange heats +7.7%". The Franck-Condon energy of ionised neutrals (1.5 T_n,eff per ionisation) beat CX cooling once T_i ≪ T_e at the target.
+   - Fix: the balance now reports `neutralEnergy` as a declared input, bounded by 3/2 T_n per neutral supplied (recycled + recombined); `other` is CX + recombination only and must not heat.
+   - The n 3e19 case: neutral energy 4.98 MW vs bound 5.32 MW, other −1.17 MW. The 2T density scan now converges at all densities.
+2. **T_e,u 20% low vs Hermes = conductivity convention.** Hermes' braginskii_conduction uses κ = 3.16/√2 · p τ/m with τ = 1/Σν (default "multispecies": ν_ei + ν_ee + ...). ν_ee/ν_ei ≈ 0.7, so its effective κ0e is ≈ 980–1240 vs Spitzer 2390 (Spitzer–Härm already includes e–e; summing ν_ee likely double counts).
+   - Diagnostic run with Leg1D κ_Z = 2.17 (Hermes-effective κ): T_e,u Hermes / ours = 65.9/64.1, 67.4/65.7, 68.8/67.4, 70.7/69.5 (n 1, 2, 3, 5e19); T_i,u 142.9/140.1, 132.3/130.1, 121.5/120.3, 106.4/105.3. **Upstream agreement 1–3%.**
+3. **Comparison-script bug (mine):** hermes_compare read Hermes' target n, T and flux at the last cell centre, while Leg1D reports sheath-face values.
+   - Fixed: face values are last/guard-cell averages, and flux = n_face · max(v, c_s,face); Hermes' dump lacks the guard-cell momentum.
+   - With face values (Spitzer κ, 2T), flux Hermes / ours: 1e19 16.5/11.3; 2e19 35.7/51.8; **3e19 62.0/63.9; 5e19 83.6/77.5**. The apparent 2.4× high-density flux gap was this bug.
+   - Script is now in exhaust/validation/hermes_compare.py.
+- **Remaining real differences** sit in the recycling region / neutral model:
+  - At 1.5e19 attached, n_t is 1.7× and flux 1.4× Hermes, and T_i,t is about half.
+  - Detachment comes earlier in Leg1D-2T: at 1.5% Ar, T_t 1.8 eV (κ-matched) vs Hermes 4.0.
+  - Candidate: Hermes evolves neutral momentum and pressure (its neutrals are a full fluid); ours diffuse at a fixed birth T.
+- Process: added ~/.local/bin/killpat (never matches its own command line) after killing my shell with pgrep -f yet again.
