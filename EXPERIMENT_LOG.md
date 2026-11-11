@@ -2819,3 +2819,18 @@ User asked for "experimental results from literature, what a 0-D or other existi
   - n_u 3.9e19 (their alternative): **2.82% / "matches within uncertainty" (value not stated) / 2.0 ± 0.5%**, T_e,u 102.9.
 - Verdict: level with extended Lengyel on this case, both about 2× high at 3.3e19. Open caveat: the residence-time (non-coronal) assumption behind the nitrogen Lz is unknown for the Hermes fit and differs from their radas curve; it can move low-T radiation by about 2×.
 - MAST-U shape row is blocked on geometry: the extracted UKAEA files contain only the DLS thresholds, no equilibria or |B|(s).
+
+### Exhaust — 2026-11-11 evening: Hermes-3 code-to-code (two-T bench2) vs current Leg1D
+
+- n_u 1.5e19, uniform 30 m, 50 MW/m². T_t (Hermes / Leg1D), n_t, front:
+  - 0%: 10.6 / 32.5 eV, 8.2 / 1.9e19
+  - 1%: 6.6 / 10.4
+  - **1.5%: 3.92 / 3.86 eV, 7.7 / 7.9e19**
+  - **2%: front 3.8 / 3.7 m**, T_t 0.79 / 0.26
+  - 3% Hermes aborted twice (SNES); 4% and 6% still running.
+- Density scan (no Ar), T_t Hermes / Leg1D: 1e19 15.2 / 64.5; 2e19 7.7 / 13.0; 3e19 3.7 / 5.9; 5e19 2.2 / 3.5.
+- **The codes agree at detachment onset and on front position, and disagree in the attached, low-recycling regime** (Hermes recycles much harder).
+  - Tested the (B/B_pol)² neutral-diffusion projection (Hermes dneut = 10) in Leg1D: the attached target gets hotter (41 eV), moving away from Hermes, so it is rejected as the cause. The option is kept, default off.
+  - Remaining suspects: T_i ≠ T_e (Hermes T_i,t 13 > T_e,t 10.6), distributed upstream fuelling vs a one-cell pin, neutral momentum/pressure.
+  - Note this sits in tension with TCV, where the closed-tube Leg1D was too dense (fixed there by escape).
+- ARC window trace (tube 0.6 mm, 120 MW, 1e20) running: traced front 0.1 → 0.7 m so far. c_Ar is flat (ARC 1.425%, uniform 1.247%): the onset edge is neutrally stable.
