@@ -2916,3 +2916,17 @@ User asked for "experimental results from literature, what a 0-D or other existi
   - Needs a physically grounded neutral sink for ARC (pumping / p_div target) and a better-posed continuation; not solved today.
   - Partial ARC result (march traces, closed tube, first ~5 m): ARC geometry c_Ar 1.426 → 1.462%; uniform flat within ±1%. Only the sign of the trend, not a window.
 - Bench (two-temperature) traces 0.1–20 m complete. Hermes 3% ramp: step 2.25%, output 19 of 40 (very slow).
+
+### Exhaust — 2026-11-12: MAST-U shape row scored; neutral projection; pumped reservoir (StoneLab after fb824ef)
+
+- **Neutral projection.** ARC's long leg has B/B_pol ≈ 100–270, so (B/B_pol)² ≈ 1e4–7e4: Leg1D neutrals in ARC were ~1e4× too immobile along s. That is the likely cause of the 1e23 m⁻³ cushion and the mm-step stiffness.
+  - Added `SolTube.pitchSq` (capped at 1e5) and `legForTube(..., { neutralProjection })`.
+  - First look: at 1.2% Ar the ARC-geometry target is 75 eV with the projection vs ~15 eV without. A first-order effect. ARC traces with the projection are running.
+- **Pumped reservoir** (`neutralEscape.background`): ill-posed with a pinned upstream density. At n0 = 3.3e18 the target pressure exceeded upstream, because the excess particles leave through the pin. Needs a particle-balance closure (core fuelling + pumping) before use. Not used.
+- **MAST-U row** (validation/mastu_score.py). Geometry: SOLPS grids from the open dataset (ring 21, ~0.5 mm), matching Table 1 / DLS ratios within 2–6%. Density is the control (traceFront control: density), with neutral projection on, one-temperature, same q∥,u for all shapes (P_SOL 1.14 MW, ⅓ to the lower outer leg, λ_q 5 mm).
+  - **Deuterium only:** onset needs n_u ~ 2.8e20 for CD, which is unphysical. MAST-U detachment needs carbon.
+  - **With intrinsic carbon** (Mavrin, ne_τ 5e16): onset vs CD = −67%/−54% (SXD/ED) at c_C 1%, **−56%/−43% at 3%**. DLS −55%/−40%; measured < −37% for both. **Onset ordering and magnitude: good.**
+  - **Front sensitivity: fails.** One stated calibration (model CD onset ↔ f_GW 40%).
+    - c_C 3%: SXD RMS 0.116 m (d 3.9), ED 0.146 m (d 4.9), CD 0.043 m (d 0.9).
+    - Slope at f_GW 38–42%: CD/SXD measured 3.6 vs model 0.4; the model's SXD front is ~2.5× too mobile with density.
+  - The paper credits much of the SXD stability to neutral baffling plus the B gradient. A single 1-D tube without baffling or 2-D neutrals does not capture it. Neutral physics is again the weakest part of the model.
