@@ -1,0 +1,2953 @@
+{
+ "title": "Experimental divertor detachment onset vs nitrogen concentration, ASDEX Upgrade and JET",
+ "compiled": "2026-11-11",
+ "sources": [
+  {
+   "id": "H21",
+   "citation": "S.S. Henderson et al., \"Parameter dependencies of the experimental nitrogen concentration required for detachment on ASDEX Upgrade and JET\", Nucl. Mater. Energy 28 (2021) 101000, doi:10.1016/j.nme.2021.101000",
+   "url": "https://www.osti.gov/servlets/purl/1844870",
+   "license_or_access": "open access, CC BY-NC-ND 4.0 (publisher VoR via OSTI)",
+   "local_file": "src/henderson2021_nme.pdf"
+  },
+  {
+   "id": "B25",
+   "citation": "T. Body, A. Kallenbach, T. Eich, \"A simple, accurate model for detachment access\", arXiv:2504.05486v2 (21 May 2025)",
+   "url": "https://arxiv.org/pdf/2504.05486",
+   "license_or_access": "arXiv preprint (open)",
+   "local_file": "src/arxiv_2504.05486.pdf"
+  },
+  {
+   "id": "H24",
+   "citation": "S.S. Henderson et al., \"Comparison of reduced model predictions for divertor detachment onset and reattachment timescales in ASDEX Upgrade and JET experiments\", Nucl. Fusion 64 (2024) 066006, doi:10.1088/1741-4326/ad3970",
+   "url": "https://iopscience.iop.org/article/10.1088/1741-4326/ad3970/pdf",
+   "license_or_access": "open access CC BY 4.0",
+   "local_file": "src/henderson2024_nf_ad3970.pdf",
+   "relevance": "JET Ne/Ar (not N) seeding; q_det and geometry context only, no N points"
+  },
+  {
+   "id": "H23",
+   "citation": "S.S. Henderson et al., \"Divertor detachment and reattachment with mixed impurity seeding on ASDEX Upgrade\", Nucl. Fusion 63 (2023) 086024, doi:10.1088/1741-4326/ace2d6",
+   "url": "https://iopscience.iop.org/article/10.1088/1741-4326/ace2d6/pdf",
+   "license_or_access": "open access CC BY 4.0",
+   "local_file": "src/henderson2023_nf_ace2d6.pdf",
+   "relevance": "AUG mixed N+Ar / N+Ne at 1 MA; q_det and f_Z; geometry (L_X ~ 12 m); per-point data only in figures (not digitised)"
+  },
+  {
+   "id": "K18",
+   "citation": "A. Kallenbach et al., \"Parameter dependences of the separatrix density in nitrogen seeded ASDEX Upgrade H-mode discharges\", EUROfusion preprint WPMST1-CPR(17)17289 (EPS 2017); journal version Plasma Phys. Control. Fusion 60 (2018) 045006",
+   "url": "https://scipub.euro-fusion.org/wp-content/uploads/eurofusion/WPMST1CPR17_17289_submitted-4.pdf",
+   "license_or_access": "EUROfusion open preprint (journal version not retrieved: IOP/MPG pages bot-blocked)",
+   "local_file": "src/k18_preprint.pdf"
+  },
+  {
+   "id": "PvT25",
+   "citation": "C. Perez von Thun et al., JET-ILW SOL density shoulder study, IAEA FEC 2025 paper 13497 (conference paper)",
+   "url": "https://conferences.iaea.org/event/392/papers/35942/files/13497-PerezVonThun_FEC2025paper_v5p.pdf",
+   "license_or_access": "IAEA conference proceedings (open download)",
+   "local_file": "src/perezvonthun_fec2025_jet_shoulder.pdf",
+   "relevance": "only for one JET L_par value in a different configuration (context)"
+  }
+ ],
+ "detachment_definition": "H21 (main dataset): c_N taken when the OUTER divertor is partially detached - significant heat-flux and pressure reduction between midplane and target within the first power decay length. AUG: real-time outer-divertor temperature T_div from shunt current (scaled to strike-point T), c_N averaged over steady-SOL time slices with T_div = 3-5 eV. JET (no T_div): c_N averaged over t - t_seed = 1-2.5 s where LP j_sat roll-over, LP T_e, N II front (spectroscopy + filtered camera inversions) indicate partial detachment judged equivalent to AUG T_div = 3-5 eV. H21 notes a few-eV change in T_div changes required c_N by 10-20% (text p.2) and Fig. 9 shows c_N/threshold rising ~linearly as T_div drops 15 -> 4 eV. Kallenbach qualifier: q_det ~1 partial detachment, <1 pronounced; B25 maps q_det = 1 to f_mom = 0.5. B25 #39520 point: T_e,t ~ 2 eV (shunt), f_mom = 0.58. H24 (JET Ne/Ar) uses bolometer X-point/above-X-point ratio < 0.4.",
+ "points": [
+  {
+   "id": "H21-AUG-01",
+   "machine": "AUG",
+   "shot": null,
+   "time_window": null,
+   "seed_impurity": "N2",
+   "c_N_percent": 1.67,
+   "c_N_err_percent": [
+    1.32,
+    2.02
+   ],
+   "c_N_definition": "outer-divertor N/D ion fraction from N II line-ratio spectroscopy (Henderson 2021 Eq. 1), averaged over partially-detached phase",
+   "c_N_provenance": "digitised Fig. 8a y-value (and identical y in Fig. 10a-d); vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres; error bar = plotted bar ends (ambiguous where bars of neighbouring points overlap)",
+   "regression_c_N_percent": 1.7,
+   "regression_c_N_err_percent": [
+    1.5,
+    1.9
+   ],
+   "regression_provenance": "digitised Fig. 8a x-value; Eq. 4 (28.22 P_div,outer^1.19 n_e,sep^-2.77 I_P^0.69)",
+   "P_div_outer_MW": null,
+   "P_sep_MW": null,
+   "n_sep_1e19": null,
+   "n_sep_err_1e19": null,
+   "I_p_MA": null,
+   "B_t": null,
+   "q95": null,
+   "R_maj_m": null,
+   "a_min_m": 0.5,
+   "kappa": 1.7,
+   "L_par_m": null,
+   "lambda_q_mm": null,
+   "lambda_int_mm": null,
+   "p0_div_Pa": null,
+   "detachment_definition": "AUG: steady SOL and shunt-derived T_div = 3-5 eV (partial detachment)",
+   "source_id": "H21",
+   "model_predictions": {
+    "lengyel_H21_eq7": {
+     "plotted_scaled_percent": 1.83,
+     "plotted_scaled_err_percent": [
+      1.66,
+      2.0
+     ],
+     "paper_multiplier": 0.18,
+     "raw_prediction_percent": 10.17,
+     "raw_prediction_err_percent": [
+      9.22,
+      11.11
+     ],
+     "provenance": "digitised Fig. 10a x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "kallenbach_H21_eq8": {
+     "plotted_scaled_percent": 2.05,
+     "plotted_scaled_err_percent": [
+      1.82,
+      2.27
+     ],
+     "paper_multiplier": 0.64,
+     "raw_prediction_percent": 3.2,
+     "raw_prediction_err_percent": [
+      2.84,
+      3.55
+     ],
+     "provenance": "digitised Fig. 10b x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "goldston_H21_eq9": {
+     "plotted_scaled_percent": 2.0,
+     "plotted_scaled_err_percent": [
+      1.81,
+      2.19
+     ],
+     "paper_multiplier": 0.4,
+     "raw_prediction_percent": 5.0,
+     "raw_prediction_err_percent": [
+      4.52,
+      5.47
+     ],
+     "provenance": "digitised Fig. 10c x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "reinke_H21_eq10": {
+     "plotted_scaled_percent": 1.75,
+     "plotted_scaled_err_percent": [
+      1.67,
+      1.83
+     ],
+     "paper_multiplier": 2.25,
+     "raw_prediction_percent": 0.78,
+     "raw_prediction_err_percent": [
+      0.74,
+      0.81
+     ],
+     "provenance": "digitised Fig. 10d x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    }
+   },
+   "I_p_MA_range": [
+    0.8,
+    1.2
+   ],
+   "B_t_range": [
+    1.9,
+    2.5
+   ],
+   "q95_range": [
+    4,
+    5
+   ],
+   "n_sep_range_1e19": [
+    2,
+    4
+   ],
+   "P_sep_range_MW": [
+    3.5,
+    12
+   ],
+   "machine_params_provenance": "Table 1 (database ranges, not per point); I_p levels 0.8 (8 pulses), 1.0 (4), 1.2 (1) MA per text p.6; only 1 pulse at B_T=1.9 T, rest ~2.5 T per text p.2"
+  },
+  {
+   "id": "H21-AUG-02",
+   "machine": "AUG",
+   "shot": null,
+   "time_window": null,
+   "seed_impurity": "N2",
+   "c_N_percent": 2.01,
+   "c_N_err_percent": [
+    1.49,
+    2.51
+   ],
+   "c_N_definition": "outer-divertor N/D ion fraction from N II line-ratio spectroscopy (Henderson 2021 Eq. 1), averaged over partially-detached phase",
+   "c_N_provenance": "digitised Fig. 8a y-value (and identical y in Fig. 10a-d); vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres; error bar = plotted bar ends (ambiguous where bars of neighbouring points overlap)",
+   "regression_c_N_percent": 1.79,
+   "regression_c_N_err_percent": [
+    1.44,
+    2.13
+   ],
+   "regression_provenance": "digitised Fig. 8a x-value; Eq. 4 (28.22 P_div,outer^1.19 n_e,sep^-2.77 I_P^0.69)",
+   "P_div_outer_MW": null,
+   "P_sep_MW": null,
+   "n_sep_1e19": null,
+   "n_sep_err_1e19": null,
+   "I_p_MA": null,
+   "B_t": null,
+   "q95": null,
+   "R_maj_m": null,
+   "a_min_m": 0.5,
+   "kappa": 1.7,
+   "L_par_m": null,
+   "lambda_q_mm": null,
+   "lambda_int_mm": null,
+   "p0_div_Pa": null,
+   "detachment_definition": "AUG: steady SOL and shunt-derived T_div = 3-5 eV (partial detachment)",
+   "source_id": "H21",
+   "model_predictions": {
+    "lengyel_H21_eq7": {
+     "plotted_scaled_percent": 2.01,
+     "plotted_scaled_err_percent": [
+      1.53,
+      2.61
+     ],
+     "paper_multiplier": 0.18,
+     "raw_prediction_percent": 11.17,
+     "raw_prediction_err_percent": [
+      8.5,
+      14.5
+     ],
+     "provenance": "digitised Fig. 10a x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "kallenbach_H21_eq8": {
+     "plotted_scaled_percent": 2.07,
+     "plotted_scaled_err_percent": [
+      1.61,
+      2.53
+     ],
+     "paper_multiplier": 0.64,
+     "raw_prediction_percent": 3.23,
+     "raw_prediction_err_percent": [
+      2.52,
+      3.95
+     ],
+     "provenance": "digitised Fig. 10b x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "goldston_H21_eq9": {
+     "plotted_scaled_percent": 2.33,
+     "plotted_scaled_err_percent": [
+      1.7,
+      2.91
+     ],
+     "paper_multiplier": 0.4,
+     "raw_prediction_percent": 5.83,
+     "raw_prediction_err_percent": [
+      4.25,
+      7.28
+     ],
+     "provenance": "digitised Fig. 10c x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "reinke_H21_eq10": {
+     "plotted_scaled_percent": 2.02,
+     "plotted_scaled_err_percent": [
+      1.45,
+      2.54
+     ],
+     "paper_multiplier": 2.25,
+     "raw_prediction_percent": 0.9,
+     "raw_prediction_err_percent": [
+      0.64,
+      1.13
+     ],
+     "provenance": "digitised Fig. 10d x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    }
+   },
+   "I_p_MA_range": [
+    0.8,
+    1.2
+   ],
+   "B_t_range": [
+    1.9,
+    2.5
+   ],
+   "q95_range": [
+    4,
+    5
+   ],
+   "n_sep_range_1e19": [
+    2,
+    4
+   ],
+   "P_sep_range_MW": [
+    3.5,
+    12
+   ],
+   "machine_params_provenance": "Table 1 (database ranges, not per point); I_p levels 0.8 (8 pulses), 1.0 (4), 1.2 (1) MA per text p.6; only 1 pulse at B_T=1.9 T, rest ~2.5 T per text p.2"
+  },
+  {
+   "id": "H21-AUG-03",
+   "machine": "AUG",
+   "shot": null,
+   "time_window": null,
+   "seed_impurity": "N2",
+   "c_N_percent": 2.64,
+   "c_N_err_percent": [
+    1.9,
+    3.38
+   ],
+   "c_N_definition": "outer-divertor N/D ion fraction from N II line-ratio spectroscopy (Henderson 2021 Eq. 1), averaged over partially-detached phase",
+   "c_N_provenance": "digitised Fig. 8a y-value (and identical y in Fig. 10a-d); vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres; error bar = plotted bar ends (ambiguous where bars of neighbouring points overlap)",
+   "regression_c_N_percent": 2.79,
+   "regression_c_N_err_percent": [
+    2.09,
+    3.49
+   ],
+   "regression_provenance": "digitised Fig. 8a x-value; Eq. 4 (28.22 P_div,outer^1.19 n_e,sep^-2.77 I_P^0.69)",
+   "P_div_outer_MW": null,
+   "P_sep_MW": null,
+   "n_sep_1e19": null,
+   "n_sep_err_1e19": null,
+   "I_p_MA": null,
+   "B_t": null,
+   "q95": null,
+   "R_maj_m": null,
+   "a_min_m": 0.5,
+   "kappa": 1.7,
+   "L_par_m": null,
+   "lambda_q_mm": null,
+   "lambda_int_mm": null,
+   "p0_div_Pa": null,
+   "detachment_definition": "AUG: steady SOL and shunt-derived T_div = 3-5 eV (partial detachment)",
+   "source_id": "H21",
+   "model_predictions": {
+    "lengyel_H21_eq7": {
+     "plotted_scaled_percent": 2.88,
+     "plotted_scaled_err_percent": [
+      2.35,
+      3.4
+     ],
+     "paper_multiplier": 0.18,
+     "raw_prediction_percent": 16.0,
+     "raw_prediction_err_percent": [
+      13.06,
+      18.89
+     ],
+     "provenance": "digitised Fig. 10a x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "kallenbach_H21_eq8": {
+     "plotted_scaled_percent": 3.48,
+     "plotted_scaled_err_percent": [
+      2.49,
+      4.47
+     ],
+     "paper_multiplier": 0.64,
+     "raw_prediction_percent": 5.44,
+     "raw_prediction_err_percent": [
+      3.89,
+      6.98
+     ],
+     "provenance": "digitised Fig. 10b x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "goldston_H21_eq9": {
+     "plotted_scaled_percent": 3.2,
+     "plotted_scaled_err_percent": [
+      2.62,
+      3.78
+     ],
+     "paper_multiplier": 0.4,
+     "raw_prediction_percent": 8.0,
+     "raw_prediction_err_percent": [
+      6.55,
+      9.45
+     ],
+     "provenance": "digitised Fig. 10c x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "reinke_H21_eq10": {
+     "plotted_scaled_percent": 2.85,
+     "plotted_scaled_err_percent": [
+      2.36,
+      3.34
+     ],
+     "paper_multiplier": 2.25,
+     "raw_prediction_percent": 1.27,
+     "raw_prediction_err_percent": [
+      1.05,
+      1.48
+     ],
+     "provenance": "digitised Fig. 10d x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    }
+   },
+   "I_p_MA_range": [
+    0.8,
+    1.2
+   ],
+   "B_t_range": [
+    1.9,
+    2.5
+   ],
+   "q95_range": [
+    4,
+    5
+   ],
+   "n_sep_range_1e19": [
+    2,
+    4
+   ],
+   "P_sep_range_MW": [
+    3.5,
+    12
+   ],
+   "machine_params_provenance": "Table 1 (database ranges, not per point); I_p levels 0.8 (8 pulses), 1.0 (4), 1.2 (1) MA per text p.6; only 1 pulse at B_T=1.9 T, rest ~2.5 T per text p.2"
+  },
+  {
+   "id": "H21-AUG-04",
+   "machine": "AUG",
+   "shot": null,
+   "time_window": null,
+   "seed_impurity": "N2",
+   "c_N_percent": 2.66,
+   "c_N_err_percent": [
+    2.03,
+    3.3
+   ],
+   "c_N_definition": "outer-divertor N/D ion fraction from N II line-ratio spectroscopy (Henderson 2021 Eq. 1), averaged over partially-detached phase",
+   "c_N_provenance": "digitised Fig. 8a y-value (and identical y in Fig. 10a-d); vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres; error bar = plotted bar ends (ambiguous where bars of neighbouring points overlap)",
+   "regression_c_N_percent": 2.51,
+   "regression_c_N_err_percent": [
+    2.09,
+    3.49
+   ],
+   "regression_provenance": "digitised Fig. 8a x-value; Eq. 4 (28.22 P_div,outer^1.19 n_e,sep^-2.77 I_P^0.69)",
+   "P_div_outer_MW": null,
+   "P_sep_MW": null,
+   "n_sep_1e19": null,
+   "n_sep_err_1e19": null,
+   "I_p_MA": null,
+   "B_t": null,
+   "q95": null,
+   "R_maj_m": null,
+   "a_min_m": 0.5,
+   "kappa": 1.7,
+   "L_par_m": null,
+   "lambda_q_mm": null,
+   "lambda_int_mm": null,
+   "p0_div_Pa": null,
+   "detachment_definition": "AUG: steady SOL and shunt-derived T_div = 3-5 eV (partial detachment)",
+   "source_id": "H21",
+   "model_predictions": {
+    "lengyel_H21_eq7": {
+     "plotted_scaled_percent": 2.31,
+     "plotted_scaled_err_percent": [
+      2.02,
+      3.4
+     ],
+     "paper_multiplier": 0.18,
+     "raw_prediction_percent": 12.83,
+     "raw_prediction_err_percent": [
+      11.22,
+      18.89
+     ],
+     "provenance": "digitised Fig. 10a x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "kallenbach_H21_eq8": {
+     "plotted_scaled_percent": 3.35,
+     "plotted_scaled_err_percent": [
+      2.49,
+      4.47
+     ],
+     "paper_multiplier": 0.64,
+     "raw_prediction_percent": 5.23,
+     "raw_prediction_err_percent": [
+      3.89,
+      6.98
+     ],
+     "provenance": "digitised Fig. 10b x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "goldston_H21_eq9": {
+     "plotted_scaled_percent": 2.61,
+     "plotted_scaled_err_percent": [
+      2.28,
+      3.78
+     ],
+     "paper_multiplier": 0.4,
+     "raw_prediction_percent": 6.52,
+     "raw_prediction_err_percent": [
+      5.7,
+      9.45
+     ],
+     "provenance": "digitised Fig. 10c x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "reinke_H21_eq10": {
+     "plotted_scaled_percent": 2.24,
+     "plotted_scaled_err_percent": [
+      2.05,
+      2.42
+     ],
+     "paper_multiplier": 2.25,
+     "raw_prediction_percent": 1.0,
+     "raw_prediction_err_percent": [
+      0.91,
+      1.08
+     ],
+     "provenance": "digitised Fig. 10d x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    }
+   },
+   "I_p_MA_range": [
+    0.8,
+    1.2
+   ],
+   "B_t_range": [
+    1.9,
+    2.5
+   ],
+   "q95_range": [
+    4,
+    5
+   ],
+   "n_sep_range_1e19": [
+    2,
+    4
+   ],
+   "P_sep_range_MW": [
+    3.5,
+    12
+   ],
+   "machine_params_provenance": "Table 1 (database ranges, not per point); I_p levels 0.8 (8 pulses), 1.0 (4), 1.2 (1) MA per text p.6; only 1 pulse at B_T=1.9 T, rest ~2.5 T per text p.2"
+  },
+  {
+   "id": "H21-AUG-05",
+   "machine": "AUG",
+   "shot": null,
+   "time_window": null,
+   "seed_impurity": "N2",
+   "c_N_percent": 2.83,
+   "c_N_err_percent": [
+    2.14,
+    3.51
+   ],
+   "c_N_definition": "outer-divertor N/D ion fraction from N II line-ratio spectroscopy (Henderson 2021 Eq. 1), averaged over partially-detached phase",
+   "c_N_provenance": "digitised Fig. 8a y-value (and identical y in Fig. 10a-d); vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres; error bar = plotted bar ends (ambiguous where bars of neighbouring points overlap)",
+   "regression_c_N_percent": 3.08,
+   "regression_c_N_err_percent": [
+    2.67,
+    3.48
+   ],
+   "regression_provenance": "digitised Fig. 8a x-value; Eq. 4 (28.22 P_div,outer^1.19 n_e,sep^-2.77 I_P^0.69)",
+   "P_div_outer_MW": null,
+   "P_sep_MW": null,
+   "n_sep_1e19": null,
+   "n_sep_err_1e19": null,
+   "I_p_MA": null,
+   "B_t": null,
+   "q95": null,
+   "R_maj_m": null,
+   "a_min_m": 0.5,
+   "kappa": 1.7,
+   "L_par_m": null,
+   "lambda_q_mm": null,
+   "lambda_int_mm": null,
+   "p0_div_Pa": null,
+   "detachment_definition": "AUG: steady SOL and shunt-derived T_div = 3-5 eV (partial detachment)",
+   "source_id": "H21",
+   "model_predictions": {
+    "lengyel_H21_eq7": {
+     "plotted_scaled_percent": 2.72,
+     "plotted_scaled_err_percent": [
+      2.46,
+      2.98
+     ],
+     "paper_multiplier": 0.18,
+     "raw_prediction_percent": 15.11,
+     "raw_prediction_err_percent": [
+      13.67,
+      16.56
+     ],
+     "provenance": "digitised Fig. 10a x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "kallenbach_H21_eq8": {
+     "plotted_scaled_percent": 4.21,
+     "plotted_scaled_err_percent": [
+      3.57,
+      4.85
+     ],
+     "paper_multiplier": 0.64,
+     "raw_prediction_percent": 6.58,
+     "raw_prediction_err_percent": [
+      5.58,
+      7.58
+     ],
+     "provenance": "digitised Fig. 10b x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "goldston_H21_eq9": {
+     "plotted_scaled_percent": 3.05,
+     "plotted_scaled_err_percent": [
+      2.76,
+      3.35
+     ],
+     "paper_multiplier": 0.4,
+     "raw_prediction_percent": 7.62,
+     "raw_prediction_err_percent": [
+      6.9,
+      8.38
+     ],
+     "provenance": "digitised Fig. 10c x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "reinke_H21_eq10": {
+     "plotted_scaled_percent": 2.62,
+     "plotted_scaled_err_percent": [
+      2.38,
+      2.87
+     ],
+     "paper_multiplier": 2.25,
+     "raw_prediction_percent": 1.16,
+     "raw_prediction_err_percent": [
+      1.06,
+      1.28
+     ],
+     "provenance": "digitised Fig. 10d x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    }
+   },
+   "I_p_MA_range": [
+    0.8,
+    1.2
+   ],
+   "B_t_range": [
+    1.9,
+    2.5
+   ],
+   "q95_range": [
+    4,
+    5
+   ],
+   "n_sep_range_1e19": [
+    2,
+    4
+   ],
+   "P_sep_range_MW": [
+    3.5,
+    12
+   ],
+   "machine_params_provenance": "Table 1 (database ranges, not per point); I_p levels 0.8 (8 pulses), 1.0 (4), 1.2 (1) MA per text p.6; only 1 pulse at B_T=1.9 T, rest ~2.5 T per text p.2"
+  },
+  {
+   "id": "H21-AUG-06",
+   "machine": "AUG",
+   "shot": null,
+   "time_window": null,
+   "seed_impurity": "N2",
+   "c_N_percent": 6.36,
+   "c_N_err_percent": [
+    5.28,
+    7.44
+   ],
+   "c_N_definition": "outer-divertor N/D ion fraction from N II line-ratio spectroscopy (Henderson 2021 Eq. 1), averaged over partially-detached phase",
+   "c_N_provenance": "digitised Fig. 8a y-value (and identical y in Fig. 10a-d); vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres; error bar = plotted bar ends (ambiguous where bars of neighbouring points overlap)",
+   "regression_c_N_percent": 6.59,
+   "regression_c_N_err_percent": [
+    5.38,
+    7.79
+   ],
+   "regression_provenance": "digitised Fig. 8a x-value; Eq. 4 (28.22 P_div,outer^1.19 n_e,sep^-2.77 I_P^0.69)",
+   "P_div_outer_MW": null,
+   "P_sep_MW": null,
+   "n_sep_1e19": null,
+   "n_sep_err_1e19": null,
+   "I_p_MA": null,
+   "B_t": null,
+   "q95": null,
+   "R_maj_m": null,
+   "a_min_m": 0.5,
+   "kappa": 1.7,
+   "L_par_m": null,
+   "lambda_q_mm": null,
+   "lambda_int_mm": null,
+   "p0_div_Pa": null,
+   "detachment_definition": "AUG: steady SOL and shunt-derived T_div = 3-5 eV (partial detachment)",
+   "source_id": "H21",
+   "model_predictions": {
+    "lengyel_H21_eq7": {
+     "plotted_scaled_percent": 6.53,
+     "plotted_scaled_err_percent": [
+      5.65,
+      7.41
+     ],
+     "paper_multiplier": 0.18,
+     "raw_prediction_percent": 36.28,
+     "raw_prediction_err_percent": [
+      31.39,
+      41.17
+     ],
+     "provenance": "digitised Fig. 10a x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "kallenbach_H21_eq8": {
+     "plotted_scaled_percent": 5.93,
+     "plotted_scaled_err_percent": [
+      4.71,
+      7.15
+     ],
+     "paper_multiplier": 0.64,
+     "raw_prediction_percent": 9.27,
+     "raw_prediction_err_percent": [
+      7.36,
+      11.17
+     ],
+     "provenance": "digitised Fig. 10b x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "goldston_H21_eq9": {
+     "plotted_scaled_percent": 6.77,
+     "plotted_scaled_err_percent": [
+      5.86,
+      7.68
+     ],
+     "paper_multiplier": 0.4,
+     "raw_prediction_percent": 16.92,
+     "raw_prediction_err_percent": [
+      14.65,
+      19.2
+     ],
+     "provenance": "digitised Fig. 10c x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "reinke_H21_eq10": {
+     "plotted_scaled_percent": 6.75,
+     "plotted_scaled_err_percent": [
+      5.92,
+      7.57
+     ],
+     "paper_multiplier": 2.25,
+     "raw_prediction_percent": 3.0,
+     "raw_prediction_err_percent": [
+      2.63,
+      3.36
+     ],
+     "provenance": "digitised Fig. 10d x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    }
+   },
+   "I_p_MA_range": [
+    0.8,
+    1.2
+   ],
+   "B_t_range": [
+    1.9,
+    2.5
+   ],
+   "q95_range": [
+    4,
+    5
+   ],
+   "n_sep_range_1e19": [
+    2,
+    4
+   ],
+   "P_sep_range_MW": [
+    3.5,
+    12
+   ],
+   "machine_params_provenance": "Table 1 (database ranges, not per point); I_p levels 0.8 (8 pulses), 1.0 (4), 1.2 (1) MA per text p.6; only 1 pulse at B_T=1.9 T, rest ~2.5 T per text p.2"
+  },
+  {
+   "id": "H21-AUG-07",
+   "machine": "AUG",
+   "shot": null,
+   "time_window": null,
+   "seed_impurity": "N2",
+   "c_N_percent": 6.76,
+   "c_N_err_percent": [
+    5.01,
+    8.5
+   ],
+   "c_N_definition": "outer-divertor N/D ion fraction from N II line-ratio spectroscopy (Henderson 2021 Eq. 1), averaged over partially-detached phase",
+   "c_N_provenance": "digitised Fig. 8a y-value (and identical y in Fig. 10a-d); vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres; error bar = plotted bar ends (ambiguous where bars of neighbouring points overlap)",
+   "regression_c_N_percent": 6.65,
+   "regression_c_N_err_percent": [
+    5.12,
+    8.18
+   ],
+   "regression_provenance": "digitised Fig. 8a x-value; Eq. 4 (28.22 P_div,outer^1.19 n_e,sep^-2.77 I_P^0.69)",
+   "P_div_outer_MW": null,
+   "P_sep_MW": null,
+   "n_sep_1e19": null,
+   "n_sep_err_1e19": null,
+   "I_p_MA": null,
+   "B_t": null,
+   "q95": null,
+   "R_maj_m": null,
+   "a_min_m": 0.5,
+   "kappa": 1.7,
+   "L_par_m": null,
+   "lambda_q_mm": null,
+   "lambda_int_mm": null,
+   "p0_div_Pa": null,
+   "detachment_definition": "AUG: steady SOL and shunt-derived T_div = 3-5 eV (partial detachment)",
+   "source_id": "H21",
+   "model_predictions": {
+    "lengyel_H21_eq7": {
+     "plotted_scaled_percent": 6.76,
+     "plotted_scaled_err_percent": [
+      5.6,
+      7.92
+     ],
+     "paper_multiplier": 0.18,
+     "raw_prediction_percent": 37.56,
+     "raw_prediction_err_percent": [
+      31.11,
+      44.0
+     ],
+     "provenance": "digitised Fig. 10a x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "kallenbach_H21_eq8": {
+     "plotted_scaled_percent": 6.76,
+     "plotted_scaled_err_percent": [
+      5.04,
+      8.47
+     ],
+     "paper_multiplier": 0.64,
+     "raw_prediction_percent": 10.56,
+     "raw_prediction_err_percent": [
+      7.88,
+      13.23
+     ],
+     "provenance": "digitised Fig. 10b x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "goldston_H21_eq9": {
+     "plotted_scaled_percent": 6.76,
+     "plotted_scaled_err_percent": [
+      5.6,
+      7.92
+     ],
+     "paper_multiplier": 0.4,
+     "raw_prediction_percent": 16.9,
+     "raw_prediction_err_percent": [
+      14.0,
+      19.8
+     ],
+     "provenance": "digitised Fig. 10c x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "reinke_H21_eq10": {
+     "plotted_scaled_percent": 6.76,
+     "plotted_scaled_err_percent": [
+      5.76,
+      7.75
+     ],
+     "paper_multiplier": 2.25,
+     "raw_prediction_percent": 3.0,
+     "raw_prediction_err_percent": [
+      2.56,
+      3.44
+     ],
+     "provenance": "digitised Fig. 10d x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    }
+   },
+   "I_p_MA_range": [
+    0.8,
+    1.2
+   ],
+   "B_t_range": [
+    1.9,
+    2.5
+   ],
+   "q95_range": [
+    4,
+    5
+   ],
+   "n_sep_range_1e19": [
+    2,
+    4
+   ],
+   "P_sep_range_MW": [
+    3.5,
+    12
+   ],
+   "machine_params_provenance": "Table 1 (database ranges, not per point); I_p levels 0.8 (8 pulses), 1.0 (4), 1.2 (1) MA per text p.6; only 1 pulse at B_T=1.9 T, rest ~2.5 T per text p.2"
+  },
+  {
+   "id": "H21-AUG-08",
+   "machine": "AUG",
+   "shot": null,
+   "time_window": null,
+   "seed_impurity": "N2",
+   "c_N_percent": 6.82,
+   "c_N_err_percent": [
+    5.0,
+    8.65
+   ],
+   "c_N_definition": "outer-divertor N/D ion fraction from N II line-ratio spectroscopy (Henderson 2021 Eq. 1), averaged over partially-detached phase",
+   "c_N_provenance": "digitised Fig. 8a y-value (and identical y in Fig. 10a-d); vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres; error bar = plotted bar ends (ambiguous where bars of neighbouring points overlap)",
+   "regression_c_N_percent": 7.17,
+   "regression_c_N_err_percent": [
+    5.37,
+    8.97
+   ],
+   "regression_provenance": "digitised Fig. 8a x-value; Eq. 4 (28.22 P_div,outer^1.19 n_e,sep^-2.77 I_P^0.69)",
+   "P_div_outer_MW": null,
+   "P_sep_MW": null,
+   "n_sep_1e19": null,
+   "n_sep_err_1e19": null,
+   "I_p_MA": null,
+   "B_t": null,
+   "q95": null,
+   "R_maj_m": null,
+   "a_min_m": 0.5,
+   "kappa": 1.7,
+   "L_par_m": null,
+   "lambda_q_mm": null,
+   "lambda_int_mm": null,
+   "p0_div_Pa": null,
+   "detachment_definition": "AUG: steady SOL and shunt-derived T_div = 3-5 eV (partial detachment)",
+   "source_id": "H21",
+   "model_predictions": {
+    "lengyel_H21_eq7": {
+     "plotted_scaled_percent": 5.05,
+     "plotted_scaled_err_percent": [
+      4.02,
+      6.07
+     ],
+     "paper_multiplier": 0.18,
+     "raw_prediction_percent": 28.06,
+     "raw_prediction_err_percent": [
+      22.33,
+      33.72
+     ],
+     "provenance": "digitised Fig. 10a x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "kallenbach_H21_eq8": {
+     "plotted_scaled_percent": 10.22,
+     "plotted_scaled_err_percent": [
+      7.85,
+      12.59
+     ],
+     "paper_multiplier": 0.64,
+     "raw_prediction_percent": 15.97,
+     "raw_prediction_err_percent": [
+      12.27,
+      19.67
+     ],
+     "provenance": "digitised Fig. 10b x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "goldston_H21_eq9": {
+     "plotted_scaled_percent": 5.51,
+     "plotted_scaled_err_percent": [
+      4.39,
+      6.63
+     ],
+     "paper_multiplier": 0.4,
+     "raw_prediction_percent": 13.77,
+     "raw_prediction_err_percent": [
+      10.97,
+      16.57
+     ],
+     "provenance": "digitised Fig. 10c x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "reinke_H21_eq10": {
+     "plotted_scaled_percent": 5.11,
+     "plotted_scaled_err_percent": [
+      4.66,
+      5.57
+     ],
+     "paper_multiplier": 2.25,
+     "raw_prediction_percent": 2.27,
+     "raw_prediction_err_percent": [
+      2.07,
+      2.48
+     ],
+     "provenance": "digitised Fig. 10d x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    }
+   },
+   "I_p_MA_range": [
+    0.8,
+    1.2
+   ],
+   "B_t_range": [
+    1.9,
+    2.5
+   ],
+   "q95_range": [
+    4,
+    5
+   ],
+   "n_sep_range_1e19": [
+    2,
+    4
+   ],
+   "P_sep_range_MW": [
+    3.5,
+    12
+   ],
+   "machine_params_provenance": "Table 1 (database ranges, not per point); I_p levels 0.8 (8 pulses), 1.0 (4), 1.2 (1) MA per text p.6; only 1 pulse at B_T=1.9 T, rest ~2.5 T per text p.2"
+  },
+  {
+   "id": "H21-AUG-09",
+   "machine": "AUG",
+   "shot": null,
+   "time_window": null,
+   "seed_impurity": "N2",
+   "c_N_percent": 6.94,
+   "c_N_err_percent": [
+    5.47,
+    9.71
+   ],
+   "c_N_definition": "outer-divertor N/D ion fraction from N II line-ratio spectroscopy (Henderson 2021 Eq. 1), averaged over partially-detached phase",
+   "c_N_provenance": "digitised Fig. 8a y-value (and identical y in Fig. 10a-d); vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres; error bar = plotted bar ends (ambiguous where bars of neighbouring points overlap)",
+   "regression_c_N_percent": 7.27,
+   "regression_c_N_err_percent": [
+    6.04,
+    8.51
+   ],
+   "regression_provenance": "digitised Fig. 8a x-value; Eq. 4 (28.22 P_div,outer^1.19 n_e,sep^-2.77 I_P^0.69)",
+   "P_div_outer_MW": null,
+   "P_sep_MW": null,
+   "n_sep_1e19": null,
+   "n_sep_err_1e19": null,
+   "I_p_MA": null,
+   "B_t": null,
+   "q95": null,
+   "R_maj_m": null,
+   "a_min_m": 0.5,
+   "kappa": 1.7,
+   "L_par_m": null,
+   "lambda_q_mm": null,
+   "lambda_int_mm": null,
+   "p0_div_Pa": null,
+   "detachment_definition": "AUG: steady SOL and shunt-derived T_div = 3-5 eV (partial detachment)",
+   "source_id": "H21",
+   "model_predictions": {
+    "lengyel_H21_eq7": {
+     "plotted_scaled_percent": 5.42,
+     "plotted_scaled_err_percent": [
+      4.75,
+      6.09
+     ],
+     "paper_multiplier": 0.18,
+     "raw_prediction_percent": 30.11,
+     "raw_prediction_err_percent": [
+      26.39,
+      33.83
+     ],
+     "provenance": "digitised Fig. 10a x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "kallenbach_H21_eq8": {
+     "plotted_scaled_percent": 9.86,
+     "plotted_scaled_err_percent": [
+      7.94,
+      11.78
+     ],
+     "paper_multiplier": 0.64,
+     "raw_prediction_percent": 15.41,
+     "raw_prediction_err_percent": [
+      12.41,
+      18.41
+     ],
+     "provenance": "digitised Fig. 10b x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "goldston_H21_eq9": {
+     "plotted_scaled_percent": 5.75,
+     "plotted_scaled_err_percent": [
+      5.03,
+      6.46
+     ],
+     "paper_multiplier": 0.4,
+     "raw_prediction_percent": 14.38,
+     "raw_prediction_err_percent": [
+      12.57,
+      16.15
+     ],
+     "provenance": "digitised Fig. 10c x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "reinke_H21_eq10": {
+     "plotted_scaled_percent": 5.47,
+     "plotted_scaled_err_percent": [
+      4.82,
+      6.12
+     ],
+     "paper_multiplier": 2.25,
+     "raw_prediction_percent": 2.43,
+     "raw_prediction_err_percent": [
+      2.14,
+      2.72
+     ],
+     "provenance": "digitised Fig. 10d x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    }
+   },
+   "I_p_MA_range": [
+    0.8,
+    1.2
+   ],
+   "B_t_range": [
+    1.9,
+    2.5
+   ],
+   "q95_range": [
+    4,
+    5
+   ],
+   "n_sep_range_1e19": [
+    2,
+    4
+   ],
+   "P_sep_range_MW": [
+    3.5,
+    12
+   ],
+   "machine_params_provenance": "Table 1 (database ranges, not per point); I_p levels 0.8 (8 pulses), 1.0 (4), 1.2 (1) MA per text p.6; only 1 pulse at B_T=1.9 T, rest ~2.5 T per text p.2"
+  },
+  {
+   "id": "H21-AUG-10",
+   "machine": "AUG",
+   "shot": null,
+   "time_window": null,
+   "seed_impurity": "N2",
+   "c_N_percent": 7.81,
+   "c_N_err_percent": [
+    5.47,
+    9.71
+   ],
+   "c_N_definition": "outer-divertor N/D ion fraction from N II line-ratio spectroscopy (Henderson 2021 Eq. 1), averaged over partially-detached phase",
+   "c_N_provenance": "digitised Fig. 8a y-value (and identical y in Fig. 10a-d); vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres; error bar = plotted bar ends (ambiguous where bars of neighbouring points overlap)",
+   "regression_c_N_percent": 7.24,
+   "regression_c_N_err_percent": [
+    5.22,
+    9.27
+   ],
+   "regression_provenance": "digitised Fig. 8a x-value; Eq. 4 (28.22 P_div,outer^1.19 n_e,sep^-2.77 I_P^0.69)",
+   "P_div_outer_MW": null,
+   "P_sep_MW": null,
+   "n_sep_1e19": null,
+   "n_sep_err_1e19": null,
+   "I_p_MA": null,
+   "B_t": null,
+   "q95": null,
+   "R_maj_m": null,
+   "a_min_m": 0.5,
+   "kappa": 1.7,
+   "L_par_m": null,
+   "lambda_q_mm": null,
+   "lambda_int_mm": null,
+   "p0_div_Pa": null,
+   "detachment_definition": "AUG: steady SOL and shunt-derived T_div = 3-5 eV (partial detachment)",
+   "source_id": "H21",
+   "model_predictions": {
+    "lengyel_H21_eq7": {
+     "plotted_scaled_percent": 5.03,
+     "plotted_scaled_err_percent": [
+      3.92,
+      6.15
+     ],
+     "paper_multiplier": 0.18,
+     "raw_prediction_percent": 27.94,
+     "raw_prediction_err_percent": [
+      21.78,
+      34.17
+     ],
+     "provenance": "digitised Fig. 10a x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "kallenbach_H21_eq8": {
+     "plotted_scaled_percent": 10.44,
+     "plotted_scaled_err_percent": [
+      7.6,
+      13.29
+     ],
+     "paper_multiplier": 0.64,
+     "raw_prediction_percent": 16.31,
+     "raw_prediction_err_percent": [
+      11.88,
+      20.77
+     ],
+     "provenance": "digitised Fig. 10b x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "goldston_H21_eq9": {
+     "plotted_scaled_percent": 5.52,
+     "plotted_scaled_err_percent": [
+      4.3,
+      6.74
+     ],
+     "paper_multiplier": 0.4,
+     "raw_prediction_percent": 13.8,
+     "raw_prediction_err_percent": [
+      10.75,
+      16.85
+     ],
+     "provenance": "digitised Fig. 10c x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "reinke_H21_eq10": {
+     "plotted_scaled_percent": 5.09,
+     "plotted_scaled_err_percent": [
+      4.45,
+      5.73
+     ],
+     "paper_multiplier": 2.25,
+     "raw_prediction_percent": 2.26,
+     "raw_prediction_err_percent": [
+      1.98,
+      2.55
+     ],
+     "provenance": "digitised Fig. 10d x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    }
+   },
+   "I_p_MA_range": [
+    0.8,
+    1.2
+   ],
+   "B_t_range": [
+    1.9,
+    2.5
+   ],
+   "q95_range": [
+    4,
+    5
+   ],
+   "n_sep_range_1e19": [
+    2,
+    4
+   ],
+   "P_sep_range_MW": [
+    3.5,
+    12
+   ],
+   "machine_params_provenance": "Table 1 (database ranges, not per point); I_p levels 0.8 (8 pulses), 1.0 (4), 1.2 (1) MA per text p.6; only 1 pulse at B_T=1.9 T, rest ~2.5 T per text p.2"
+  },
+  {
+   "id": "H21-AUG-11",
+   "machine": "AUG",
+   "shot": null,
+   "time_window": null,
+   "seed_impurity": "N2",
+   "c_N_percent": 8.23,
+   "c_N_err_percent": [
+    5.69,
+    10.78
+   ],
+   "c_N_definition": "outer-divertor N/D ion fraction from N II line-ratio spectroscopy (Henderson 2021 Eq. 1), averaged over partially-detached phase",
+   "c_N_provenance": "digitised Fig. 8a y-value (and identical y in Fig. 10a-d); vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres; error bar = plotted bar ends (ambiguous where bars of neighbouring points overlap)",
+   "regression_c_N_percent": 6.75,
+   "regression_c_N_err_percent": [
+    4.86,
+    8.64
+   ],
+   "regression_provenance": "digitised Fig. 8a x-value; Eq. 4 (28.22 P_div,outer^1.19 n_e,sep^-2.77 I_P^0.69)",
+   "P_div_outer_MW": null,
+   "P_sep_MW": null,
+   "n_sep_1e19": null,
+   "n_sep_err_1e19": null,
+   "I_p_MA": null,
+   "B_t": null,
+   "q95": null,
+   "R_maj_m": null,
+   "a_min_m": 0.5,
+   "kappa": 1.7,
+   "L_par_m": null,
+   "lambda_q_mm": null,
+   "lambda_int_mm": null,
+   "p0_div_Pa": null,
+   "detachment_definition": "AUG: steady SOL and shunt-derived T_div = 3-5 eV (partial detachment)",
+   "source_id": "H21",
+   "model_predictions": {
+    "lengyel_H21_eq7": {
+     "plotted_scaled_percent": 5.22,
+     "plotted_scaled_err_percent": [
+      4.13,
+      6.31
+     ],
+     "paper_multiplier": 0.18,
+     "raw_prediction_percent": 29.0,
+     "raw_prediction_err_percent": [
+      22.94,
+      35.06
+     ],
+     "provenance": "digitised Fig. 10a x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "kallenbach_H21_eq8": {
+     "plotted_scaled_percent": 8.55,
+     "plotted_scaled_err_percent": [
+      5.9,
+      11.2
+     ],
+     "paper_multiplier": 0.64,
+     "raw_prediction_percent": 13.36,
+     "raw_prediction_err_percent": [
+      9.22,
+      17.5
+     ],
+     "provenance": "digitised Fig. 10b x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "goldston_H21_eq9": {
+     "plotted_scaled_percent": 5.85,
+     "plotted_scaled_err_percent": [
+      4.63,
+      7.07
+     ],
+     "paper_multiplier": 0.4,
+     "raw_prediction_percent": 14.62,
+     "raw_prediction_err_percent": [
+      11.57,
+      17.68
+     ],
+     "provenance": "digitised Fig. 10c x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "reinke_H21_eq10": {
+     "plotted_scaled_percent": 5.16,
+     "plotted_scaled_err_percent": [
+      4.23,
+      6.1
+     ],
+     "paper_multiplier": 2.25,
+     "raw_prediction_percent": 2.29,
+     "raw_prediction_err_percent": [
+      1.88,
+      2.71
+     ],
+     "provenance": "digitised Fig. 10d x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    }
+   },
+   "I_p_MA_range": [
+    0.8,
+    1.2
+   ],
+   "B_t_range": [
+    1.9,
+    2.5
+   ],
+   "q95_range": [
+    4,
+    5
+   ],
+   "n_sep_range_1e19": [
+    2,
+    4
+   ],
+   "P_sep_range_MW": [
+    3.5,
+    12
+   ],
+   "machine_params_provenance": "Table 1 (database ranges, not per point); I_p levels 0.8 (8 pulses), 1.0 (4), 1.2 (1) MA per text p.6; only 1 pulse at B_T=1.9 T, rest ~2.5 T per text p.2"
+  },
+  {
+   "id": "H21-AUG-12",
+   "machine": "AUG",
+   "shot": null,
+   "time_window": null,
+   "seed_impurity": "N2",
+   "c_N_percent": 10.0,
+   "c_N_err_percent": [
+    7.18,
+    12.81
+   ],
+   "c_N_definition": "outer-divertor N/D ion fraction from N II line-ratio spectroscopy (Henderson 2021 Eq. 1), averaged over partially-detached phase",
+   "c_N_provenance": "digitised Fig. 8a y-value (and identical y in Fig. 10a-d); vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres; error bar = plotted bar ends (ambiguous where bars of neighbouring points overlap)",
+   "regression_c_N_percent": 10.04,
+   "regression_c_N_err_percent": [
+    7.59,
+    12.49
+   ],
+   "regression_provenance": "digitised Fig. 8a x-value; Eq. 4 (28.22 P_div,outer^1.19 n_e,sep^-2.77 I_P^0.69)",
+   "P_div_outer_MW": null,
+   "P_sep_MW": null,
+   "n_sep_1e19": null,
+   "n_sep_err_1e19": null,
+   "I_p_MA": null,
+   "B_t": null,
+   "q95": null,
+   "R_maj_m": null,
+   "a_min_m": 0.5,
+   "kappa": 1.7,
+   "L_par_m": null,
+   "lambda_q_mm": null,
+   "lambda_int_mm": null,
+   "p0_div_Pa": null,
+   "detachment_definition": "AUG: steady SOL and shunt-derived T_div = 3-5 eV (partial detachment)",
+   "source_id": "H21",
+   "model_predictions": {
+    "lengyel_H21_eq7": {
+     "plotted_scaled_percent": 7.21,
+     "plotted_scaled_err_percent": [
+      5.94,
+      8.48
+     ],
+     "paper_multiplier": 0.18,
+     "raw_prediction_percent": 40.06,
+     "raw_prediction_err_percent": [
+      33.0,
+      47.11
+     ],
+     "provenance": "digitised Fig. 10a x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "kallenbach_H21_eq8": {
+     "plotted_scaled_percent": 13.48,
+     "plotted_scaled_err_percent": [
+      9.66,
+      17.31
+     ],
+     "paper_multiplier": 0.64,
+     "raw_prediction_percent": 21.06,
+     "raw_prediction_err_percent": [
+      15.09,
+      27.05
+     ],
+     "provenance": "digitised Fig. 10b x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "goldston_H21_eq9": {
+     "plotted_scaled_percent": 8.44,
+     "plotted_scaled_err_percent": [
+      6.95,
+      9.93
+     ],
+     "paper_multiplier": 0.4,
+     "raw_prediction_percent": 21.1,
+     "raw_prediction_err_percent": [
+      17.38,
+      24.82
+     ],
+     "provenance": "digitised Fig. 10c x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "reinke_H21_eq10": {
+     "plotted_scaled_percent": 7.56,
+     "plotted_scaled_err_percent": [
+      6.23,
+      8.88
+     ],
+     "paper_multiplier": 2.25,
+     "raw_prediction_percent": 3.36,
+     "raw_prediction_err_percent": [
+      2.77,
+      3.95
+     ],
+     "provenance": "digitised Fig. 10d x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    }
+   },
+   "I_p_MA_range": [
+    0.8,
+    1.2
+   ],
+   "B_t_range": [
+    1.9,
+    2.5
+   ],
+   "q95_range": [
+    4,
+    5
+   ],
+   "n_sep_range_1e19": [
+    2,
+    4
+   ],
+   "P_sep_range_MW": [
+    3.5,
+    12
+   ],
+   "machine_params_provenance": "Table 1 (database ranges, not per point); I_p levels 0.8 (8 pulses), 1.0 (4), 1.2 (1) MA per text p.6; only 1 pulse at B_T=1.9 T, rest ~2.5 T per text p.2"
+  },
+  {
+   "id": "H21-AUG-13",
+   "machine": "AUG",
+   "shot": null,
+   "time_window": null,
+   "seed_impurity": "N2",
+   "c_N_percent": 12.42,
+   "c_N_err_percent": [
+    8.08,
+    16.76
+   ],
+   "c_N_definition": "outer-divertor N/D ion fraction from N II line-ratio spectroscopy (Henderson 2021 Eq. 1), averaged over partially-detached phase",
+   "c_N_provenance": "digitised Fig. 8a y-value (and identical y in Fig. 10a-d); vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres; error bar = plotted bar ends (ambiguous where bars of neighbouring points overlap)",
+   "regression_c_N_percent": 11.22,
+   "regression_c_N_err_percent": [
+    8.95,
+    13.5
+   ],
+   "regression_provenance": "digitised Fig. 8a x-value; Eq. 4 (28.22 P_div,outer^1.19 n_e,sep^-2.77 I_P^0.69)",
+   "P_div_outer_MW": null,
+   "P_sep_MW": null,
+   "n_sep_1e19": null,
+   "n_sep_err_1e19": null,
+   "I_p_MA": null,
+   "B_t": null,
+   "q95": null,
+   "R_maj_m": null,
+   "a_min_m": 0.5,
+   "kappa": 1.7,
+   "L_par_m": null,
+   "lambda_q_mm": null,
+   "lambda_int_mm": null,
+   "p0_div_Pa": null,
+   "detachment_definition": "AUG: steady SOL and shunt-derived T_div = 3-5 eV (partial detachment)",
+   "source_id": "H21",
+   "model_predictions": {
+    "lengyel_H21_eq7": {
+     "plotted_scaled_percent": 10.01,
+     "plotted_scaled_err_percent": [
+      8.52,
+      11.49
+     ],
+     "paper_multiplier": 0.18,
+     "raw_prediction_percent": 55.61,
+     "raw_prediction_err_percent": [
+      47.33,
+      63.83
+     ],
+     "provenance": "digitised Fig. 10a x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "kallenbach_H21_eq8": {
+     "plotted_scaled_percent": 12.53,
+     "plotted_scaled_err_percent": [
+      9.64,
+      15.43
+     ],
+     "paper_multiplier": 0.64,
+     "raw_prediction_percent": 19.58,
+     "raw_prediction_err_percent": [
+      15.06,
+      24.11
+     ],
+     "provenance": "digitised Fig. 10b x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "goldston_H21_eq9": {
+     "plotted_scaled_percent": 10.32,
+     "plotted_scaled_err_percent": [
+      8.79,
+      11.86
+     ],
+     "paper_multiplier": 0.4,
+     "raw_prediction_percent": 25.8,
+     "raw_prediction_err_percent": [
+      21.97,
+      29.65
+     ],
+     "provenance": "digitised Fig. 10c x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "reinke_H21_eq10": {
+     "plotted_scaled_percent": 10.04,
+     "plotted_scaled_err_percent": [
+      8.63,
+      11.45
+     ],
+     "paper_multiplier": 2.25,
+     "raw_prediction_percent": 4.46,
+     "raw_prediction_err_percent": [
+      3.84,
+      5.09
+     ],
+     "provenance": "digitised Fig. 10d x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    }
+   },
+   "I_p_MA_range": [
+    0.8,
+    1.2
+   ],
+   "B_t_range": [
+    1.9,
+    2.5
+   ],
+   "q95_range": [
+    4,
+    5
+   ],
+   "n_sep_range_1e19": [
+    2,
+    4
+   ],
+   "P_sep_range_MW": [
+    3.5,
+    12
+   ],
+   "machine_params_provenance": "Table 1 (database ranges, not per point); I_p levels 0.8 (8 pulses), 1.0 (4), 1.2 (1) MA per text p.6; only 1 pulse at B_T=1.9 T, rest ~2.5 T per text p.2"
+  },
+  {
+   "id": "H21-JET-01",
+   "machine": "JET",
+   "shot": null,
+   "time_window": null,
+   "seed_impurity": "N2",
+   "c_N_percent": 5.89,
+   "c_N_err_percent": [
+    5.34,
+    6.44
+   ],
+   "c_N_definition": "outer-divertor N/D ion fraction from N II line-ratio spectroscopy (Henderson 2021 Eq. 1), averaged over partially-detached phase",
+   "c_N_provenance": "digitised Fig. 8b y-value (and identical y in Fig. 10a-d); vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres; error bar = plotted bar ends (ambiguous where bars of neighbouring points overlap)",
+   "regression_c_N_percent": 5.97,
+   "regression_c_N_err_percent": [
+    4.62,
+    7.33
+   ],
+   "regression_provenance": "digitised Fig. 8b x-value; Eq. 6 (124.5 n_e,sep^-2.43)",
+   "P_div_outer_MW": null,
+   "P_sep_MW": null,
+   "n_sep_1e19": 3.49,
+   "n_sep_err_1e19": [
+    3.21,
+    3.88
+   ],
+   "I_p_MA": 2.5,
+   "B_t": 2.7,
+   "q95": 3,
+   "R_maj_m": null,
+   "a_min_m": 0.9,
+   "kappa": 1.7,
+   "L_par_m": null,
+   "lambda_q_mm": null,
+   "lambda_int_mm": null,
+   "p0_div_Pa": null,
+   "detachment_definition": "JET: t - t_seed = 1-2.5 s, partial detachment from LP j_sat roll-over + LP T_e + N II front/camera, judged equivalent to AUG T_div = 3-5 eV",
+   "source_id": "H21",
+   "model_predictions": {
+    "lengyel_H21_eq7": {
+     "plotted_scaled_percent": 5.68,
+     "plotted_scaled_err_percent": [
+      4.56,
+      6.81
+     ],
+     "paper_multiplier": 0.34,
+     "raw_prediction_percent": 16.71,
+     "raw_prediction_err_percent": [
+      13.41,
+      20.03
+     ],
+     "provenance": "digitised Fig. 10a x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "kallenbach_H21_eq8": {
+     "plotted_scaled_percent": 4.62,
+     "plotted_scaled_err_percent": [
+      3.2,
+      6.05
+     ],
+     "paper_multiplier": 1.81,
+     "raw_prediction_percent": 2.55,
+     "raw_prediction_err_percent": [
+      1.77,
+      3.34
+     ],
+     "provenance": "digitised Fig. 10b x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "goldston_H21_eq9": {
+     "plotted_scaled_percent": 5.73,
+     "plotted_scaled_err_percent": [
+      4.59,
+      6.86
+     ],
+     "paper_multiplier": 0.74,
+     "raw_prediction_percent": 7.74,
+     "raw_prediction_err_percent": [
+      6.2,
+      9.27
+     ],
+     "provenance": "digitised Fig. 10c x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "reinke_H21_eq10": {
+     "plotted_scaled_percent": 5.67,
+     "plotted_scaled_err_percent": [
+      4.61,
+      6.72
+     ],
+     "paper_multiplier": 4.19,
+     "raw_prediction_percent": 1.35,
+     "raw_prediction_err_percent": [
+      1.1,
+      1.6
+     ],
+     "provenance": "digitised Fig. 10d x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    }
+   },
+   "n_sep_provenance": "DERIVED: inversion of Eq. 6 (c_N = 124.5 n_e,sep^-2.43) applied to the digitised Fig. 8b regression x-value and its x-error-bar ends; exact up to digitisation (~±1%) because the regression value is Eq. 6 evaluated at the measured n_e,sep. Uncertainty bracket inherits the plotted x-bar (paper: n_e,sep err = std of fit over psi_N 0.995-1.005)",
+   "P_div_outer_MW_range": [
+    6.0,
+    6.5
+   ],
+   "P_sep_range_MW": [
+    14,
+    15.5
+   ],
+   "machine_params_provenance": "P_div,outer range: text p.6 (\"P_div,outer = 6-6.5 MW\", constant across JET set); P_sep, B_T, q95, I_P, kappa, a_min: Table 1; per-point P not given"
+  },
+  {
+   "id": "H21-JET-02",
+   "machine": "JET",
+   "shot": null,
+   "time_window": null,
+   "seed_impurity": "N2",
+   "c_N_percent": 7.23,
+   "c_N_err_percent": [
+    5.35,
+    9.11
+   ],
+   "c_N_definition": "outer-divertor N/D ion fraction from N II line-ratio spectroscopy (Henderson 2021 Eq. 1), averaged over partially-detached phase",
+   "c_N_provenance": "digitised Fig. 8b y-value (and identical y in Fig. 10a-d); vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres; error bar = plotted bar ends (ambiguous where bars of neighbouring points overlap)",
+   "regression_c_N_percent": 6.37,
+   "regression_c_N_err_percent": [
+    4.77,
+    7.97
+   ],
+   "regression_provenance": "digitised Fig. 8b x-value; Eq. 6 (124.5 n_e,sep^-2.43)",
+   "P_div_outer_MW": null,
+   "P_sep_MW": null,
+   "n_sep_1e19": 3.4,
+   "n_sep_err_1e19": [
+    3.1,
+    3.83
+   ],
+   "I_p_MA": 2.5,
+   "B_t": 2.7,
+   "q95": 3,
+   "R_maj_m": null,
+   "a_min_m": 0.9,
+   "kappa": 1.7,
+   "L_par_m": null,
+   "lambda_q_mm": null,
+   "lambda_int_mm": null,
+   "p0_div_Pa": null,
+   "detachment_definition": "JET: t - t_seed = 1-2.5 s, partial detachment from LP j_sat roll-over + LP T_e + N II front/camera, judged equivalent to AUG T_div = 3-5 eV",
+   "source_id": "H21",
+   "model_predictions": {
+    "lengyel_H21_eq7": {
+     "plotted_scaled_percent": 10.69,
+     "plotted_scaled_err_percent": [
+      8.43,
+      12.94
+     ],
+     "paper_multiplier": 0.34,
+     "raw_prediction_percent": 31.44,
+     "raw_prediction_err_percent": [
+      24.79,
+      38.06
+     ],
+     "provenance": "digitised Fig. 10a x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "kallenbach_H21_eq8": {
+     "plotted_scaled_percent": 8.56,
+     "plotted_scaled_err_percent": [
+      5.69,
+      11.43
+     ],
+     "paper_multiplier": 1.81,
+     "raw_prediction_percent": 4.73,
+     "raw_prediction_err_percent": [
+      3.14,
+      6.31
+     ],
+     "provenance": "digitised Fig. 10b x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "goldston_H21_eq9": {
+     "plotted_scaled_percent": 10.24,
+     "plotted_scaled_err_percent": [
+      8.08,
+      12.4
+     ],
+     "paper_multiplier": 0.74,
+     "raw_prediction_percent": 13.84,
+     "raw_prediction_err_percent": [
+      10.92,
+      16.76
+     ],
+     "provenance": "digitised Fig. 10c x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "reinke_H21_eq10": {
+     "plotted_scaled_percent": 10.76,
+     "plotted_scaled_err_percent": [
+      8.55,
+      12.98
+     ],
+     "paper_multiplier": 4.19,
+     "raw_prediction_percent": 2.57,
+     "raw_prediction_err_percent": [
+      2.04,
+      3.1
+     ],
+     "provenance": "digitised Fig. 10d x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    }
+   },
+   "n_sep_provenance": "DERIVED: inversion of Eq. 6 (c_N = 124.5 n_e,sep^-2.43) applied to the digitised Fig. 8b regression x-value and its x-error-bar ends; exact up to digitisation (~±1%) because the regression value is Eq. 6 evaluated at the measured n_e,sep. Uncertainty bracket inherits the plotted x-bar (paper: n_e,sep err = std of fit over psi_N 0.995-1.005)",
+   "P_div_outer_MW_range": [
+    6.0,
+    6.5
+   ],
+   "P_sep_range_MW": [
+    14,
+    15.5
+   ],
+   "machine_params_provenance": "P_div,outer range: text p.6 (\"P_div,outer = 6-6.5 MW\", constant across JET set); P_sep, B_T, q95, I_P, kappa, a_min: Table 1; per-point P not given"
+  },
+  {
+   "id": "H21-JET-03",
+   "machine": "JET",
+   "shot": null,
+   "time_window": null,
+   "seed_impurity": "N2",
+   "c_N_percent": 8.08,
+   "c_N_err_percent": [
+    7.52,
+    8.65
+   ],
+   "c_N_definition": "outer-divertor N/D ion fraction from N II line-ratio spectroscopy (Henderson 2021 Eq. 1), averaged over partially-detached phase",
+   "c_N_provenance": "digitised Fig. 8b y-value (and identical y in Fig. 10a-d); vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres; error bar = plotted bar ends (ambiguous where bars of neighbouring points overlap)",
+   "regression_c_N_percent": 9.01,
+   "regression_c_N_err_percent": [
+    6.71,
+    11.31
+   ],
+   "regression_provenance": "digitised Fig. 8b x-value; Eq. 6 (124.5 n_e,sep^-2.43)",
+   "P_div_outer_MW": null,
+   "P_sep_MW": null,
+   "n_sep_1e19": 2.95,
+   "n_sep_err_1e19": [
+    2.68,
+    3.33
+   ],
+   "I_p_MA": 2.5,
+   "B_t": 2.7,
+   "q95": 3,
+   "R_maj_m": null,
+   "a_min_m": 0.9,
+   "kappa": 1.7,
+   "L_par_m": null,
+   "lambda_q_mm": null,
+   "lambda_int_mm": null,
+   "p0_div_Pa": null,
+   "detachment_definition": "JET: t - t_seed = 1-2.5 s, partial detachment from LP j_sat roll-over + LP T_e + N II front/camera, judged equivalent to AUG T_div = 3-5 eV",
+   "source_id": "H21",
+   "model_predictions": {
+    "lengyel_H21_eq7": {
+     "plotted_scaled_percent": 8.66,
+     "plotted_scaled_err_percent": [
+      6.81,
+      10.51
+     ],
+     "paper_multiplier": 0.34,
+     "raw_prediction_percent": 25.47,
+     "raw_prediction_err_percent": [
+      20.03,
+      30.91
+     ],
+     "provenance": "digitised Fig. 10a x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "kallenbach_H21_eq8": {
+     "plotted_scaled_percent": 8.59,
+     "plotted_scaled_err_percent": [
+      5.67,
+      11.52
+     ],
+     "paper_multiplier": 1.81,
+     "raw_prediction_percent": 4.75,
+     "raw_prediction_err_percent": [
+      3.13,
+      6.36
+     ],
+     "provenance": "digitised Fig. 10b x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "goldston_H21_eq9": {
+     "plotted_scaled_percent": 8.67,
+     "plotted_scaled_err_percent": [
+      6.82,
+      10.52
+     ],
+     "paper_multiplier": 0.74,
+     "raw_prediction_percent": 11.72,
+     "raw_prediction_err_percent": [
+      9.22,
+      14.22
+     ],
+     "provenance": "digitised Fig. 10c x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "reinke_H21_eq10": {
+     "plotted_scaled_percent": 8.67,
+     "plotted_scaled_err_percent": [
+      6.86,
+      10.49
+     ],
+     "paper_multiplier": 4.19,
+     "raw_prediction_percent": 2.07,
+     "raw_prediction_err_percent": [
+      1.64,
+      2.5
+     ],
+     "provenance": "digitised Fig. 10d x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    }
+   },
+   "n_sep_provenance": "DERIVED: inversion of Eq. 6 (c_N = 124.5 n_e,sep^-2.43) applied to the digitised Fig. 8b regression x-value and its x-error-bar ends; exact up to digitisation (~±1%) because the regression value is Eq. 6 evaluated at the measured n_e,sep. Uncertainty bracket inherits the plotted x-bar (paper: n_e,sep err = std of fit over psi_N 0.995-1.005)",
+   "P_div_outer_MW_range": [
+    6.0,
+    6.5
+   ],
+   "P_sep_range_MW": [
+    14,
+    15.5
+   ],
+   "machine_params_provenance": "P_div,outer range: text p.6 (\"P_div,outer = 6-6.5 MW\", constant across JET set); P_sep, B_T, q95, I_P, kappa, a_min: Table 1; per-point P not given"
+  },
+  {
+   "id": "H21-JET-04",
+   "machine": "JET",
+   "shot": null,
+   "time_window": null,
+   "seed_impurity": "N2",
+   "c_N_percent": 8.38,
+   "c_N_err_percent": [
+    7.53,
+    9.24
+   ],
+   "c_N_definition": "outer-divertor N/D ion fraction from N II line-ratio spectroscopy (Henderson 2021 Eq. 1), averaged over partially-detached phase",
+   "c_N_provenance": "digitised Fig. 8b y-value (and identical y in Fig. 10a-d); vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres; error bar = plotted bar ends (ambiguous where bars of neighbouring points overlap)",
+   "regression_c_N_percent": 10.06,
+   "regression_c_N_err_percent": [
+    7.21,
+    12.91
+   ],
+   "regression_provenance": "digitised Fig. 8b x-value; Eq. 6 (124.5 n_e,sep^-2.43)",
+   "P_div_outer_MW": null,
+   "P_sep_MW": null,
+   "n_sep_1e19": 2.82,
+   "n_sep_err_1e19": [
+    2.54,
+    3.23
+   ],
+   "I_p_MA": 2.5,
+   "B_t": 2.7,
+   "q95": 3,
+   "R_maj_m": null,
+   "a_min_m": 0.9,
+   "kappa": 1.7,
+   "L_par_m": null,
+   "lambda_q_mm": null,
+   "lambda_int_mm": null,
+   "p0_div_Pa": null,
+   "detachment_definition": "JET: t - t_seed = 1-2.5 s, partial detachment from LP j_sat roll-over + LP T_e + N II front/camera, judged equivalent to AUG T_div = 3-5 eV",
+   "source_id": "H21",
+   "model_predictions": {
+    "lengyel_H21_eq7": {
+     "plotted_scaled_percent": 9.06,
+     "plotted_scaled_err_percent": [
+      6.94,
+      11.18
+     ],
+     "paper_multiplier": 0.34,
+     "raw_prediction_percent": 26.65,
+     "raw_prediction_err_percent": [
+      20.41,
+      32.88
+     ],
+     "provenance": "digitised Fig. 10a x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "kallenbach_H21_eq8": {
+     "plotted_scaled_percent": 9.54,
+     "plotted_scaled_err_percent": [
+      5.96,
+      13.13
+     ],
+     "paper_multiplier": 1.81,
+     "raw_prediction_percent": 5.27,
+     "raw_prediction_err_percent": [
+      3.29,
+      7.25
+     ],
+     "provenance": "digitised Fig. 10b x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "goldston_H21_eq9": {
+     "plotted_scaled_percent": 9.14,
+     "plotted_scaled_err_percent": [
+      7.0,
+      11.28
+     ],
+     "paper_multiplier": 0.74,
+     "raw_prediction_percent": 12.35,
+     "raw_prediction_err_percent": [
+      9.46,
+      15.24
+     ],
+     "provenance": "digitised Fig. 10c x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "reinke_H21_eq10": {
+     "plotted_scaled_percent": 9.11,
+     "plotted_scaled_err_percent": [
+      7.0,
+      11.23
+     ],
+     "paper_multiplier": 4.19,
+     "raw_prediction_percent": 2.17,
+     "raw_prediction_err_percent": [
+      1.67,
+      2.68
+     ],
+     "provenance": "digitised Fig. 10d x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    }
+   },
+   "n_sep_provenance": "DERIVED: inversion of Eq. 6 (c_N = 124.5 n_e,sep^-2.43) applied to the digitised Fig. 8b regression x-value and its x-error-bar ends; exact up to digitisation (~±1%) because the regression value is Eq. 6 evaluated at the measured n_e,sep. Uncertainty bracket inherits the plotted x-bar (paper: n_e,sep err = std of fit over psi_N 0.995-1.005)",
+   "P_div_outer_MW_range": [
+    6.0,
+    6.5
+   ],
+   "P_sep_range_MW": [
+    14,
+    15.5
+   ],
+   "machine_params_provenance": "P_div,outer range: text p.6 (\"P_div,outer = 6-6.5 MW\", constant across JET set); P_sep, B_T, q95, I_P, kappa, a_min: Table 1; per-point P not given"
+  },
+  {
+   "id": "H21-JET-05",
+   "machine": "JET",
+   "shot": null,
+   "time_window": null,
+   "seed_impurity": "N2",
+   "c_N_percent": 8.8,
+   "c_N_err_percent": [
+    8.06,
+    9.54
+   ],
+   "c_N_definition": "outer-divertor N/D ion fraction from N II line-ratio spectroscopy (Henderson 2021 Eq. 1), averaged over partially-detached phase",
+   "c_N_provenance": "digitised Fig. 8b y-value (and identical y in Fig. 10a-d); vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres; error bar = plotted bar ends (ambiguous where bars of neighbouring points overlap)",
+   "regression_c_N_percent": 9.17,
+   "regression_c_N_err_percent": [
+    6.69,
+    11.66
+   ],
+   "regression_provenance": "digitised Fig. 8b x-value; Eq. 6 (124.5 n_e,sep^-2.43)",
+   "P_div_outer_MW": null,
+   "P_sep_MW": null,
+   "n_sep_1e19": 2.93,
+   "n_sep_err_1e19": [
+    2.65,
+    3.33
+   ],
+   "I_p_MA": 2.5,
+   "B_t": 2.7,
+   "q95": 3,
+   "R_maj_m": null,
+   "a_min_m": 0.9,
+   "kappa": 1.7,
+   "L_par_m": null,
+   "lambda_q_mm": null,
+   "lambda_int_mm": null,
+   "p0_div_Pa": null,
+   "detachment_definition": "JET: t - t_seed = 1-2.5 s, partial detachment from LP j_sat roll-over + LP T_e + N II front/camera, judged equivalent to AUG T_div = 3-5 eV",
+   "source_id": "H21",
+   "model_predictions": {
+    "lengyel_H21_eq7": {
+     "plotted_scaled_percent": 8.8,
+     "plotted_scaled_err_percent": [
+      6.78,
+      10.83
+     ],
+     "paper_multiplier": 0.34,
+     "raw_prediction_percent": 25.88,
+     "raw_prediction_err_percent": [
+      19.94,
+      31.85
+     ],
+     "provenance": "digitised Fig. 10a x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "kallenbach_H21_eq8": {
+     "plotted_scaled_percent": 8.8,
+     "plotted_scaled_err_percent": [
+      5.61,
+      12.0
+     ],
+     "paper_multiplier": 1.81,
+     "raw_prediction_percent": 4.86,
+     "raw_prediction_err_percent": [
+      3.1,
+      6.63
+     ],
+     "provenance": "digitised Fig. 10b x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "goldston_H21_eq9": {
+     "plotted_scaled_percent": 8.8,
+     "plotted_scaled_err_percent": [
+      6.77,
+      10.83
+     ],
+     "paper_multiplier": 0.74,
+     "raw_prediction_percent": 11.89,
+     "raw_prediction_err_percent": [
+      9.15,
+      14.64
+     ],
+     "provenance": "digitised Fig. 10c x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "reinke_H21_eq10": {
+     "plotted_scaled_percent": 8.8,
+     "plotted_scaled_err_percent": [
+      6.85,
+      10.75
+     ],
+     "paper_multiplier": 4.19,
+     "raw_prediction_percent": 2.1,
+     "raw_prediction_err_percent": [
+      1.63,
+      2.57
+     ],
+     "provenance": "digitised Fig. 10d x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    }
+   },
+   "n_sep_provenance": "DERIVED: inversion of Eq. 6 (c_N = 124.5 n_e,sep^-2.43) applied to the digitised Fig. 8b regression x-value and its x-error-bar ends; exact up to digitisation (~±1%) because the regression value is Eq. 6 evaluated at the measured n_e,sep. Uncertainty bracket inherits the plotted x-bar (paper: n_e,sep err = std of fit over psi_N 0.995-1.005)",
+   "P_div_outer_MW_range": [
+    6.0,
+    6.5
+   ],
+   "P_sep_range_MW": [
+    14,
+    15.5
+   ],
+   "machine_params_provenance": "P_div,outer range: text p.6 (\"P_div,outer = 6-6.5 MW\", constant across JET set); P_sep, B_T, q95, I_P, kappa, a_min: Table 1; per-point P not given"
+  },
+  {
+   "id": "H21-JET-06",
+   "machine": "JET",
+   "shot": null,
+   "time_window": null,
+   "seed_impurity": "N2",
+   "c_N_percent": 8.97,
+   "c_N_err_percent": [
+    8.02,
+    9.92
+   ],
+   "c_N_definition": "outer-divertor N/D ion fraction from N II line-ratio spectroscopy (Henderson 2021 Eq. 1), averaged over partially-detached phase",
+   "c_N_provenance": "digitised Fig. 8b y-value (and identical y in Fig. 10a-d); vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres; error bar = plotted bar ends (ambiguous where bars of neighbouring points overlap)",
+   "regression_c_N_percent": 9.59,
+   "regression_c_N_err_percent": [
+    5.57,
+    12.34
+   ],
+   "regression_provenance": "digitised Fig. 8b x-value; Eq. 6 (124.5 n_e,sep^-2.43)",
+   "P_div_outer_MW": null,
+   "P_sep_MW": null,
+   "n_sep_1e19": 2.87,
+   "n_sep_err_1e19": [
+    2.59,
+    3.59
+   ],
+   "I_p_MA": 2.5,
+   "B_t": 2.7,
+   "q95": 3,
+   "R_maj_m": null,
+   "a_min_m": 0.9,
+   "kappa": 1.7,
+   "L_par_m": null,
+   "lambda_q_mm": null,
+   "lambda_int_mm": null,
+   "p0_div_Pa": null,
+   "detachment_definition": "JET: t - t_seed = 1-2.5 s, partial detachment from LP j_sat roll-over + LP T_e + N II front/camera, judged equivalent to AUG T_div = 3-5 eV",
+   "source_id": "H21",
+   "model_predictions": {
+    "lengyel_H21_eq7": {
+     "plotted_scaled_percent": 8.55,
+     "plotted_scaled_err_percent": [
+      6.11,
+      10.57
+     ],
+     "paper_multiplier": 0.34,
+     "raw_prediction_percent": 25.15,
+     "raw_prediction_err_percent": [
+      17.97,
+      31.09
+     ],
+     "provenance": "digitised Fig. 10a x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "kallenbach_H21_eq8": {
+     "plotted_scaled_percent": 8.77,
+     "plotted_scaled_err_percent": [
+      4.59,
+      12.1
+     ],
+     "paper_multiplier": 1.81,
+     "raw_prediction_percent": 4.85,
+     "raw_prediction_err_percent": [
+      2.54,
+      6.69
+     ],
+     "provenance": "digitised Fig. 10b x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "goldston_H21_eq9": {
+     "plotted_scaled_percent": 8.64,
+     "plotted_scaled_err_percent": [
+      6.1,
+      10.68
+     ],
+     "paper_multiplier": 0.74,
+     "raw_prediction_percent": 11.68,
+     "raw_prediction_err_percent": [
+      8.24,
+      14.43
+     ],
+     "provenance": "digitised Fig. 10c x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "reinke_H21_eq10": {
+     "plotted_scaled_percent": 8.58,
+     "plotted_scaled_err_percent": [
+      6.14,
+      10.59
+     ],
+     "paper_multiplier": 4.19,
+     "raw_prediction_percent": 2.05,
+     "raw_prediction_err_percent": [
+      1.47,
+      2.53
+     ],
+     "provenance": "digitised Fig. 10d x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    }
+   },
+   "n_sep_provenance": "DERIVED: inversion of Eq. 6 (c_N = 124.5 n_e,sep^-2.43) applied to the digitised Fig. 8b regression x-value and its x-error-bar ends; exact up to digitisation (~±1%) because the regression value is Eq. 6 evaluated at the measured n_e,sep. Uncertainty bracket inherits the plotted x-bar (paper: n_e,sep err = std of fit over psi_N 0.995-1.005)",
+   "P_div_outer_MW_range": [
+    6.0,
+    6.5
+   ],
+   "P_sep_range_MW": [
+    14,
+    15.5
+   ],
+   "machine_params_provenance": "P_div,outer range: text p.6 (\"P_div,outer = 6-6.5 MW\", constant across JET set); P_sep, B_T, q95, I_P, kappa, a_min: Table 1; per-point P not given"
+  },
+  {
+   "id": "H21-JET-07",
+   "machine": "JET",
+   "shot": null,
+   "time_window": null,
+   "seed_impurity": "N2",
+   "c_N_percent": 9.01,
+   "c_N_err_percent": [
+    8.27,
+    9.74
+   ],
+   "c_N_definition": "outer-divertor N/D ion fraction from N II line-ratio spectroscopy (Henderson 2021 Eq. 1), averaged over partially-detached phase",
+   "c_N_provenance": "digitised Fig. 8b y-value (and identical y in Fig. 10a-d); vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres; error bar = plotted bar ends (ambiguous where bars of neighbouring points overlap)",
+   "regression_c_N_percent": 7.76,
+   "regression_c_N_err_percent": [
+    5.57,
+    12.34
+   ],
+   "regression_provenance": "digitised Fig. 8b x-value; Eq. 6 (124.5 n_e,sep^-2.43)",
+   "P_div_outer_MW": null,
+   "P_sep_MW": null,
+   "n_sep_1e19": 3.13,
+   "n_sep_err_1e19": [
+    2.59,
+    3.59
+   ],
+   "I_p_MA": 2.5,
+   "B_t": 2.7,
+   "q95": 3,
+   "R_maj_m": null,
+   "a_min_m": 0.9,
+   "kappa": 1.7,
+   "L_par_m": null,
+   "lambda_q_mm": null,
+   "lambda_int_mm": null,
+   "p0_div_Pa": null,
+   "detachment_definition": "JET: t - t_seed = 1-2.5 s, partial detachment from LP j_sat roll-over + LP T_e + N II front/camera, judged equivalent to AUG T_div = 3-5 eV",
+   "source_id": "H21",
+   "model_predictions": {
+    "lengyel_H21_eq7": {
+     "plotted_scaled_percent": 7.96,
+     "plotted_scaled_err_percent": [
+      6.11,
+      10.57
+     ],
+     "paper_multiplier": 0.34,
+     "raw_prediction_percent": 23.41,
+     "raw_prediction_err_percent": [
+      17.97,
+      31.09
+     ],
+     "provenance": "digitised Fig. 10a x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "kallenbach_H21_eq8": {
+     "plotted_scaled_percent": 7.32,
+     "plotted_scaled_err_percent": [
+      4.59,
+      12.1
+     ],
+     "paper_multiplier": 1.81,
+     "raw_prediction_percent": 4.04,
+     "raw_prediction_err_percent": [
+      2.54,
+      6.69
+     ],
+     "provenance": "digitised Fig. 10b x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "goldston_H21_eq9": {
+     "plotted_scaled_percent": 7.94,
+     "plotted_scaled_err_percent": [
+      6.1,
+      10.68
+     ],
+     "paper_multiplier": 0.74,
+     "raw_prediction_percent": 10.73,
+     "raw_prediction_err_percent": [
+      8.24,
+      14.43
+     ],
+     "provenance": "digitised Fig. 10c x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "reinke_H21_eq10": {
+     "plotted_scaled_percent": 7.99,
+     "plotted_scaled_err_percent": [
+      6.14,
+      10.59
+     ],
+     "paper_multiplier": 4.19,
+     "raw_prediction_percent": 1.91,
+     "raw_prediction_err_percent": [
+      1.47,
+      2.53
+     ],
+     "provenance": "digitised Fig. 10d x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    }
+   },
+   "n_sep_provenance": "DERIVED: inversion of Eq. 6 (c_N = 124.5 n_e,sep^-2.43) applied to the digitised Fig. 8b regression x-value and its x-error-bar ends; exact up to digitisation (~±1%) because the regression value is Eq. 6 evaluated at the measured n_e,sep. Uncertainty bracket inherits the plotted x-bar (paper: n_e,sep err = std of fit over psi_N 0.995-1.005)",
+   "P_div_outer_MW_range": [
+    6.0,
+    6.5
+   ],
+   "P_sep_range_MW": [
+    14,
+    15.5
+   ],
+   "machine_params_provenance": "P_div,outer range: text p.6 (\"P_div,outer = 6-6.5 MW\", constant across JET set); P_sep, B_T, q95, I_P, kappa, a_min: Table 1; per-point P not given"
+  },
+  {
+   "id": "H21-JET-08",
+   "machine": "JET",
+   "shot": null,
+   "time_window": null,
+   "seed_impurity": "N2",
+   "c_N_percent": 9.69,
+   "c_N_err_percent": [
+    9.01,
+    10.36
+   ],
+   "c_N_definition": "outer-divertor N/D ion fraction from N II line-ratio spectroscopy (Henderson 2021 Eq. 1), averaged over partially-detached phase",
+   "c_N_provenance": "digitised Fig. 8b y-value (and identical y in Fig. 10a-d); vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres; error bar = plotted bar ends (ambiguous where bars of neighbouring points overlap)",
+   "regression_c_N_percent": 8.04,
+   "regression_c_N_err_percent": [
+    5.67,
+    10.42
+   ],
+   "regression_provenance": "digitised Fig. 8b x-value; Eq. 6 (124.5 n_e,sep^-2.43)",
+   "P_div_outer_MW": null,
+   "P_sep_MW": null,
+   "n_sep_1e19": 3.09,
+   "n_sep_err_1e19": [
+    2.78,
+    3.57
+   ],
+   "I_p_MA": 2.5,
+   "B_t": 2.7,
+   "q95": 3,
+   "R_maj_m": null,
+   "a_min_m": 0.9,
+   "kappa": 1.7,
+   "L_par_m": null,
+   "lambda_q_mm": null,
+   "lambda_int_mm": null,
+   "p0_div_Pa": null,
+   "detachment_definition": "JET: t - t_seed = 1-2.5 s, partial detachment from LP j_sat roll-over + LP T_e + N II front/camera, judged equivalent to AUG T_div = 3-5 eV",
+   "source_id": "H21",
+   "model_predictions": {
+    "lengyel_H21_eq7": {
+     "plotted_scaled_percent": 8.16,
+     "plotted_scaled_err_percent": [
+      6.18,
+      10.15
+     ],
+     "paper_multiplier": 0.34,
+     "raw_prediction_percent": 24.0,
+     "raw_prediction_err_percent": [
+      18.18,
+      29.85
+     ],
+     "provenance": "digitised Fig. 10a x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "kallenbach_H21_eq8": {
+     "plotted_scaled_percent": 7.65,
+     "plotted_scaled_err_percent": [
+      4.66,
+      10.65
+     ],
+     "paper_multiplier": 1.81,
+     "raw_prediction_percent": 4.23,
+     "raw_prediction_err_percent": [
+      2.57,
+      5.88
+     ],
+     "provenance": "digitised Fig. 10b x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "goldston_H21_eq9": {
+     "plotted_scaled_percent": 8.14,
+     "plotted_scaled_err_percent": [
+      6.16,
+      10.11
+     ],
+     "paper_multiplier": 0.74,
+     "raw_prediction_percent": 11.0,
+     "raw_prediction_err_percent": [
+      8.32,
+      13.66
+     ],
+     "provenance": "digitised Fig. 10c x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "reinke_H21_eq10": {
+     "plotted_scaled_percent": 8.18,
+     "plotted_scaled_err_percent": [
+      6.2,
+      10.16
+     ],
+     "paper_multiplier": 4.19,
+     "raw_prediction_percent": 1.95,
+     "raw_prediction_err_percent": [
+      1.48,
+      2.42
+     ],
+     "provenance": "digitised Fig. 10d x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    }
+   },
+   "n_sep_provenance": "DERIVED: inversion of Eq. 6 (c_N = 124.5 n_e,sep^-2.43) applied to the digitised Fig. 8b regression x-value and its x-error-bar ends; exact up to digitisation (~±1%) because the regression value is Eq. 6 evaluated at the measured n_e,sep. Uncertainty bracket inherits the plotted x-bar (paper: n_e,sep err = std of fit over psi_N 0.995-1.005)",
+   "P_div_outer_MW_range": [
+    6.0,
+    6.5
+   ],
+   "P_sep_range_MW": [
+    14,
+    15.5
+   ],
+   "machine_params_provenance": "P_div,outer range: text p.6 (\"P_div,outer = 6-6.5 MW\", constant across JET set); P_sep, B_T, q95, I_P, kappa, a_min: Table 1; per-point P not given"
+  },
+  {
+   "id": "H21-JET-09",
+   "machine": "JET",
+   "shot": null,
+   "time_window": null,
+   "seed_impurity": "N2",
+   "c_N_percent": 17.03,
+   "c_N_err_percent": [
+    15.55,
+    18.51
+   ],
+   "c_N_definition": "outer-divertor N/D ion fraction from N II line-ratio spectroscopy (Henderson 2021 Eq. 1), averaged over partially-detached phase",
+   "c_N_provenance": "digitised Fig. 8b y-value (and identical y in Fig. 10a-d); vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres; error bar = plotted bar ends (ambiguous where bars of neighbouring points overlap)",
+   "regression_c_N_percent": 15.22,
+   "regression_c_N_err_percent": [
+    13.2,
+    17.23
+   ],
+   "regression_provenance": "digitised Fig. 8b x-value; Eq. 6 (124.5 n_e,sep^-2.43)",
+   "P_div_outer_MW": null,
+   "P_sep_MW": null,
+   "n_sep_1e19": 2.37,
+   "n_sep_err_1e19": [
+    2.26,
+    2.52
+   ],
+   "I_p_MA": 2.5,
+   "B_t": 2.7,
+   "q95": 3,
+   "R_maj_m": null,
+   "a_min_m": 0.9,
+   "kappa": 1.7,
+   "L_par_m": null,
+   "lambda_q_mm": null,
+   "lambda_int_mm": null,
+   "p0_div_Pa": null,
+   "detachment_definition": "JET: t - t_seed = 1-2.5 s, partial detachment from LP j_sat roll-over + LP T_e + N II front/camera, judged equivalent to AUG T_div = 3-5 eV",
+   "source_id": "H21",
+   "model_predictions": {
+    "lengyel_H21_eq7": {
+     "plotted_scaled_percent": 13.19,
+     "plotted_scaled_err_percent": [
+      11.44,
+      14.95
+     ],
+     "paper_multiplier": 0.34,
+     "raw_prediction_percent": 38.79,
+     "raw_prediction_err_percent": [
+      33.65,
+      43.97
+     ],
+     "provenance": "digitised Fig. 10a x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "kallenbach_H21_eq8": {
+     "plotted_scaled_percent": 17.66,
+     "plotted_scaled_err_percent": [
+      14.28,
+      21.04
+     ],
+     "paper_multiplier": 1.81,
+     "raw_prediction_percent": 9.76,
+     "raw_prediction_err_percent": [
+      7.89,
+      11.62
+     ],
+     "provenance": "digitised Fig. 10b x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "goldston_H21_eq9": {
+     "plotted_scaled_percent": 12.48,
+     "plotted_scaled_err_percent": [
+      10.82,
+      14.14
+     ],
+     "paper_multiplier": 0.74,
+     "raw_prediction_percent": 16.86,
+     "raw_prediction_err_percent": [
+      14.62,
+      19.11
+     ],
+     "provenance": "digitised Fig. 10c x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "reinke_H21_eq10": {
+     "plotted_scaled_percent": 12.46,
+     "plotted_scaled_err_percent": [
+      11.11,
+      13.82
+     ],
+     "paper_multiplier": 4.19,
+     "raw_prediction_percent": 2.97,
+     "raw_prediction_err_percent": [
+      2.65,
+      3.3
+     ],
+     "provenance": "digitised Fig. 10d x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    }
+   },
+   "n_sep_provenance": "DERIVED: inversion of Eq. 6 (c_N = 124.5 n_e,sep^-2.43) applied to the digitised Fig. 8b regression x-value and its x-error-bar ends; exact up to digitisation (~±1%) because the regression value is Eq. 6 evaluated at the measured n_e,sep. Uncertainty bracket inherits the plotted x-bar (paper: n_e,sep err = std of fit over psi_N 0.995-1.005)",
+   "P_div_outer_MW_range": [
+    6.0,
+    6.5
+   ],
+   "P_sep_range_MW": [
+    14,
+    15.5
+   ],
+   "machine_params_provenance": "P_div,outer range: text p.6 (\"P_div,outer = 6-6.5 MW\", constant across JET set); P_sep, B_T, q95, I_P, kappa, a_min: Table 1; per-point P not given"
+  },
+  {
+   "id": "H21-JET-10",
+   "machine": "JET",
+   "shot": null,
+   "time_window": null,
+   "seed_impurity": "N2",
+   "c_N_percent": 18.9,
+   "c_N_err_percent": [
+    16.63,
+    21.16
+   ],
+   "c_N_definition": "outer-divertor N/D ion fraction from N II line-ratio spectroscopy (Henderson 2021 Eq. 1), averaged over partially-detached phase",
+   "c_N_provenance": "digitised Fig. 8b y-value (and identical y in Fig. 10a-d); vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres; error bar = plotted bar ends (ambiguous where bars of neighbouring points overlap)",
+   "regression_c_N_percent": 17.96,
+   "regression_c_N_err_percent": [
+    13.84,
+    22.09
+   ],
+   "regression_provenance": "digitised Fig. 8b x-value; Eq. 6 (124.5 n_e,sep^-2.43)",
+   "P_div_outer_MW": null,
+   "P_sep_MW": null,
+   "n_sep_1e19": 2.22,
+   "n_sep_err_1e19": [
+    2.04,
+    2.47
+   ],
+   "I_p_MA": 2.5,
+   "B_t": 2.7,
+   "q95": 3,
+   "R_maj_m": null,
+   "a_min_m": 0.9,
+   "kappa": 1.7,
+   "L_par_m": null,
+   "lambda_q_mm": null,
+   "lambda_int_mm": null,
+   "p0_div_Pa": null,
+   "detachment_definition": "JET: t - t_seed = 1-2.5 s, partial detachment from LP j_sat roll-over + LP T_e + N II front/camera, judged equivalent to AUG T_div = 3-5 eV",
+   "source_id": "H21",
+   "model_predictions": {
+    "lengyel_H21_eq7": {
+     "plotted_scaled_percent": 15.27,
+     "plotted_scaled_err_percent": [
+      12.09,
+      18.46
+     ],
+     "paper_multiplier": 0.34,
+     "raw_prediction_percent": 44.91,
+     "raw_prediction_err_percent": [
+      35.56,
+      54.29
+     ],
+     "provenance": "digitised Fig. 10a x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "kallenbach_H21_eq8": {
+     "plotted_scaled_percent": 22.18,
+     "plotted_scaled_err_percent": [
+      15.15,
+      29.21
+     ],
+     "paper_multiplier": 1.81,
+     "raw_prediction_percent": 12.25,
+     "raw_prediction_err_percent": [
+      8.37,
+      16.14
+     ],
+     "provenance": "digitised Fig. 10b x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "goldston_H21_eq9": {
+     "plotted_scaled_percent": 14.46,
+     "plotted_scaled_err_percent": [
+      11.44,
+      17.48
+     ],
+     "paper_multiplier": 0.74,
+     "raw_prediction_percent": 19.54,
+     "raw_prediction_err_percent": [
+      15.46,
+      23.62
+     ],
+     "provenance": "digitised Fig. 10c x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    },
+    "reinke_H21_eq10": {
+     "plotted_scaled_percent": 14.45,
+     "plotted_scaled_err_percent": [
+      11.73,
+      17.17
+     ],
+     "paper_multiplier": 4.19,
+     "raw_prediction_percent": 3.45,
+     "raw_prediction_err_percent": [
+      2.8,
+      4.1
+     ],
+     "provenance": "digitised Fig. 10d x-value (vector-digitised from PDF figure paths (pdftocairo SVG; axis frame calibration), reading error ~±0.05 %-pt on centres); raw = plotted / multiplier printed in panel (multiplier given to 2 s.f., so raw carries an extra ~±3% (Lengyel AUG) to ~±1% rounding error)"
+    }
+   },
+   "n_sep_provenance": "DERIVED: inversion of Eq. 6 (c_N = 124.5 n_e,sep^-2.43) applied to the digitised Fig. 8b regression x-value and its x-error-bar ends; exact up to digitisation (~±1%) because the regression value is Eq. 6 evaluated at the measured n_e,sep. Uncertainty bracket inherits the plotted x-bar (paper: n_e,sep err = std of fit over psi_N 0.995-1.005)",
+   "P_div_outer_MW_range": [
+    6.0,
+    6.5
+   ],
+   "P_sep_range_MW": [
+    14,
+    15.5
+   ],
+   "machine_params_provenance": "P_div,outer range: text p.6 (\"P_div,outer = 6-6.5 MW\", constant across JET set); P_sep, B_T, q95, I_P, kappa, a_min: Table 1; per-point P not given"
+  },
+  {
+   "id": "K24-AUG-39520",
+   "machine": "AUG",
+   "shot": 39520,
+   "time_s": 5.0,
+   "seed_impurity": "N2 + Ar (see notes: Body et al. text says \"neon and argon ... 20:1\", but quotes c_N and c_Ar; Henderson 2023 p.9 identifies #39520 as Ar+N seeded)",
+   "c_N_percent": 2.0,
+   "c_N_err_percent": [
+    1.5,
+    2.5
+   ],
+   "c_Ar_percent": 0.1,
+   "c_Ar_err_percent": [
+    0.05,
+    0.15
+   ],
+   "c_N_provenance": "Body 2025 text p.22: ion spectroscopy c_N = 2 ± 0.5 %, c_Ar = 0.1 ± 0.05 % (original data: Kallenbach et al. 2024 NF 64 056003 Fig. 7, not retrieved)",
+   "P_sep_MW": 5.5,
+   "P_div_outer_MW": 3.66,
+   "P_div_outer_definition": "2/3 P_sep (Body convention; NOT the Henderson 2021 P_sep/2.37 convention)",
+   "n_sep_1e19": 3.3,
+   "n_sep_note": "estimated from p_div=1.9 Pa via n_e,u = 2.65 p_div^0.31 (Kallenbach 2018), consistent with edge Thomson assuming T_e,u = 100 eV",
+   "p0_div_Pa": 1.9,
+   "T_e_target_eV": 2.0,
+   "T_e_target_note": "from divertor shunt current, T_e,t = 0.02 eV/A x I_therm",
+   "f_mom": 0.58,
+   "I_p_MA": 1.0,
+   "B_t": -2.5,
+   "R_maj_m": 1.65,
+   "a_min_m": 0.5,
+   "kappa95": 1.6,
+   "delta95": 0.3,
+   "L_par_m": 20.0,
+   "L_div_m": 5.0,
+   "q_cyl": 3.72,
+   "Btor_over_Bpol_upstream": 5.15,
+   "B_pol_avg_T": 0.29,
+   "rho_s_pol_avg_mm_at_100eV": 5.0,
+   "lambda_int_over_lambda_q_assumed": 3,
+   "q_cyl_etc_note": "q_cyl, B_tor/B_pol and B_pol,avg are computed by Body et al. from the geometry, not measured",
+   "detachment_definition": "partial detachment, T_e,t ~ 2 eV (shunt), f_mom = 0.58 from Table 1 fits",
+   "source_id": "B25",
+   "provenance": "text p.21-22 (section 7.4)",
+   "model_predictions": {
+    "extended_lengyel_alpha_t_corrected_B25": {
+     "c_N_percent": 3.8,
+     "c_Ar_percent": 0.19,
+     "T_e_u_eV": 103,
+     "alpha_t": 0.35,
+     "lambda_q_u_mm": 2.4,
+     "p_div_Pa": 1.7,
+     "agreement": "within a factor of two of measured c_N, c_Ar; raising n_e,u to 3.9e19 (so T_e,u=100 eV) makes c_z, n_e,u, p_div match within uncertainty (exact c_N at that point not stated; shown only in Fig. 7)",
+     "provenance": "text p.22"
+    }
+   }
+  }
+ ],
+ "scalings": [
+  {
+   "id": "H21-eq3",
+   "machine": "AUG",
+   "subset": "I_P = 0.8 MA only",
+   "formula": "c_N[%] = 21.9 * P_div,outer^(1.24±0.45) * n_e,sep^(-2.71±0.41)",
+   "units": "P_div,outer [MW] = P_sep/2.37; n_e,sep [1e19 m^-3]",
+   "source_id": "H21",
+   "provenance": "Eq. 3, p.6"
+  },
+  {
+   "id": "H21-eq4",
+   "machine": "AUG",
+   "subset": "all I_P (0.8/1.0/1.2 MA), constant DeltaL",
+   "formula": "c_N[%] = 28.22 * P_div,outer^(1.19±0.32) * n_e,sep^(-2.77±0.36) * I_P^(0.69±0.70)",
+   "units": "I_P [MA]",
+   "source_id": "H21",
+   "provenance": "Eq. 4, p.6 (abstract headline scaling)"
+  },
+  {
+   "id": "H21-eq5",
+   "machine": "AUG",
+   "subset": "all I_P, I_P-dependent DeltaL (7.5/6.0/4.5 cm)",
+   "formula": "c_N[%] = 28.23 * P_div,outer^(1.19±0.32) * n_e,sep^(-2.77±0.41) * I_P^(1.69±0.70)",
+   "source_id": "H21",
+   "provenance": "Eq. 5, p.6"
+  },
+  {
+   "id": "H21-eq6",
+   "machine": "JET",
+   "subset": "I_P = 2.5 MA, P_div,outer = 6-6.5 MW, 9 discharges",
+   "formula": "c_N[%] = 124.5 * n_e,sep^(-2.43±0.27)",
+   "source_id": "H21",
+   "provenance": "Eq. 6, p.6"
+  },
+  {
+   "id": "H21-Pdiv-def",
+   "formula": "P_div,outer = P_sep / alpha, alpha = 1.5/(1-1/e) = 2.37 (in:out = 1:2 and first-lambda_q fraction 1-1/e); JET thermocouple measurement alpha = 2.26 ± 0.12",
+   "source_id": "H21",
+   "provenance": "text p.6"
+  },
+  {
+   "id": "kallenbach-qdet",
+   "formula": "q_det = 1.3 * (P_sep/MW)/(R_maj/m) * (5 mm/lambda_int) * (1.65 m/R_maj)^0.1 * [ (1 + sum_Z f_Z c_Z) * p0/Pa ]^-1 ; f_N = 18, f_Ne = 45, f_Ar = 90; q_det ~1 partial detachment",
+   "note": "B25 Eq. 5 omits the (1.65/R)^0.1 factor; H23 Eq. 1 and H24 Eq. 1 include it. lambda_int = lambda_q + 1.64 S",
+   "source_id": "H23,H24,B25",
+   "provenance": "H23 Eq. 1 p.4; H24 Eq. 1 p.2; B25 Eq. 5-7 p.3-4"
+  },
+  {
+   "id": "kallenbach-cN-H21",
+   "formula": "as printed in H21 Eq. 8: c_N,Kallenbach = 1.3 P_div,outer R_maj^-1 f_Z^-1 p0^-1 / [ (lambda_int/0.005)^-1 (R_maj/1.65)^-0.1 ], f_Z = 18",
+   "note": "Printed layout is ambiguous/inconsistent with q_det (lambda_int should enter as 5mm/lambda_int); H21 evaluated it with lambda_int ~ lambda_q + 1.64*2 mm and p0 = (n_e,sep R_maj^0.5 / 3.44)^3.22",
+   "source_id": "H21",
+   "provenance": "Eq. 8 and text p.7"
+  },
+  {
+   "id": "goldston-H21",
+   "formula": "c_N,Goldston = 18.3 P_div,outer n_e,sep^-2 I_P a_min^-3 (1+kappa^2)^-1 l*_||^-1 (normalised to Kallenbach; l*_|| = 1 assumed)",
+   "source_id": "H21",
+   "provenance": "Eq. 9 p.7"
+  },
+  {
+   "id": "reinke-H21",
+   "formula": "c_N,Reinke = 0.014 B_T^0.88 f_LH^1.14 q*^0.32 R_maj^1.33 eps^0.59 n_e,sep^-2 f_GW^-1.18 n20^-2 (1+kappa^2)^-0.64 l*_||^-0.86 m_L^-1 (l*_|| = 4.33, m_L = 0.2 used)",
+   "note": "exponent placement transcribed from a 2-line typeset fraction; verify against Reinke NF 57 034004 before use",
+   "source_id": "H21",
+   "provenance": "Eq. 10 p.7"
+  },
+  {
+   "id": "K18-nsep",
+   "machine": "AUG",
+   "formula": "n_e,sep [1e19 m^-3] = 2.65 * p0[Pa]^0.31",
+   "source_id": "K18",
+   "provenance": "text p.6 / Fig. 3 of preprint; also used in B25 p.21"
+  },
+  {
+   "id": "H21-p0-size",
+   "formula": "p0 = (n_e,sep R_maj^0.5 / 3.44)^3.22 (AUG scaling combined with p0 ∝ (n_e,sep R^0.5)^3.22 from Kallenbach NME 18 (2019) 166)",
+   "source_id": "H21",
+   "provenance": "text p.7"
+  },
+  {
+   "id": "B25-fZ-fit",
+   "formula": "extended-Lengyel best-fit radiative efficiencies vs Kallenbach scaling: f_N = 14, f_Ne = 40-43, f_Ar = 100",
+   "source_id": "B25",
+   "provenance": "text p.18 / Fig. 5"
+  },
+  {
+   "id": "H23-fZ-exp",
+   "machine": "AUG",
+   "formula": "experimental f_Ne ~ 30, f_Ar ~ 200 (H24 text p.2); B25 quotes f_Ne ~ 32.2, f_Ar ~ 187.6 from H23",
+   "source_id": "H24,B25",
+   "provenance": "H24 p.2; B25 p.4"
+  },
+  {
+   "id": "H24-JET-qdet",
+   "machine": "JET",
+   "formula": "JET Ne/Ar: q_det falls to ~1.5 when bolometer ratio < 0.4 (fully detached); f_Ne = 45, f_Ar = 90 consistent; p0 estimated ~1.5 Pa (not measured)",
+   "source_id": "H24",
+   "provenance": "text p.5-6, Fig. 3"
+  }
+ ],
+ "published_model_predictions": [
+  {
+   "model": "standard Lengyel (H21 Eq. 7)",
+   "scope": "all H21 points",
+   "per_point": "points[].model_predictions.lengyel_H21_eq7",
+   "agreement": "best-fit multipliers needed: AUG x0.18 (R^2=0.90), JET x0.34 (R^2=0.81) - i.e. Lengyel over-predicts c_N by ~5.5x (AUG) and ~2.9x (JET)",
+   "provenance": "H21 Fig. 10a panel labels; text p.7-8 (\"reduced by a factor 0.2-0.3\"); B25 p.3 quotes 5.5 and 2.9"
+  },
+  {
+   "model": "Kallenbach (H21 Eq. 8)",
+   "per_point": "points[].model_predictions.kallenbach_H21_eq8",
+   "agreement": "AUG x0.64 (R^2=0.88), JET x1.81 (R^2=0.93)",
+   "provenance": "H21 Fig. 10b"
+  },
+  {
+   "model": "Goldston HD (H21 Eq. 9)",
+   "per_point": "points[].model_predictions.goldston_H21_eq9",
+   "agreement": "AUG x0.4 (R^2=0.93), JET x0.74 (R^2=0.81)",
+   "provenance": "H21 Fig. 10c"
+  },
+  {
+   "model": "Reinke (H21 Eq. 10)",
+   "per_point": "points[].model_predictions.reinke_H21_eq10",
+   "agreement": "AUG x2.25 (R^2=0.89), JET x4.19 (R^2=0.76)",
+   "provenance": "H21 Fig. 10d"
+  },
+  {
+   "model": "basic Lengyel vs Kallenbach 1D model (B25)",
+   "agreement": "basic Lengyel over-predicts c_z by factor 4.9 plus +15% offset; lambda_INT/lambda_q correction removes factor (offset +2%); f_conv correction removes offset; kappa_z correction reduces scatter",
+   "provenance": "B25 text p.15, Fig. 4"
+  },
+  {
+   "model": "extended Lengyel scaling fits, AUG-like I_p = 0.8 MA, f_mom = 0.5 (B25 Fig. 6)",
+   "machine": "AUG",
+   "inputs": "n_e,u scan at P_sep = 5.5 MW; P_sep scan at n_e,u = 3.3e19 m^-3; power-law fit for c_z > 1%",
+   "results": {
+    "basic": "c_N ~ n_e,u^-2.0 P_sep^1.3",
+    "+lambda_INT/lambda_q": "c_N ~ n_e,u^-2.0 P_sep^1.3 (absolute c_N ~5x lower)",
+    "+f_conv+kappa_z": "c_N ~ n_e,u^-2.5 P_sep^1.7",
+    "+lambda_q(alpha_t)": "c_N ~ n_e,u^-2.6 P_sep^1.7",
+    "wider fit 0.5% < c_N < 10%": "recovers c_z ~ n_e,u^-3.2"
+   },
+   "agreement": "density exponent -2.6 vs experimental -2.71±0.41 (H21 Eq. 3; B25 cites it as [Hen+23]); power exponent 1.7 vs experimental 1.24±0.45 (basic Lengyel 1.3 matches better; authors call it possibly fortuitous)",
+   "provenance": "B25 Fig. 6 legend (read from 600-dpi render) and text p.20-21"
+  },
+  {
+   "model": "extended Lengyel, single AUG point #39520",
+   "see": "points id K24-AUG-39520",
+   "provenance": "B25 p.21-22"
+  }
+ ],
+ "geometry": {
+  "AUG": {
+   "R_maj_m": {
+    "value": 1.65,
+    "provenance": "B25 p.22; also normalisation constant in q_det"
+   },
+   "a_min_m": {
+    "value": 0.5,
+    "provenance": "H21 Table 1; B25 p.22"
+   },
+   "kappa": {
+    "value": 1.7,
+    "provenance": "H21 Table 1 (B25 uses kappa95 = 1.6, delta95 = 0.3)"
+   },
+   "L_par_midplane_to_outer_target_m": {
+    "value": 20.0,
+    "provenance": "B25 p.22 (\"L_par = 20 m\"), used for #39520 at I_p = 1 MA"
+   },
+   "L_div_divertor_entrance_to_target_m": {
+    "value": 5.0,
+    "provenance": "B25 p.22 and Kallenbach 2018 preprint p.10 (\"broadening applied up to a target distance of 5 m along the flux bundle, which corresponds to the divertor region below the X-point\"); also B25 Fig. 1 L_div = 5 m"
+   },
+   "L_X_point_to_target_alt_m": {
+    "value": 12.0,
+    "provenance": "H23 p.9 (\"L_|| ~ 12 m is the approximate connection length between the X-point and the target\"); H24 p.7: 12 m corresponds to flux surface ~1 mm from separatrix at midplane. CONFLICTS with the 5 m divertor-leg length above - different definitions/flux surfaces; resolve with an equilibrium before use"
+   },
+   "Btor_over_Bpol_outer_midplane": {
+    "value": 5.15,
+    "provenance": "B25 p.22 (computed for #39520, I_p = 1 MA, B = 2.5 T)"
+   },
+   "B_pol_avg_T": {
+    "value": 0.29,
+    "provenance": "B25 p.22 (#39520)"
+   },
+   "target_field_line_incidence_deg": {
+    "value": [
+     2.5,
+     3.0
+    ],
+    "provenance": "K18 preprint p.7 (\"typical value 2.5 deg\"); B25 p.18 uses 3 deg"
+   },
+   "B_total_ratio_upstream_to_target": null,
+   "R_upstream_over_R_target": null,
+   "flux_expansion": null,
+   "divertor_notes": "closed divertor assumed in Kallenbach 1D modelling (K18 p.10); vertical outer target (H21 p.2, Fig. 1); p0 from baratron below HFS divertor / roof baffle",
+   "q95_range": {
+    "value": [
+     4,
+     5
+    ],
+    "provenance": "H21 Table 1"
+   },
+   "B_T_T": {
+    "value": [
+     1.9,
+     2.5
+    ],
+    "provenance": "H21 Table 1"
+   }
+  },
+  "JET": {
+   "R_maj_m": {
+    "value": 2.9,
+    "provenance": "H24 p.2 (JET Ne/Ar experiments)"
+   },
+   "a_min_m": {
+    "value": 0.9,
+    "provenance": "H21 Table 1"
+   },
+   "kappa": {
+    "value": 1.7,
+    "provenance": "H21 Table 1"
+   },
+   "q95": {
+    "value": 3,
+    "provenance": "H21 Table 1"
+   },
+   "B_T_T": {
+    "value": 2.7,
+    "provenance": "H21 Table 1; H24 p.2"
+   },
+   "I_P_MA": {
+    "value": 2.5,
+    "provenance": "H21 Table 1; H24 p.2"
+   },
+   "L_par_midplane_to_outer_target_m": null,
+   "L_X_point_to_target_m": {
+    "value": null,
+    "ratio_to_AUG_12m": 1.75,
+    "provenance": "H23 p.9 gives only the scaling \"L_||/12 m ~ 1.75\" for JET (i.e. ~21 m if taken literally) - a rough upscaling, not a measured length"
+   },
+   "L_par_other_config_context": {
+    "value": 48,
+    "conditions": "B_tor = 2.1 T, I_p = 1.3 MA, q95 = 5.7, low triangularity, OSP on HORIZONTAL target",
+    "provenance": "PvT25 Fig. 1 caption p.3 - NOT the H21 configuration (q95 = 3, vertical target); context only"
+   },
+   "target_field_line_incidence_deg": {
+    "value": 3.0,
+    "provenance": "H24 p.4 (\"typically ~3 deg\")"
+   },
+   "pump_speed_m3_s": {
+    "value": 130,
+    "provenance": "H24 p.4"
+   },
+   "Btor_over_Bpol_outer_midplane": null,
+   "B_total_ratio_upstream_to_target": null,
+   "R_upstream_over_R_target": null,
+   "flux_expansion": null,
+   "divertor_notes": "ITER-like wall, vertical-vertical target configuration in the H21 N database and H24 (H21 p.2 Fig. 1; H24 p.2); no divertor neutral pressure measurement equivalent to AUG - H24 estimates p0 ~ 1.5 Pa from a 2-point model"
+  }
+ },
+ "notes": [
+  "MAIN LIMITATION: Henderson 2021 publishes no per-pulse table. Per-point P_div,outer, n_e,sep, I_P and shot numbers are NOT available for AUG; only database ranges (Table 1) and the fitted scalings. For JET, n_e,sep per point is recoverable by inverting Eq. 6 (done, labelled DERIVED), and P_div,outer = 6-6.5 MW for all points.",
+  "AUG per-point (P_div, n_sep, I_P) could in principle be reconstructed by jointly inverting the Fig. 8a (Eq. 4) and Fig. 10c (Goldston, P*I_P/n^2) values with discrete I_P in {0.8,1.0,1.2}, but this requires assumptions on the units/normalisation of Eq. 9 and the rounded x0.4 multiplier; NOT done here.",
+  "Point counts: AUG 13 markers = 13 pulses (8 + 4 + 1 at 0.8/1.0/1.2 MA). JET: 10 markers are plotted although the text says 9 discharges - one pulse may contribute two points; all 10 kept.",
+  "In every Fig. 10 panel one AUG point (c_N = 6.76) and one JET point (c_N = 8.80) lie exactly on x = y, suggesting the per-device multipliers were set by matching a reference point rather than a least-squares fit; treat the multipliers accordingly.",
+  "c_N here is a spectroscopic DIVERTOR N/D ion fraction (N II, between ionisation front and X-point), 2-19 %, not an upstream/separatrix fixed-fraction concentration. Uncertainties: AUG 20-30 % (30-40 % when T_e,NII assumed), JET ~5 % statistical plus time/channel averaging; DeltaL systematic ±1.5 cm (6 cm AUG, 5-7 cm JET); ELM handling can under-estimate c_N by up to 20 % where inter-ELM data unavailable. Valve-flux c_N can differ by up to 10x at low intrinsic N (H21 Fig. 6).",
+  "Machines are not combined in the H21 regression because of systematic measurement differences; cross-machine size scaling is explicitly not established.",
+  "P_div,outer convention differs between sources: H21 uses P_sep/2.37 (first-lambda_q, 1:2 in/out); B25 uses f_odiv = 2/3 of P_sep for the #39520 point and (1-1/e) f_odiv P_sep for q_parallel. Convert consistently before scoring.",
+  "B25 citation inconsistencies: it attributes the n^-2.71±0.41 and P^1.24±0.45 exponents to \"Henderson et al., 2023 [Hen+23]\" but these are H21 Eq. 3; and it calls #39520 \"neon and argon 20:1\" while quoting c_N and c_Ar (H23 p.9: #39520 is Ar+N).",
+  "Separatrix density in H21 is from fitted inter-ELM Thomson/Li-beam profiles shifted to the Spitzer-Härm 2-point T_e,sep (Sun 2017 lambda_Te -> lambda_q method, Kallenbach 2018), giving ±15 eV T_e,sep uncertainty; B25 notes this T_e,u model may be inconsistent with its alpha_t broadening.",
+  "Not retrieved (bot-blocked or paywalled): Kallenbach 2015 NF 55 053026 and Kallenbach 2016 PPCF 58 045013 (the original scaling datasets), Kallenbach 2024 NF 64 056003 (#39520 source), Henderson 2019 NME 18 147. H23 per-point mixed-impurity data (Fig. 5, q_det vs c_Z) was not digitised because N is not the sole seed.",
+  "Error bars of digitised points are the plotted bar ends; where bars of overlapping points coincide (e.g. AUG c_N 6.94/7.81, JET 8.97/9.01) the bar assignment is ambiguous.",
+  "Other PDFs in src/ (federici2025_PR25369.pdf, myatra_PR24206.pdf, verhaegh2023_arxiv2311.08586v4.pdf) were not downloaded or used for this file."
+ ]
+}

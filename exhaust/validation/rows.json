@@ -1,9 +1,58 @@
 {
-  "note": "Validation scoreboard rows. Each row runs only if `validation-gate.ts <requires>` passes on the current StoneLab Leg1D. Every row is reported, favourable or not.",
-  "rows": [
-    {"id": "tcvx21-attached", "experiment": "TCV-X21 L-mode reference (Oliveira et al. NF 2022), outer target LFS-LP n, Te, jsat; LFS-IR q_par", "zeroD": "basic two-point model, same upstream inputs", "others": "GBS, GRILLIX, TOKAM3X (published simulation data)", "metric": "TCV-X21 Ricci distance d", "requires": ["noNeutralHeatBath"], "runner": "tcvx21_score.py score 0.2 3.0", "status": "scored 2026-11-11 (closed tube); re-score with neutralEscape"},
-    {"id": "onset-aug-jet", "experiment": "c_N at detachment onset, AUG and JET (Henderson et al. NME 2021)", "zeroD": "standard Lengyel; extended Lengyel (Body, Kallenbach, Eich)", "metric": "log-ratio model/experiment per point (mean, scatter)", "requires": ["noNeutralHeatBath", "neutralEscape", "frontConstraint"], "data": "data/detachment_onset_aug_jet.json", "status": "data being assembled; gated"},
-    {"id": "front-mastu-shape", "experiment": "detachment front position vs control, MAST-U conventional / elongated / Super-X", "zeroD": "DLS model (Lipschultz/Cowley), SOLPS-ITER where published", "metric": "front position RMS vs data; sensitivity ratio Super-X / conventional", "requires": ["noNeutralHeatBath", "neutralEscape", "frontConstraint"], "data": "data/front_sensitivity_mastu.json", "status": "data being assembled; gated"},
-    {"id": "hermes3-uniform", "experiment": "(code-to-code) Hermes-3 two-temperature 1-D, uniform 30 m tube, Ar and density scans", "metric": "T_u, T_t, n_t, flux, front position", "requires": ["noNeutralHeatBath"], "status": "Hermes runs in progress (bench2)"}
-  ]
+ "note": "Validation scoreboard rows. Each row runs only if `validation-gate.ts <requires>` passes on the current StoneLab Leg1D. Every row is reported, favourable or not.",
+ "rows": [
+  {
+   "id": "tcvx21-attached",
+   "experiment": "TCV-X21 L-mode reference (Oliveira et al. NF 2022), outer target LFS-LP n, Te, jsat; LFS-IR q_par",
+   "zeroD": "basic two-point model, same upstream inputs",
+   "others": "GBS, GRILLIX, TOKAM3X (published simulation data)",
+   "metric": "TCV-X21 Ricci distance d",
+   "requires": [
+    "noNeutralHeatBath"
+   ],
+   "runner": "tcvx21_score.py score 0.2 3.0",
+   "status": "scored 2026-11-11 (closed tube); re-score with neutralEscape"
+  },
+  {
+   "id": "onset-aug-jet",
+   "experiment": "c_N at detachment onset, AUG and JET (Henderson et al. NME 2021)",
+   "zeroD": "standard Lengyel; extended Lengyel (Body, Kallenbach, Eich)",
+   "metric": "log-ratio model/experiment per point (mean, scatter)",
+   "requires": [
+    "noNeutralHeatBath",
+    "neutralEscape",
+    "frontConstraint"
+   ],
+   "data": "data/detachment_onset_aug_jet.json",
+   "status": "data assembled 2026-11-11 (data/detachment_onset_aug_jet.json); gated on frontConstraint",
+   "plan": [
+    "A. AUG #39520 (Body et al. s7.4): full inputs (P_sep 5.5 MW, n_u 3.3e19, L_par 20 m, L_div 5 m); measured c_N 2+-0.5 %; extended Lengyel 3.8 %. Clean head-to-head; geometry from L_par/L_div only (no AUG equilibrium) -> uniform-B leg, labelled.",
+    "B. Exponents: scan Leg1D c_N(onset) vs n_sep and P_div; compare fitted exponents to AUG (n^-2.77+-0.36, P^1.19+-0.32), extended Lengyel (n^-2.6, P^1.7), basic Lengyel (n^-2.0, P^1.3).",
+    "C. JET 10 points: n_sep was DERIVED by inverting the paper's regression (partly circular); report separately, not in the headline score. L_par for JET q95=3 vertical target unpublished -> needs an assumption, labelled.",
+    "Caveat: experimental c_N is a divertor-leg spectroscopic concentration; Leg1D uses a fixed fraction of n_e -> compare like-for-like (leg-averaged)."
+   ]
+  },
+  {
+   "id": "front-mastu-shape",
+   "experiment": "detachment front position vs control, MAST-U conventional / elongated / Super-X",
+   "zeroD": "DLS model (Lipschultz/Cowley), SOLPS-ITER where published",
+   "metric": "front position RMS vs data; sensitivity ratio Super-X / conventional",
+   "requires": [
+    "noNeutralHeatBath",
+    "neutralEscape",
+    "frontConstraint"
+   ],
+   "data": "data/front_sensitivity_mastu.json",
+   "status": "data being assembled; gated"
+  },
+  {
+   "id": "hermes3-uniform",
+   "experiment": "(code-to-code) Hermes-3 two-temperature 1-D, uniform 30 m tube, Ar and density scans",
+   "metric": "T_u, T_t, n_t, flux, front position",
+   "requires": [
+    "noNeutralHeatBath"
+   ],
+   "status": "Hermes runs in progress (bench2)"
+  }
+ ]
 }
