@@ -2891,3 +2891,15 @@ User asked for "experimental results from literature, what a 0-D or other existi
   - Detachment comes earlier in Leg1D-2T: at 1.5% Ar, T_t 1.8 eV (κ-matched) vs Hermes 4.0.
   - Candidate: Hermes evolves neutral momentum and pressure (its neutrals are a full fluid); ours diffuse at a fixed birth T.
 - Process: added ~/.local/bin/killpat (never matches its own command line) after killing my shell with pgrep -f yet again.
+
+### Exhaust — 2026-11-12: fixing the known-broken list, part 1
+
+- **ARC front stall.** The slow mode was upstream momentum (density-pin cell, v ≈ 1 km/s) on the 200 m leg, not the front.
+  - The pseudo-time constrained march collapsed dt to ~3e-5 after failures. At that dt a hard constraint is infeasible: c_Ar swung between 0.08% and 5.4%, and the plasma was kicked into a 1e22 m⁻³ cold pile-up at 1.8 m.
+  - Fix: **steady Newton continuation** (`newtonAtFront`: bordered system, dt → ∞, exact constraint) from the previous converged point; regrid every 4 points then re-Newton; the march is the fallback.
+  - Also fixed the constraint residual measure (|G_λ|·min(dt, τ); it was |G_λ dt|, which blows up at dt → ∞).
+  - Bench 0.1–20 m: < 4 min, 0 failures (was ~13 min with failures).
+- **Fixed-c_Ar failure at onset** (bench 2%): use the c_Ar(front) trace instead. Two-temperature trace with Hermes-matched κ: onset ~1.7%; **c_Ar 2% → front 4.6 m vs Hermes 3.8 m**. With Spitzer κ the 2% front is at 8 m, so the κ convention matters for front position too.
+- **Neutral model:** Hermes with simplified neutrals (isothermal 3.5 eV, v = 0, density only) at 0% Ar moves n_t 7.45 → 9.48e19 and flux 24.8 → 26.6e23, vs Leg1D-2T 13.0 / 35.1. So it explains ~⅓ of the remaining low-density target gap; deprioritised.
+- **Hermes 3%:** fails from a cold start and from a direct 2 → 3% restart. Restart ramp 2.25 → 3% (bench2/ramp.sh) running, slowly.
+- ARC traces (pseudo-time version, stalled near 5 m): ARC geometry rose 1.426 → 1.462% over 0.1–5 m; uniform stayed flat within ±1%. Full traces are rerunning with Newton continuation.
