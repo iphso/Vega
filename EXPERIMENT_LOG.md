@@ -2662,3 +2662,128 @@ Needed regardless: adaptive resolution that follows the front (moving mesh or eq
 **Explorer bake started** (StoneLab apps/exhaust/public/data/bake; scripts/exhaust/bake-explorer.ts, 26 workers):
 - 8 tubes (0.3 to 5.5 mm), ARC and uniform, P_sep in {80, 120, 160} MW, n_sep in {0.7, 1.0, 1.3}e20.
 - 16-point c_Ar ladder from 0 to 6%; ramp-up continuation, 160 adaptive cells.
+
+### Exhaust: explorer bake budget and cross-field coupling, first pass (2026-11-10, evening)
+
+**The bake's failed points were a step budget, not missing solutions.** The first full bake used 3000 steps per point and 6 halving attempts. About 21% of points failed, all in the detachment transition: 80 of 386 after 1 h on 26 workers, each failure burning 10–15 min. Diagnosis (`scripts/exhaust/leg-fail-diag.ts`): tube 0.3 mm, ARC geometry, 160 MW, n_sep 1.0, c_Ar stepping 2.5 → 3.0%. The front moves physically for about 0.3 s of pseudo-time and settles at about 9.5 m. That takes 8592 steps when regridding every 25 steps, and 3820 when regridding every 100. A graded dt controller made no difference, so it was reverted.
+
+Without in-march regridding, the front runs to 63 m on the attached-state grid. That is the retracted fixed-grid artifact again, so in-march regridding stays. Changes:
+- Leg1D's `solveAdaptive` now regrids every 100 steps (was 25).
+- The bake uses 15k steps and 3 attempts, saves after every chain, and can resume.
+- Fixed a merge/resume bug: small `readFileSync` Buffers share Node's pool, so `.buffer.slice(0)` read pool garbage. Now slices by `byteOffset`.
+
+Rebake (28 workers): 615 points, 11 failures after about 45 min. The remaining failures are fronts reaching about 140 m: the upstream end (uniform tubes) or past the X-point at 5–6% Ar. There the model, with pinned upstream n and fixed q∥, has no steady state. The explorer labels these "no steady state", never as solutions.
+
+**Coupling, first implementation (Jacobi on steady solves): wrong geometry, unstable.** Result at χ⊥ = 1, D⊥ = 0.3, 120 MW, 0.6% Ar: T_t up to 1e5 eV, balance residuals up to 1e8, q⊥ up to 6e7 MW/m². It was reported as "converged" because the change metric was normalised by the exploding totals.
+
+Root causes:
+1. Segment volumes and neighbour distances were measured between points at equal poloidal-arc fraction, which is not perpendicular to the flux surfaces. V/∫A ds spread by 35–73% per tube.
+2. Failed Leg1D solves were left in place.
+3. Jacobi on steady solves cannot converge when exchange rates (about 1e4–2e5 /s for χ⊥ = 1 at mm tube spacing) dwarf parallel loss rates (about 1e3 /s): ρ ≈ 0.99 per hour-long iteration.
+
+**Coupling, second implementation:**
+- Flux-consistent geometry: V = 2π Δψ ∫ds/B, dr = Δψ_c/(R B_p), interface 2πR dl_pol on the shared edge. V/∫A ds is constant to 2e-7, and Σ upstream area matches the midplane band to 0.02%. Tests are in `test/edge/coupled.test.ts`.
+- Lockstep pseudo-transient march: every tube takes one backward-Euler step with its neighbours lagged by one step. For linear exchange this is unconditionally stable, at about 0.4 s per sweep for 8 tubes.
+- First march (dt cap 1e3), χ⊥ = 1: by sweep 1000 every tube had detached (fronts 64–99 m, q⊥ 2.5–4.4 MW/m² across the band, against a 254 MW/m² peak uncoupled). Then tube 0 could not step even at dt = 4e-12. That points to a bad state from a huge pseudo-time step.
+- Rerun with a dt cap of 1e-2 and rollback to the previous sweep: results below when done.
+
+Note for the reading: detached T_t floors at 2.1–2.3 eV in every case. The model lacks molecular processes and has simple neutrals, so detached states are qualitative.
+
+**Coupling, continued (same evening):**
+- **The particle sink carried no momentum.** An external particle sink removed particles but kept their momentum. Fixed: particles crossing between tubes now carry their parallel momentum (upwinded).
+- **That was not the χ⊥ = 1 failure.** The failure was the setup. With D⊥ > 0, a tube that gains particles in the leg can only lose them through its pinned upstream density, because R = 0.99 makes the target almost no net sink. The result is a 200 m backflow that empties the upstream cells (n 1e15, T 3 keV, v −3e8 m/s at s ≈ 0). D⊥ is therefore OFF and documented as ill-posed until there is a shared upstream particle reservoir.
+- **Heat-only coupling did not settle either.** χ⊥ = 0.1: tube 3 ran away to 15–18 keV after about 3800 sweeps, so the lagged exchange can pump energy at large pseudo-time steps. χ⊥ = 1: steadiness oscillated between 4e2 and 2e4 through 10k sweeps.
+- **Conclusion:** the per-step lagged Jacobi coupling is not robust. Next is a fully implicit coupled Newton across tubes (a block system over tubes × cells), or explicit conservative face fluxes at small dt. No coupled result is shown in the explorer.
+- **Indicative only:** the χ⊥ = 0.1 run with D⊥ = 0.03, before the momentum fix, flattened target q⊥ from a 254 MW/m² peak to about 8 MW/m² at 0.6% Ar. Unconverged, not a result.
+
+### Exhaust: open-data validation, first pass (2026-11-10, night)
+
+The user approved running external code ("go for it").
+
+**gEQDSK convention bug found on TCV.** LIUQE writes ψ in Wb (COCOS 11+); EFIT and ARC write Wb/rad. Our B_p came out 2π too high on TCV, so L∥ was 6× too short (2.75 m vs 16 m). `Equilibrium.fromGeqdsk` now checks Ampère's law (∮B_p dl on the closed ψN = 0.95 surface vs μ0 I_p from the header) and rescales. After loading, the ratio is 0.995 for TCV and 0.9996 for ARC. A test scales ARC's ψ by 2π and checks it is recovered.
+
+We don't use the file's own boundary because ARC's includes the divertor legs.
+
+**TCV-X21** (Zenodo 5776286, CC-BY-4.0; GitHub SPCData/TCV-X21; shot 65402, t = 1 s, LSN Ohmic L-mode, both field directions).
+- Clone at ~/Projects/ext/TCV-X21. The extracted profiles JSON, eqdsk and wall polygon are in ~/Projects/ext/tcvx21_work.
+- Script: StoneLab `scripts/exhaust/tcv-x21.ts <forward|reversed> out.json` (env UPS = fit|raw, MODE = temp|power).
+- Setup: 10 tubes at 0.2–3 cm from the separatrix at the outboard midplane, traced on the reference eqdsk with the TCV-X21 baffle-free wall. L∥ runs from 16 m to 9.9 m.
+- Leg1D settings: D, R = 0.99, γ = 7, T_i = T_e, κ corrected for Z_eff = 1.5 (Goldston), no carbon radiation.
+- The target data are the outer-target Langmuir probes (T_e, n_e, j_sat) and the IR camera (q∥).
+
+Results, as geometric-mean model/measured across 10 tubes (forward / reversed field):
+
+| upstream closure | T_t | n_t | j_sat | q∥,t | other |
+|---|---|---|---|---|---|
+| T_u matched to probe, exponential fit | 0.69 / 0.82 | 1.80 / 1.42 | 1.04 / 0.86 | 0.49 / 0.45 | |
+| T_u matched to probe, raw interpolation | 0.58 / 0.81 | 1.66 / 1.43 | 0.88 / 0.86 | 0.35 / 0.44 | |
+| q∥ matched to IR (power) | 1.31 / 1.57 | 1.40 / 1.19 | 1.12 / 1.00 | 1 (input) | T_u 1.35 / 1.31; target nT 0.61 |
+
+Reading:
+- The ion flux to the target is reproduced to 0–15% in every closure.
+- Matching upstream T_e leaves about 2× too little target heat flux. Near the separatrix, the measured target q∥ (2.5–5 MW/m²) exceeds the q_u that reproduces T_e,u (about 2 MW/m²). This points to a missing energy channel; ion heat with T_i > T_e is the prime suspect.
+- Matching the IR power gives T_u within 5–25% for r ≤ 1 cm and 1.6–1.8× too high in the far SOL, where cross-field transport (absent here) dominates.
+- The target T/n split is off by about 1.3–1.6× in opposite directions, which is consistent with a pressure loss or T_i ≠ T_e. Probe T_e is also known to read high at low T.
+- Drifts (forward vs reversed) change the data. The 1-D model sees only the different upstream profiles.
+
+**Hermes-3 benchmark** (github bendudson/hermes-3 @ 8def7f9, GPL-3; prebuilt image ghcr.io/boutproject/hermes-3).
+- Matched case: uniform 30 m tube, q∥ = 50 MW/m² deposited over the first 10 m, n_up via feedback, R = 0.99, T_i = T_e (equilibriate transform), fixed-fraction argon (radas fit).
+- Our argon L_z (radas, our n_e τ) and Hermes-3's fit agree to within ±13% from 2 to 200 eV. The impurity physics matches, so differences will come from AMJUEL vs ADAS hydrogen rates, the neutral model and sheath details.
+- Leg1D side (StoneLab `scripts/exhaust/leg-hermes-bench.ts`, all converged, residuals ≤ 1e-5):
+  - n_up = 1.5e19, argon 0–6%: T_t 33.4 → 29.9 → 24.7 → 10.3 → 3.8 → 2.2 eV; f_mom ≥ 0.6 from 1.5%; front 4.4 / 12.0 / 16.1 / 20.0 m at 2 / 3 / 4 / 6%.
+  - No argon, n_up 1 / 2 / 3 / 5e19: T_t 64.5 / 13.3 / 5.9 / 3.5 eV.
+- Hermes-3 side: 13 cases in ~/Projects/ext/h3work/bench. They are slow under bake load, about 4–5 min per output step at first.
+
+### Exhaust — 2026-11-11 morning: overnight results + neutral-heating bug
+
+- **Bake finished** (28 workers, ~3.7 h): 2304 points, 2115 converged, 189 not. All 189 are deep detachment (T_t 2.1–2.35 eV, front median 143 m, mostly the 1.5–3 mm tubes at high c_Ar). The original merge crashed (old code without the record guard); re-merged OK.
+- **BUG found in Leg1D energy accounting (invalidates the detached half of the bake):** the explorer showed "radiated 221%". The balance closes (residual ~0), but in detachment `otherSources` jumps from −2% to **+190% of q_in** (tube 0.6 mm, 120 MW, 1e20, c_Ar 1.5%). The cause is neutrals held at a fixed T_n (3 eV, no neutral energy equation): where T_e < T_n, CX (−1.5(T_e−T_n)R_cx) and ionisation (+1.5 T_n S_iz) heat the plasma from an unlimited reservoir. The flat **T_t ≈ 2.2 eV plateau across all detached bake points was this bath**, not physics. In 75% of converged points radiation exceeded q_in.
+  - Fix (uncommitted, leg1d.ts `sources`): T_n,eff = min(T_n, T_e), so neutrals only cool. After the fix, the same case at 1.31% is unchanged (T_t 6.9 eV), but at 1.5% it now collapses (T_t 0.21 eV, radiation 97%, other ≈ 0, not converged within 15k steps). Argon Lz is negligible below 1 eV (2e-37), so the collapse is hydrogenic/recombination + solver; still open.
+  - Consequence: every attached point stands; every detached point (and the "front position vs c_Ar" curves) must be re-baked after the cold-end physics is fixed. Not yet re-baked.
+- **Hermes-3 benchmark round 1 was mis-specified (my error):** I used `equilibriate` (T_i := T_e) on the 1D-hydrogen-equalT example. Ions then have no energy equation, so the ion sheath and convective losses never leave the budget. Hermes' Γ_t·T_t·γ came to ≈52 MW/m² against 50 in. Results (cz 0/0.25/0.5%): Hermes T_u 79 vs 63, T_t 18.7 vs 33.4, n_t 6.1 vs 1.8e19, flux 2.3 vs 1.0e24. **Discarded.** The stiff argon cases ran at ~3 outputs/h (29 h projected).
+  - Round 2 (`~/Projects/ext/h3work/bench2`, make_cases.py): from the two-temperature `1D-hydrogen` example (d+ evolves pressure, 2.5e7 W/m² each to e and d+ = 5e7 total, Braginskii heat exchange, neutral pressure evolved). Same 13 cases, all launched in parallel 2026-11-11 08:15. Comparison script: scratchpad hcmp.py (switch B to bench2; report T_e and T_i).
+- Coupled χ⊥=1 heat-only march: never converged (tube balance residuals 3–23%, external up to 92% of input). Stays hidden.
+
+### Exhaust — 2026-11-11: guards + fixes for the obvious breakages (StoneLab a6c6505)
+
+User: "when you make an obvious and diagnosable mistake - you want to catch it before doing 1000 runs, and you want to automatically fix it."
+
+| breakage | cheap guard now in place | fix |
+|---|---|---|
+| fixed-T_n neutral heat bath (up to +190% q_in) | unit test: exchange terms never deposit > 1.5 T per ionisation, at any T. Fails on the old code. | T_n,eff = min(T_n, T) |
+| radiated > input went unnoticed for 2304 points | `balanceProblems(d)` (radiation > input, net-heating exchange, open residual). The bake marks such points failed, and a **preflight chain** must pass before workers spawn. | — |
+| Hermes `equilibriate` (no ion energy eq) | hcmp.py closure lower bound (sheath γ_e 4.5 + γ_i 2.5, 13.6 eV per recycled ionisation, plus ∫P_Ar) must be ≤ 1.05 input. Flags round 1 (1.06). | two-T bench2 |
+| Hermes aborts ("Too many SNES failures") with **exit code 0** | hcmp.py treats "Aborting" in BOUT.log.0 as not-a-result | restart_aborted.sh (restart append, max_snes_failures=200) |
+| bench continuation kept a failed state, poisoning later points | — | restore last good state + halve step (bake already did) |
+| dt frozen when Newton takes 5 iterations | — | ×1.25 growth at 5–7 Newton iterations |
+| bake merge crashed on a partial record | (fixed earlier) | merge guard |
+
+**Benchmark after the fix (uniform 30 m, 50 MW/m², n_u 1.5e19).** Leg1D now converges on the whole ladder with closed balance. Front (m), Leg1D / Hermes two-T: 2% 3.69 / 3.8. Hermes T_t at 2% is 0.79 eV vs Leg1D 0.26 (T_i and neutral energy are not in Leg1D). Hermes 3% aborted at output 13 (restarting). Fronts at 3–6%: 12.0 / 16.0 / 20.0 m (Leg1D). The uniform-tube fronts barely moved from the bath version; the target temperature did (2.2 → 0.25 eV).
+
+**Density scan, attached (Hermes / Leg1D):** n_u 2e19: T_t 7.7 / 13.0, n_t 14.8 / 6.9e19, flux 3.2 / 2.4e24. 3e19 and 5e19 Hermes aborted (restarting). Ion flux within ~30%; Hermes is denser and colder at the target (T_i, neutral momentum).
+
+**Still open: ARC-regime detachment does not converge.** Tube 0.6 mm, 120 MW, 1e20. Fine c_Ar steps converge to 1.31% (T_t 7 eV, attached). At 1.4% the front forms and keeps drifting (20 m after 4 s of pseudo-time, steadiness about 1e5); the same tube with uniform area also fails at 1.31%. So it is not the geometry. At 4.5 GW/m² over 200 m, the front-vs-c_Ar curve is extremely steep (cf. the paper's 97% dissipation requirement), so a fixed-c_Ar march must wait out a slow, marginally stable drift. Proposed fix: **front-position continuation**. Prescribe the front location and solve for c_Ar with a feedback controller (as real detachment control does, and as Hermes' PI controllers do). That walks the steep or bistable branch directly. The bake must not be re-run before this (the balance guard would now mark those points failed rather than let them lie).
+
+### Exhaust — 2026-11-11 midday: front-position continuation (WIP, StoneLab after a6c6505)
+
+- **Front stability.** After a sharp c_Ar 1.5 → 3% jump, the uniform benchmark tube does not converge: it falls into a **limit cycle** (front 13 → 20 m, whole-tube collapse with T_u ≈ 4 eV, recovery). Gentle continuation had found a steady front at 12 m for the same 3%, so that state is likely time-unstable. This is consistent with DLS theory (uniform B gives a zero stability window; ARC's tube has only B_up/B_t = 1.13). The slow ARC drift may be physics, not only a slow solver.
+- **Implementation.** `Constraint1D` in Implicit1D (bordered Newton, two block-tridiagonal solves per iteration, λ = ln c_z relaxed implicitly with τ, per-step cap) plus `Leg1D.solveAtFront`.
+  - Hard constraint at small dt: infeasible (one step can't move the state, so λ runs off).
+  - Explicit integral controller: oscillates on the steep plant and blows up through a reattachment backflow into the upstream pin.
+  - Implicit τ = 0.02 s, 2% cap, no in-march regrid: **fronts 0.1 and 0.25 m converge in 1–2 s each** (c_Ar 1.710%, 1.765%; T_t 1.07, 0.49 eV; balance clean). It still oscillates at 0.5 m.
+  - Fixed-c_Ar continuation gave 1.75% → front 0.6 m, so the 0.25 → 0.5 m step is the steep part of the cliff.
+- Tried and reverted: a one-sided (fuelling-only) upstream pin. It did not stop the blow-ups, and its kink sits on the steady state (steadiness stalls at 5e-6).
+- Next: make the parameter update use the steady sensitivity (secant on converged constrained solves, or a pseudo-arclength (front, c_z) parametrisation) instead of a pseudo-time controller; then sweep the ARC tube and plot c_Ar(front) to show the detachment window.
+
+### Exhaust — 2026-11-11 afternoon: validation scoreboard, row 1 (TCV-X21)
+
+User asked for "experimental results from literature, what a 0-D or other existing approach provides, and what ours does".
+- `exhaust/validation/tcvx21_score.py`: the TCV-X21 Ricci distance d (dataset's own metric: cubic interpolation, experiment cropped to the model's range).
+  - `check` reproduces the published d for **GRILLIX exactly** (all 12 observables). GBS and TOKAM3X come out within ~15%; their files carry no simulation errors, so the publication treated those somewhat differently.
+  - Zero-error experimental points are excluded (they make d infinite).
+- Same-inputs head-to-head on target observables, r = 0.2–3 cm. 2PM = basic Stangeby (T_i = T_e, γ 7, same κ and Z_eff as Leg1D). Both get FHRP-fit n_u, T_u per tube and traced L. Leg1D rerun on the neutral-fix code (v2/tcv_*.json).
+  - d (Leg1D / 2PM / GBS / GRILLIX / TOKAM3X):
+    - fwd: n 5.06/3.23/0.98/1.09/4.18; Te 1.76/1.23/4.72/0.53/1.99; jsat 1.93/1.76/1.81/2.42/3.62; q∥ 4.54/2.46/2.64/4.47/6.93
+    - rev: n 2.81/2.68/4.78/2.03; Te 1.21/0.91/3.67/2.14; jsat 2.16/2.43/17.8/4.10; q∥ 5.70/3.31/11.7/6.42
+  - **On attached TCV L-mode, 2PM matches or beats Leg1D.** Leg1D's target is too dense and cold (n_t ~1.8× too high): a closed tube with R = 0.99 over-traps neutrals in TCV's open, unbaffled divertor. Next: neutral leakage physics (reported either way, no tuning to win).
+- Rows planned: AUG/JET c_N at detachment (Henderson NME 2021) vs Lengyel / extended Lengyel / Leg1D; MAST-U front position and sensitivity vs DLS; Hermes-3 code-to-code.
