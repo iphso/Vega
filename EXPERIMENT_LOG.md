@@ -2797,3 +2797,12 @@ User asked for "experimental results from literature, what a 0-D or other existi
 - Mean d over the 8 target observables: **Leg1D-open 2.20**, 2PM 2.25, Leg1D-closed 3.15, GRILLIX 2.90 (same 0.2–3 cm range), GBS 6.0.
 - Leg1D-open beats 2PM on 5 of 8 (n, jsat, q∥) and loses on T_e in both fields: its target is now too hot. The remaining candidate is the single-temperature energy channel (T_i ≠ T_e), which was flagged earlier.
 - Rows 2 and 3 (onset AUG/JET, MAST-U front) are set up in validation/rows.json and gated on `frontConstraint` (validation-gate.ts exits 3 until it's set). Literature data is being assembled into validation/data/.
+
+### Exhaust — 2026-11-11 late afternoon: front continuation works; gate open (StoneLab 65a755b)
+
+- `traceFront` (edge/front.ts): the first point comes from the gentle constrained march. After that, small front steps are solved Newton-like (hard constraint, dt0 1e-3, τ 1e-6) from the last converged state, restoring and halving the step on failure; every point must pass balanceProblems.
+- Benchmark tube: **0.1 → 15 m, 142 points, 13 min**. Independent fixed-c_Ar fronts land on the curve: 2 % gives 3.69 m (curve: 3.67 m at 1.97 %); 3 % gives 11.95 m (curve: 12.0 m at 2.92 %).
+- c_Ar(front) rises monotonically, i.e. the uniform-tube branch is stable. **Correction:** the earlier claim that the 3 % steady state is "probably unstable" was wrong; the limit cycle came from the large 1.5 → 3 % jump.
+- Grid noise: c_Ar sawtooth of ~3 % (0.1 %-point jumps at regrids).
+- Tests: front.test.ts, a sweep through the onset cliff plus a fixed-c_z consistency check, 19 s. `LEG1D_FEATURES.frontConstraint = true`, so validation-gate passes for the onset and MAST-U rows.
+- Data in: AUG/JET onset (24 points; the clean case is AUG #39520, where extended Lengyel gives 3.8 % vs a measured 2 ± 0.5 %). MAST-U SXD/ED/CD front vs f_GW (72 points; sensitivity is 4.5× lower in SXD than CD). TCV Carpita 2024 (108 points). Missing: per-shot |B| along the MAST-U legs (EFIT; probably in the open UKAEA dataset doi:10.14468/9m0q-kc26).
