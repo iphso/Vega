@@ -2806,3 +2806,16 @@ User asked for "experimental results from literature, what a 0-D or other existi
 - Grid noise: c_Ar sawtooth of ~3 % (0.1 %-point jumps at regrids).
 - Tests: front.test.ts, a sweep through the onset cliff plus a fixed-c_z consistency check, 19 s. `LEG1D_FEATURES.frontConstraint = true`, so validation-gate passes for the onset and MAST-U rows.
 - Data in: AUG/JET onset (24 points; the clean case is AUG #39520, where extended Lengyel gives 3.8 % vs a measured 2 ± 0.5 %). MAST-U SXD/ED/CD front vs f_GW (72 points; sensitivity is 4.5× lower in SXD than CD). TCV Carpita 2024 (108 points). Missing: per-shot |B| along the MAST-U legs (EFIT; probably in the open UKAEA dataset doi:10.14468/9m0q-kc26).
+
+### Exhaust — 2026-11-11 evening: onset row, case A = AUG #39520 (StoneLab scripts/exhaust/aug-39520.ts)
+
+- **Inputs are identical to the extended-Lengyel run** (Body et al. arXiv 2504.05486, eq. 48 + §7.4):
+  - q∥,u = P_div,outer (1 − 1/e) (B_tor/B_pol) / (2π(R + a) λ_q,u) = 0.368 GW/m². My first try left out the (1 − 1/e) and gave 0.59, which made the leg sheath-limited at T_t ≈ 110 eV, so check the definition before running.
+  - λ_q,u = 2.4 mm (their model's output); L∥ = 20 m; λ_INT/λ_q = 3 over L_div = 5 m (smooth area step); uniform B otherwise (no public AUG equilibrium).
+  - N + Ar at the measured 20 : 1 ratio; Z_eff 2.15. Onset criterion T_t = 2 eV, imposed with solveAtFront(0, frontTemp 2).
+  - Nitrogen Lz is the Hermes-3 ADAS fit (fixture nitrogen_hermes3_fit.json). Its neon sibling matches radas neon within ~20% for 3–200 eV.
+- Results (c_N at T_t = 2 eV, Leg1D / extended Lengyel / measured):
+  - n_u 3.3e19: **4.13% / 3.8% / 2.0 ± 0.5%**. T_e,u 103.1 vs their 103 (inputs consistent). f_mom predicted 0.82 vs 0.58 (from their fit).
+  - n_u 3.9e19 (their alternative): **2.82% / "matches within uncertainty" (value not stated) / 2.0 ± 0.5%**, T_e,u 102.9.
+- Verdict: level with extended Lengyel on this case, both about 2× high at 3.3e19. Open caveat: the residence-time (non-coronal) assumption behind the nitrogen Lz is unknown for the Hermes fit and differs from their radas curve; it can move low-T radiation by about 2×.
+- MAST-U shape row is blocked on geometry: the extracted UKAEA files contain only the DLS thresholds, no equilibria or |B|(s).
