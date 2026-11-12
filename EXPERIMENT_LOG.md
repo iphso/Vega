@@ -3072,3 +3072,34 @@ front-position continuation for tube 0.
   - rad/in is pinned at 0.74-0.85 whatever c_Ar is, with target/in ~0. So with this background the front position is barely controlled by argon; the remaining ~20% leaves sideways via the exchange.
   - The curve isn't usable as-is. Three scans died with "singular diagonal block" in solveAtFront (tube 0 at 1.6%, past 2 m; tube 0 at 1.2%; tube 1 at 1.2%, past 5 m).
   - Not yet comparable with CFS's 0.9%.
+
+### 2026-11-12: p_div "50x gap" was a definition mismatch; front-solver diagnosis
+**p_div.** CFS's p_div is not a computed gas pressure. extended_lengyel/initialize.py:
+p_div = Γ∥,t · sin(2.5°) / F, where F = 2 · ¼ v̄(D2, 300 K) / (k·300 K) is the Kallenbach flux-to-pressure factor (Γ⊥ per Pa; 7.855e22 m⁻²s⁻¹/Pa with CFS's ion mass). It is evaluated at detachment onset; nominal values Γ∥ 3.70e25, n_t 2.58e21, T_t 2.66 eV give 20.6 Pa. Our 0.37 Pa was the 2-D neutral density, a different quantity.
+
+Our runs on CFS's definition (peak tube):
+
+| run | peak p_div (CFS def.) | per-tube values |
+|---|---|---|
+| 0.8% Ar | 91 Pa | 0.6 mm tube, T_t 13 eV; others 38 / 20 / 12 Pa |
+| 1.6% Ar | 46 Pa | 0.6 mm tube, T_t 3.3 eV |
+
+Same range as CFS's 20.6 Pa, somewhat higher.
+
+**Real defect left over.** The pump scan (albedo 0.7 / 0.9 / 0.98) leaves every tube unchanged to 3 digits, and the 2-D density moves only 1.04 → 1.26e17. Two causes:
+- Exchange-mode tubes keep their recycling layer: tube n_n is 1e19-5e21, the 2-D background ≤ 2e19.
+- The 2-D grid has no far-SOL/PFR plasma and no 300 K molecules.
+
+Consequences:
+- The model cannot yet say anything about pumping or closure, and does not reproduce the empirical Kallenbach gauge-pressure relation (2-D gauge-equivalent ~0.03 Pa vs 46 Pa from flux).
+- Fix path: molecules in exchange mode, plus a far-SOL/PFR background.
+
+**Front scans (item 2).**
+- arc-front's frozen-background tube reproduces the coupled state exactly (steadiness 4.4e-7 on load).
+- An intermediate "loaded state is unsteady" result was MY check-script bug: its header was cut one line before neutralEscape. Disregard it.
+- The round trip failed: solveAtFront(0.649 m) "converged" at c_Ar 4.73% with the real front at 0.469 m.
+  - The temperature measure T(h) = 5 eV was met on a second, shallow crossing: a 6.4 eV bump at 0.50 m, then a ~5 eV plateau from 0.55 to 0.75 m.
+  - Same cause for the non-monotone c_Ar(front) and the singular-block crashes (dT(h)/dc ≈ 0 on a plateau).
+- Fix:
+  - solveAtFront takes `measure`, and always checks the first crossing (positionError, |err| < 1 cm + 2%).
+  - arc-front now does a round trip, then small-step continuation both ways (Newton, then march, position measure, bisect once).
