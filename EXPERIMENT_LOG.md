@@ -3318,3 +3318,19 @@ Inner tubes CONVERGED (fronts steady within about 0.3 m over the last ~40 iterat
 - Tubes 3, 4 and 7 still creep (about 0.1 m per iteration). Tubes 5 and 6 stay bistable (1.2%, tube 6: 64-69 ↔ 86-93 m). The residual of 0.06-0.6 is dominated by them.
 - BUG: the 1.6% run stopped at iteration 49 on change < 1e-3 while resid was 5.8e-2. Under Anderson a small step is not convergence. The stop test is now on the residual (StoneLab 2d1e917, RESTOL).
 - CAVEAT: both starts had drifted on the bad grid. Hysteresis test running: 0.8% resolved, and 1.2% ramped up from the 0.8% fuel-only state (T_t of tubes 0/1 about 2 eV). If 1.2% from below lands at 35-38 m, the detached branch is unique.
+
+**Hysteresis test, first 100 iterations (from the 0.8% fuel-only state; REGRID 5 / 3, ANDERSON 4).**
+
+Fronts (m) after 100 iterations:
+
+| case | tubes 0 / 1 / 2 | tube 3 | tube 4 | T_t (tubes 0 / 1) | resid |
+|---|---|---|---|---|---|
+| 0.8% | 0.03 / 0.02 / 0.18 | 16.5 | 23.6 | 1.37 / 1.05 eV | 4.4e-2 |
+| 1.2% from below | 0.62 / 0.09 / 0.67 | 20.2 | 23.6 | 0.57 / 0.56 eV | 0.2 |
+| 1.2% from above (aarg5) | 38.2 / 35.5 / 35.0 | 37.9 | 43.7 | — | — |
+
+- NOT YET HYSTERESIS: the lower branch is still creeping. Tube 3 went 11.5 → 20 m (about 0.1 m per iteration), and tubes 0-2 began lifting in the last 10 iterations (0.5-1.7 m).
+- The 0.8% run creeps the same way (tube 3: 11 → 16.5 m; tube 4: 17 → 24 m).
+- It could be a slow inward detachment cascade that ends on the upper branch.
+- Anderson history was being reset at every regrid (every 5 iterations). It is now carried to the new cells (StoneLab 9abd318).
+- Running 200 more iterations each: 1.2% up2 (from below), 1.2% dn2 (from above), 0.8% up2.
