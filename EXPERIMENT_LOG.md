@@ -3117,3 +3117,20 @@ Consequences:
 - Either changes what "n_sep fixed" means, so it is an open modelling decision, not changed overnight.
 
 **Front continuation rerun** on the guarded code: tubes 0 and 1 of cz 1.6% (arc8tr_cz0.016_frontC_t{0,1}.log), results pending.
+
+**Front continuation, working (StoneLab 9076082).** Adaptive-step steady Newton; the ×4 growth limit now applies only to pseudo-time steps.
+
+Tube 0 (0.3 mm), cz 1.6% coupled background frozen:
+- 60+ converged points from 0.146 to 0.767 m. The round trip is exact (0.649 m ↔ 1.600%).
+- c_Ar(front) is smooth with a MINIMUM: 1.259% at 0.18 m. It rises to 1.285% at 0.146 m and to 1.775% at 0.767 m.
+- The c_Ar minimum is a fold:
+  - At fixed c_Ar, fronts below ~0.18 m are on the unstable branch.
+  - Below c_Ar ≈ 1.26% the front cannot sit in the leg; it jumps to the target (detachment onset with hysteresis).
+- Stable detached fronts move only ~0.6 m (0.18 → 0.77 m) for +0.5% Ar, out of a 123 m leg. rad/in 0.83-0.85, T_t 0.45-0.76 eV.
+- Continuation stops at both ends; the upper end has a steepening slope, possibly a second fold.
+
+Tube 1 (0.6 mm, T_t 3.3 eV, front at 0.002 m):
+- Not one step succeeds. The onset kink in frontPosition (T_t crossing 5 eV) is the likely blocker.
+- Needs a smooth front measure across onset, or continuation in c_Ar up to the first in-leg front.
+
+This is a frozen-background, single-tube result, not yet comparable to CFS's 0.9% (theirs is onset at T_t 2.7 eV, in a 0-D model).
