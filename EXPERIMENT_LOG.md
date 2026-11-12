@@ -3251,3 +3251,24 @@ Open:
 - The 1.2% starting state was itself still falling (T_t 1.9 → 0.57 eV over its last iterations), so "1.2% attached" is not established.
 - Weak argon sensitivity once detached: ~3 m per 0.1% Ar.
 - Next: 1.2% continued (c2), 1.0% from 1.2%, 1.6% continued (c3). Fronts and n_u are now logged every iteration (StoneLab arc-neutrals).
+
+**Continuations c2 / from012 / c3 (150 iterations each, fuel-only, pa 0.9). The drift is in the OUTER coupling iteration, not in physics time.**
+
+Front height (m) for tubes 0 / 1 / 2 / 3, at iteration 1 → 150:
+
+| run | iteration 1 | iteration 150 |
+|---|---|---|
+| 1.2% continued | 0.46 / 0.15 / 0.55 / 17.7 | 40.0 / 38.1 / 41.6 / 40.9 |
+| 1.0% from the 1.2% state | 0.37 / 0.14 / 0.36 / 17.5 | 26.4 / 28.8 / 38.0 / 39.1 |
+| 1.6% continued | 47.0 / 43.5 / 45.1 / 44.3 | 64.2 / 58.1 / 53.8 / 47.9 |
+
+- Change stays at 1.5e-2 to 1e-1 throughout. The outer tubes climb at about 0.15 m per iteration at every c_Ar, and the 1.0% and 1.2% traces are nearly identical.
+- Detachment spreads inward: tube 2 lets go first (2 → 15 → 23 m), then tubes 0 and 1.
+- n_u of the inner tubes is 1.2-1.5e20, at the fuel-only floor or above it.
+- Every tube solve is fully steady at every iteration (unconverged 0 in 149 of 150 iterations).
+- Freezing the background stops the drift: tube 3 marched from the final 1.2% state is already steady (steadiness 4e-8, 0 steps, front 40.85 m).
+- So the drift is the tube ↔ neutral-background fixed-point (Picard) iteration, damped by log relaxation 0.3, creeping along. It is NOT a physical front transient, and NOT an argon threshold.
+- No argon threshold can be read off these runs until the outer iteration converges, or is shown to have no fixed point (a positive-feedback radial detachment cascade).
+- Test in progress: RELAX 0.6 and 1.0 from the c2 state.
+  - Drift ∝ relax and decelerating → slow but convergent; use Anderson acceleration.
+  - Drift diverges or oscillates → unstable coupled mode; needs a Newton or continuation formulation.
