@@ -2954,3 +2954,38 @@ User asked for "experimental results from literature, what a 0-D or other existi
   - Detached targets are far too cold (0.06–0.9 eV, recombination-dominated: 2–3e21 recombined vs 0.2–2e21 recycled per radian) vs measured ~1–5 eV.
   - Suspect: missing molecular physics (MAR/MAD, molecular radiation), which MAST-U spectroscopy shows matter in detachment.
   - Bug: after a density step, the first Picard step uses neutrals from the old plasma, so the change test passes at iteration 1. Enforce ≥ 3 iterations.
+
+### Exhaust — 2026-11-12 (night): molecular hydrogen; ARC wall-mapping bug (StoneLab ae1d1e7 and after)
+
+- **Reduced D2 model (`atomic/amjuel.ts`).**
+  - AMJUEL H.4 fits extracted verbatim from EIRENE's amjuel.tex (eirene.de/old_eirene) by `scripts/exhaust/data/amjuel_h4_extract.py`. Layout check: the extracted 2.1.5 equals Hermes-3's independent copy exactly.
+  - Hermes-3 has no molecule model either ("Hermes-3 does not yet have a hydrogenic molecule model" in its docs).
+  - Channels: 2.2.5g dissociation; 2.2.9 ionisation with H2+ fates 2.2.14/12/11; 2.2.10; MAR 3.2.3r + 2.2.17r; MAD 3.2.3d + 2.2.17d; MAI 3.2.3i.
+  - Nuclei are conserved per channel (unit test).
+  - Electron energy costs are threshold-scale values (±50%; AMJUEL has no H.10 for these). H rates are used for D (isotope effect not modelled). Vibrational excitation losses are not counted separately.
+  - **Bug caught by a cheap test:** several fits diverge outside their fitted range (3.2.3i reaches 1e+18 m³/s at 0.1 eV, and several jump above 1 keV). Inputs are clamped to 0.3–1000 eV.
+- **Leg1D `molecules`:** per-cell D2 density from the 2-D model.
+  - Ion source/sink (MAI, dissociative ionisation, MAR), electron costs, MAR pair thermal energy and momentum.
+  - Atoms released go into the neutral equation, or the 2-D atom source when pinned.
+  - Balance gains `molecular`; particle residual counts molecular nuclei.
+- **2-D coupling:** second field for D2 (0.1 eV, mass 4).
+  - Target recycling as D2 (FMOL); non-pumped atom wall hits recombine to D2 (WREC, lagged one Picard iteration).
+  - Molecule destruction products go into the atom source. Conservation is tested.
+- **Implicit1D step-growth guard:** a converged step whose density or energy changes by more than 4× anywhere is rejected and dt is cut. Newton had been accepting 8 eV → 7 keV jumps when a large source was switched on.
+  - Remaining: a fixed (non-depleting) molecule cloud ≥ 1e17 m⁻³ in a 4e20 plasma still drives a slow runaway. That input is unphysical (an infinite nuclei source); the self-consistent 2-D coupling does not do it.
+- **ARC coupled-run crash = mapping bug, fixed.**
+  - ARC's field lines are so shallow that the last ~5 m of each tube lies within a few mm of the target plate. The 2 cm grid cell there has its centre outside the wall, so those tube cells mapped to "no cell". Recycling was dropped (4.9e18 vs ~1e24) and the near-target plasma saw no neutrals, which made the attached tubes jump to 400–540 eV.
+  - Fix: snap to the nearest in-vessel cell (≤ 3 cells); strike = the last tube cell's cell; `unmapped` count reported.
+  - New coupling test: a shallow wall-hugging tube, molecules, conservation.
+  - TCV baseline unchanged by the fix (mean d 1.99).
+  - Also: Picard needs ≥ 3 iterations after a parameter change (MAST-U, TCV); the ARC script restores a tube's state if its solve throws.
+- **TCV-X21 with molecules** (MATCH=1, mean Ricci d over the 8 target observables):
+
+  | variant | fwd n / Te / jsat / q | rev n / Te / jsat / q | mean |
+  |---|---|---|---|
+  | 2-D atoms only | 1.38 / 2.35 / 1.01 / 2.43 | 1.29 / 1.61 / 2.39 / 3.45 | **1.99** |
+  | + D2, FMOL = WREC = 1 | 2.47 / 1.74 / 1.41 / 2.32 | 1.96 / 1.19 / 2.23 / 3.10 | 2.05 |
+  | + D2, FMOL = WREC = 0.5 | 2.02 / 1.98 / 1.19 / 2.36 | 1.69 / 1.34 / 2.25 / 3.20 | 2.00 |
+  | 2PM (same inputs) | | | 2.25 |
+
+  - Molecules make the attached TCV targets cooler and denser (T_t −7 to −18%, n_t +15 to +35%). They fix much of the long-open T_e miss and cost the same in density: **net neutral at TCV**. Expected, since TCV here is attached (7–20 eV), where MAR is small.
