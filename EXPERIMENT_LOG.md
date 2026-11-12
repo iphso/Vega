@@ -3062,3 +3062,13 @@ Next: TRANSIENT=1 (StoneLab 56894a7) carries a residual-only, non-steady tube st
 This makes the coupling a lockstep pseudo-transient. Relaunched at 1.2% and 1.6% with 80 iterations
 (arc8tr_cz*.log). A run is only called converged with zero unconverged tubes. The real fix is still
 front-position continuation for tube 0.
+
+### 2026-11-12 (early): transient argon runs and first front scans
+- cz 1.6%, TRANSIENT=1, 8 tubes: CONVERGED (it 60, change 9e-5, 0 unconverged, 0 rejected; out/in = 1.01). T_t 0.47 3.30 0.21 0.18 0.18 0.17 0.24 0.25 eV. The whole divertor is detached except tube 1 (0.6 mm).
+  - Divertor neutral pressure 0.37 Pa (3 eV atoms) vs CFS p_div 20 Pa: off by ~50x. Suspect the 2-D neutral model / pump albedo / closure, not argon. Open.
+- cz 1.2%: aborted at it 42. Tube 0 hit the T cap (1.5e3 eV, then 7e4 eV). This is a runaway, not a transient front, so TRANSIENT mode doesn't cover it.
+- Front scans (arc-front.ts, frozen 2-D background):
+  - c_Ar is NON-MONOTONE in front height. Tube 1 @1.2%: 9.0 / 18.9 / 1.8 / 19.6 % for 0.5 / 1 / 2 / 5 m. @1.6%: 2.0 / 2.8 / 2.0 / 2.4 / 4.3 / 3.2 / 5.5 % for 0.5-40 m.
+  - rad/in is pinned at 0.74-0.85 whatever c_Ar is, with target/in ~0. So with this background the front position is barely controlled by argon; the remaining ~20% leaves sideways via the exchange.
+  - The curve isn't usable as-is. Three scans died with "singular diagonal block" in solveAtFront (tube 0 at 1.6%, past 2 m; tube 0 at 1.2%; tube 1 at 1.2%, past 5 m).
+  - Not yet comparable with CFS's 0.9%.
