@@ -3164,3 +3164,33 @@ This is a frozen-background, single-tube result, not yet comparable to CFS's 0.9
   - The neighbour conservation test is now exact (final no-op step), < 1%.
   - The upstream-BC "decision" is moot for now: the pin stays two-sided but conservative.
 - Rerun with a fresh start cache (startcache2): arc8np_ 0.8 / 1.2 / 1.6 % at pa 0.9, and 1.6% at pa 0.7.
+
+**Pin-fix reruns (arc8np_*, StoneLab 7df98ad, fresh start cache).** 4 cases × 80 iterations, 0 rejections; 1.2% no longer runs away.
+
+Coupled state (tubes 0 / 1):
+
+| case | T_t (eV) | peak p_div (CFS def.) | iteration change |
+|---|---|---|---|
+| 0.8% | 5.2 / 3.4 | 98 Pa | 1.6e-2 |
+| 1.2% | 2.3 / 1.4 | 56 Pa | 2.3e-2 |
+| 1.6% / pa 0.9 | 0.62 / 0.57 | 8.6 Pa | 1.1e-1 |
+| 1.6% / pa 0.7 | 1.32 / 0.62 | 31.5 Pa | 3.5e-2 |
+
+- No case is converged.
+- Tubes ≥ 1.0 mm are detached in every case.
+
+Front continuation (frozen background of the 1.6% runs):
+- Monotone, no fold (the old 1.26% / 0.18 m fold was a pin artifact).
+- Tube 0, pa 0.9: front 0.02 m at 0.94% Ar, 0.10 m at 1.19%, 0.17 m at 1.6%, 0.30 m at 2.19%, 0.62 m at 3.04%, 0.92 m at 3.50%.
+- Tube 0, pa 0.7 (stronger pump): 0.10 m needs 2.15%; 0.83 m needs 4.6%. More pumping → more argon for the same front, the right direction.
+- Tube 1, pa 0.9: 0.09 m at 1.23%, 0.30 m at 4.7%. Steeper than tube 0.
+- 0.8% / 1.2% backgrounds: attached tubes, continuation from the target gets no further point.
+
+Read:
+- Tube 0's front leaves the target at ~0.9% Ar, consistent with CFS's c_Ar,div 0.9%. This could be coincidental (frozen background, single tube, 3 eV atoms, no molecules).
+- Fronts are very stiff: < 1 m of the 123 m leg for ×3.7 argon. No sign of a front parked high in the leg with argon alone.
+
+Open:
+- upstreamSink = 0.21 of input for tubes 0/1 at 0.8% (energy carried off by plasma the n_sep pin removes).
+- Coupled convergence.
+- Continuation from attached states.
