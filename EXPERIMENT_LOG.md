@@ -3300,3 +3300,21 @@ Front height (m) for tubes 0 / 1 / 2 / 3, at iteration 1 → 150:
 - The outer tubes 5 and 6 flip-flop with period 2 (1.6%, tube 6: 64.7 / 99.4 / 65.8 / 97.5 ...), so the residual rises to about 0.5.
 - Regridding 5-8 tubes every iteration also resets Anderson every iteration.
 - Now: REGRID_EVERY=5 REGRID_MOVE=3 ANDERSON=4, 80 iterations, from c2 and c3 (StoneLab 4c0cccc).
+
+**REGRID_EVERY=5 REGRID_MOVE=3 ANDERSON=4 (from the c2 and c3 states).**
+
+Inner tubes CONVERGED (fronts steady within about 0.3 m over the last ~40 iterations):
+
+| tube | 1.2% | 1.6% |
+|---|---|---|
+| 0 | 38.2 m | 61.2 m |
+| 1 | 35.5 m | 55.6 m |
+| 2 | 35.0 m | 50.1-50.5 m |
+
+- T_t 0.17-0.22 eV.
+- n_u for tubes 0/1 is 1.37 / 1.16e20 at 1.2% and 1.35 / 1.11e20 at 1.6%.
+- Divertor neutral density 1.3e18 (1.2%) / 1.9e18 (1.6%).
+- So the separatrix-tube front sits ~22 m higher per +0.4% Ar, inside the ~120 m leg: a stable detached front in the leg at fixed c_Ar.
+- Tubes 3, 4 and 7 still creep (about 0.1 m per iteration). Tubes 5 and 6 stay bistable (1.2%, tube 6: 64-69 ↔ 86-93 m). The residual of 0.06-0.6 is dominated by them.
+- BUG: the 1.6% run stopped at iteration 49 on change < 1e-3 while resid was 5.8e-2. Under Anderson a small step is not convergence. The stop test is now on the residual (StoneLab 2d1e917, RESTOL).
+- CAVEAT: both starts had drifted on the bad grid. Hysteresis test running: 0.8% resolved, and 1.2% ramped up from the 0.8% fuel-only state (T_t of tubes 0/1 about 2 eV). If 1.2% from below lands at 35-38 m, the detached branch is unique.
