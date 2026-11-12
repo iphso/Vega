@@ -3213,3 +3213,19 @@ Open:
 - 5 eV front: 3.8 m (2%), 5.9 m (ramp 2.25%), 15.8 m (4%), 18.7 m (6%).
 - Target n ~1e14 (burnt out).
 - Leg1D (v5) at 2%: front 0.07 m (not converged); at 3%: 12.2 m.
+
+**Hermes-3 argon benchmark: detached fronts agree (Leg1D v6, StoneLab b48abff+; TWOT KZ=2.17 n_u 1.5e19).**
+
+| c_Ar | front (Hermes / Leg1D) | T_u (Hermes / Leg1D) |
+|---|---|---|
+| 2% | 3.8 / 5.3 m | 57.6 / 55.1 eV |
+| 2.25% | 5.9 / 7.1 m (Hermes ramp, output 40) | 54.9 / 52.8 eV |
+| 4% | 15.8 / 16.0 m | 38.0 / 34.9 eV |
+| 6% | 18.7 / 18.3 m | 19.6 / 20.7 eV |
+
+- Every Leg1D point converged. v5 had 2% NOT CONVERGED at front 0.07 m.
+- Remaining gaps:
+  - Detached T_t 0.2 eV (Leg1D) vs 0.7 eV (Hermes).
+  - Attached cases: Leg1D T_t low and n_t high (1%: 4.2 vs 6.6 eV; known recycling-region / neutral-model difference).
+- The 3% Hermes run aborted (SNES) and is not a result.
+- This is the first quantitative code-to-code check of detached front position.
