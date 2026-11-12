@@ -3272,3 +3272,31 @@ Front height (m) for tubes 0 / 1 / 2 / 3, at iteration 1 → 150:
 - Test in progress: RELAX 0.6 and 1.0 from the c2 state.
   - Drift ∝ relax and decelerating → slow but convergent; use Anderson acceleration.
   - Drift diverges or oscillates → unstable coupled mode; needs a Newton or continuation formulation.
+
+**Relaxation test (30 iterations from the c2 state, 1.2%).**
+
+| relax | drift, tube 3 / tube 7 (m/iteration) |
+|---|---|
+| 0.3 | 0.15 / 0.14 |
+| 0.6 | 0.16 / 0.18 |
+| 1.0 | 0.29 / 0.31 |
+
+- No oscillation and no deceleration: the fixed-point map has gain about 1.
+- Particle balance: exchange out 7.3e22, back in 6.9e22, pumped 3.2e21, i.e. 95% recirculation.
+- Added opt-in Anderson mixing (StoneLab bf1fea2, `ANDERSON=m`) and a fixed-point residual in the log line.
+
+**Anderson alone (ANDERSON=4) stalled.** Residual 0.13-0.19 at 1.2% and 0.05-0.09 at 1.6%. Tube 0's front jumped ~1 m every 3-4 iterations, with an n_u sawtooth of 1.24-1.34e20.
+
+**Root cause: the coupled runs NEVER regridded the tubes.**
+- All 8 tubes keep the start grid: 1-2 cm cells at the target, 0.7 m at 10 m, 1.4-1.9 m at 40-60 m.
+- Every detached coupled front above about 10 m was therefore under-resolved and moved in cell-sized jumps. This is the same artifact as the retracted single-tube "cliff".
+- The 40-60 m climb in the c2 / c3 / 1.3-1.5% runs is NOT a resolved result.
+- Fix: `TubeNeutralCoupling.regridTubes()` (StoneLab ca25597), with `REGRID=1` in arc-neutrals. It regrids each tube, interpolates the background and molecules in ln n, remaps, and resets the Anderson history. Test added.
+
+**REGRID every iteration + Anderson 4 (first 11-14 iterations).**
+- The inner tubes REVERSE and settle:
+  - 1.2%: tube 0 41.1 → 36.1 m, tubes 0-4 now 34-38 m;
+  - 1.6%: tube 0 64.3 → 60.3 m, moving 0.05 m per iteration and slowing.
+- The outer tubes 5 and 6 flip-flop with period 2 (1.6%, tube 6: 64.7 / 99.4 / 65.8 / 97.5 ...), so the residual rises to about 0.5.
+- Regridding 5-8 tubes every iteration also resets Anderson every iteration.
+- Now: REGRID_EVERY=5 REGRID_MOVE=3 ANDERSON=4, 80 iterations, from c2 and c3 (StoneLab 4c0cccc).
