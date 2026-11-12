@@ -12,7 +12,7 @@ names = {"SXD": "MAST-U Super-X divertor (SXD)", "ED": "MAST-U Elongated diverto
 exp = {k: [(p["control_value"], p["front_value"], p.get("front_err") or 0.05) for c in E if c["name"] == v for p in c["front_vs_control"] if "Greenwald" in p["control_name"] or p["control_name"] == "f_GW"] for k, v in names.items()}
 def curve(k):
     P = json.load(open(f"{mdir}/{k}{suf}.json"))["points"]
-    n = np.array([p["cz"] for p in P], float); f = np.array([np.nan if p["frontPol"] is None else p["frontPol"] for p in P], float)
+    n = np.array([p["cz"] if "cz" in p else p["nu"] for p in P], float); f = np.array([np.nan if p["frontPol"] is None else p["frontPol"] for p in P], float)
     good = np.isfinite(f); n, f = n[good], f[good]
     i = int(np.argmax(n)); return n[: i + 1], f[: i + 1]   # rising branch (front runs away beyond max n)
 def front_at(k, nn):

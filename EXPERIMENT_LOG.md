@@ -2989,3 +2989,15 @@ User asked for "experimental results from literature, what a 0-D or other existi
   | 2PM (same inputs) | | | 2.25 |
 
   - Molecules make the attached TCV targets cooler and denser (T_t −7 to −18%, n_t +15 to +35%). They fix much of the long-open T_e miss and cost the same in density: **net neutral at TCV**. Expected, since TCV here is attached (7–20 eV), where MAR is small.
+- **MAST-U, rerun with ≥ 3 Picard iterations (CORRECTION) and with molecules** (c_C 3%, mastu_score.py; scorer now accepts the `nu` key):
+
+  | variant | SXD d / slope | ED d / slope | CD d / slope | CD/SXD ratio |
+  |---|---|---|---|---|
+  | measured slope (m per % f_GW) | 0.0080 | 0.0083 | 0.0285 | 3.6 |
+  | 2-D atoms, ≥ 3 iterations | 4.25 / 0.022 | 4.97 / 0.030 | 0.55 / 0.016 | 0.7 |
+  | + D2 (FMOL = WREC = 1) | 6.05 / 0.029 | 5.09 / 0.038 | 0.66 / 0.013 | 0.4 |
+
+  - **Correction:** the earlier "CD slope matches (0.032 vs 0.029), ratio 1.4" came partly from the premature-convergence bug (1 Picard iteration after a density step). Properly converged: CD 0.016 and ratio 0.7. The 2-D neutrals still improved on the 1-D tube (ratio 0.4 there, CD slope 0.008), but less than claimed.
+  - Molecules do not warm the detached targets (they stay ≈ 0.05–0.2 eV) and make the SXD/ED fronts *more* mobile. AMJUEL MAR is negligible below ~1 eV, so it cannot rescue a target that has already collapsed to 0.1 eV.
+  - Note: the measured 1–5 eV were Langmuir-probe values, which are known to read high in detachment. The over-cold target may be partly a comparison artefact. Check against the paper's spectroscopic T_e before chasing it.
+  - SXD/ED front mobility is now the main open validation miss. Candidates: cross-field transport between tubes (independent tubes now), a carbon source that scales with conditions (fixed 3% now), neutral–plasma momentum exchange (ion–molecule elastic friction missing), and the 1 cm grid vs baffle gaps.
