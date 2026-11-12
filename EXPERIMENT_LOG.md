@@ -3134,3 +3134,19 @@ Tube 1 (0.6 mm, T_t 3.3 eV, front at 0.002 m):
 - Needs a smooth front measure across onset, or continuation in c_Ar up to the first in-leg front.
 
 This is a frozen-background, single-tube result, not yet comparable to CFS's 0.9% (theirs is onset at T_t 2.7 eV, in a 0-D model).
+
+**Tube 1 & the neighbour-exchange fix (StoneLab c01c0b0).**
+- frontPosition had a one-cell jump at onset (extrapolation used −(L−s_N) instead of +). Fixed; continuous now.
+- Steady Newton needed:
+  - more iterations (the 50% damping gives linear convergence): maxNewtonSteady = 4 × maxNewton;
+  - a larger ln c cap per solve (MAXDLNC, default 3).
+- Tube 1 then moves 0.002 → 0.007 m only by going from 1.6% to 5.5% Ar.
+- Fixed-c_Ar ramp up to 8%: tube 1 stays at T_t 2.4 eV with the front at 1.2 cm, rad/in saturated at ~0.77.
+- The missing power is flow work (0.03 → 0.18 of input). The tube is flow-through: its recycled neutrals leave sideways (escaped/flux 0.02 → 0.17), the n_sep pin refuels from upstream, and the flow is M 1.1-1.5 mid-leg and M 7 near the target.
+- Escape-rate test (width ×10, ×100 at 1.6%): T_t 3.3 → 2.4 → 0.67 eV, rad/in 0.79 → 0.90 → 0.98. The sideways exchange controls tube 1.
+- Diagnosis: each tube exchanged with its 2 cm 2-D cell, which averages the mm recycling layer with empty space, so neighbours' gas is diluted ~100× and every tube drains. This is the same defect as the pump insensitivity.
+- Fix: `neighbours: true` (exchange mode).
+  - Adjacent tubes exchange directly, matched at equal poloidal distance from the target, half the rate per side.
+  - Only tube 0's inner side and the last tube's outer side see the 2-D field.
+  - Test: the 2-D source equals the outer-side outflow, and the two tubes' total escape matches the 2-D net gain to < 5%.
+- Runs launched (nbr.sh, arc8nb_*): 0.8% / pa 0.9, 1.6% / pa 0.9, 1.6% / pa 0.7 (pump sensitivity), each followed by front continuation of tubes 0 and 1.
