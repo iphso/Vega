@@ -3194,3 +3194,22 @@ Open:
 - upstreamSink = 0.21 of input for tubes 0/1 at 0.8% (energy carried off by plasma the n_sep pin removes).
 - Coupled convergence.
 - Continuation from attached states.
+
+**Upstream sink & fuel-only pin (StoneLab 455351c, a16695d).**
+- Tube 0 at 0.8% (two-sided): subsonic return flow M −0.3…−0.38 over the whole upstream half, removed at the midplane. ~4% of particles, but 21% of power at ~490 eV.
+- ARC is an up-down symmetric double null, so the outer midplane is a stagnation point and cannot drain plasma.
+- Option `upstreamPin: "fuel-only"`: a source only, softplus over 1% of n_sep. n_sep becomes a floor.
+- Tube 0 at 0.8% on a frozen background:
+  - converges in 139 steps, M = 0.00 upstream, upstreamSink 0;
+  - rad 0.51 → 0.78, T_t 5.2 → 3.9 eV;
+  - **n_u rises to 1.48e20** (n_sep becomes an output, set by the particle balance).
+- Coupled fuel-only from sealed starts: 0.8% / 1.2% look sane (T_t tube 0 2.4 / 1.9 eV at it ~95).
+- 1.6% collapsed: exchange 7e20 → 2e26 at it 2, every tube at 0.16 eV. The sealed starts' neutral inventory can't drain upstream anymore and only the pump removes it. Initial-condition artifact; killed.
+- Rerun with RESUME from the converged two-sided states (arc8fo_cz0.016_pa{0.9,0.7}_res).
+
+**Regression found & fixed (b48abff).** The admissible T cap used q_u only. Hermes-style benchmarks heat through `external` with q_u ~ 0, so every step was rejected and the leg never left its initial state (v6 bench "NOT CONVERGED" at all c_z). The cap now includes positive external heating; regression test added. ARC runs (no external) were unaffected. v6 benchmark rerunning.
+
+**Hermes argon (bench2) done.**
+- 5 eV front: 3.8 m (2%), 5.9 m (ramp 2.25%), 15.8 m (4%), 18.7 m (6%).
+- Target n ~1e14 (burnt out).
+- Leg1D (v5) at 2%: front 0.07 m (not converged); at 3%: 12.2 m.
