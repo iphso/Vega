@@ -3001,3 +3001,29 @@ User asked for "experimental results from literature, what a 0-D or other existi
   - Molecules do not warm the detached targets (they stay ≈ 0.05–0.2 eV) and make the SXD/ED fronts *more* mobile. AMJUEL MAR is negligible below ~1 eV, so it cannot rescue a target that has already collapsed to 0.1 eV.
   - Note: the measured 1–5 eV were Langmuir-probe values, which are known to read high in detachment. The over-cold target may be partly a comparison artefact. Check against the paper's spectroscopic T_e before chasing it.
   - SXD/ED front mobility is now the main open validation miss. Candidates: cross-field transport between tubes (independent tubes now), a carbon source that scales with conditions (fixed 3% now), neutral–plasma momentum exchange (ion–molecule elastic friction missing), and the 1 cm grid vs baffle gaps.
+
+### Exhaust — 2026-11-13 (early): ARC coupled runs were invalid; exchange-mode coupling (StoneLab f928c1d, 2ac5f4c, e9ce171)
+
+- **RETRACTION: every earlier ARC 2-D coupled result is invalid**, including the 4-tube arc_/arcmol_ and 8-tube arc8_/arc8mol_ runs (killed). Three compounding faults:
+  1. **Bad closed-tube starts, never checked.** Tubes 3–7 were marched (sealed) to 0.8% Ar and landed on states radiating 2.7e3× (tube 3) to 9.8e4× (tube 5) their input power, with n_max 6.7e23 and balance residuals up to 6.5e5× input. These seeded every coupled run; the 1e28–3e29 /rad "tube ionisation" came from them. The bake preflight's balanceProblems() was never applied to this driver.
+  2. **Pinned coupling starves the near-separatrix tubes.** ARC's recycling layer is ~1 mm thick (λ_iz ≈ 0.4 mm at n_e 1e21), and tubes 0–2 are 5–11 mm wide at the target, while the 2-D cells are 2 cm. Pinning the tube neutrals to a cell average spreads the layer over metres of grazing field line. At iteration 1 the 2-D solve (old plasma) predicted 1e23 /rad ionised in the tubes; re-solved, they ionised 1e20, lost the dense layer and went sheath-limited (T_t 400–570 eV, T_u 440–600). Valid, balanced states, but an artefact of the closure.
+  3. **Runaway states accepted.** Tube solves reaching 1e3–4e9 eV were kept; "restore on throw" only caught exceptions.
+- **Fixes (all committed):**
+  - **Driver guards.** Every tube solve must pass balanceProblems() and T_max < 3× its start; otherwise the state is restored and the tube's argon is held back. A tube rejected 3 iterations running aborts the run, because a frozen tube is an inexhaustible source.
+  - **Validated starts and argon ramp.** The closed-tube continuation stops at the last converged, balanced c_Ar (tube 3 at 0.4%, tube 4 at 0.2%, tube 5 at 0%; the rest at 0.8%). The remainder ramps at c_Ar/8 per Picard iteration inside the coupled run. Starts are cached (START_CACHE); all 8 are steady with particle residual < 1e-12.
+  - **Exchange-mode coupling (`exchange: true`, two-scale).** Each tube keeps its own 1-D neutrals and target recycling, and exchanges with the 2-D field through its sides at ν_x = v_n / width(s), with width = dPsi/(R B_p). For the 2-D model a tube is a source ν_x n_tube V and an absorber of rate ν_x V/V_c (the same term), so particles are conserved exactly. The tube plasma's ionisation is not a 2-D sink, which avoids double counting. Unit test: 2-D source = tube outflow to 1e-9, residual < 1e-8, tube particle balance closes.
+  - **Drain step.** Before the first 2-D solve, each tube is solved against an empty field. Without it, the sealed inventories (~1e27 /rad opening transient) flooded the vessel.
+- **Result 1: ARC, 8 tubes, exchange mode, c_Ar 0.8% everywhere, no pump (wall albedo 1).** 40 iterations, change 1e-2, still drifting slowly because nothing removes neutrals from the sealed vessel.
+
+  | tube (mm) | 0.3 | 0.6 | 1.0 | 1.5 | 2.0 | 3.0 | 4.0 | 5.5 |
+  |---|---|---|---|---|---|---|---|---|
+  | T_u (eV) | 505 | 509 | 327 | 205 | 133 | 37 | 17 | 5 |
+  | T_t (eV) | 69 | 13 | 1.2 | 1.0 | 0.18 | 0.19 | 0.28 | 0.29 |
+  | n_t (m⁻³) | 9.3e20 | 5.2e21 | 3.9e21 | 2.4e21 | 1.6e19 | 8e18 | 1e19 | 7e18 |
+  | tube n_0 near target (m⁻³) | 5e20 | 6e20 | 1.3e22 | 7.8e21 | 1.5e19 | 9e18 | 7e18 | 4e18 |
+
+  - About 3% of the recycled flux leaks sideways at the start, rising to ~100% of recycling as the outer tubes detach. Almost all of it is re-absorbed by neighbouring tubes.
+  - The separatrix tube (0.3 mm, carrying most of q_∥) stays attached at 69 eV with uniform 0.8% Ar. It is not dissipated the way CFS's 0-D model (f_rad 93%, c_Ar,div 0.9%) has it. Not yet a like-for-like comparison: argon is a fixed uniform fraction here (no enrichment or transport) and nothing is pumped.
+  - Neutral pressure: 2-D field at the strike points 0.6–1e19 m⁻³ (0.3–4.6 Pa as 3 eV atoms). Inside the recycling layers 5e20–1.3e22 (240–6100 Pa). CFS's 20 Pa design value is a divertor-volume (gauge-like) pressure, so it compares with the former, not the latter.
+- **Running:** a pump-albedo scan (0.98 / 0.9 / 0.7 on the divertor floor, Z < −4.0 m; the V3A wall has no pump ducts) for the divertor-volume pressure vs 20 Pa and its effect on the front.
+- **Lesson** (the cheap-guards rule, missed again): every driver that hands one solver's state to another must check power and particle balance at the handoff, not only inside the bake.
