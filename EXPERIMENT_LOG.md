@@ -3103,3 +3103,17 @@ Consequences:
 - Fix:
   - solveAtFront takes `measure`, and always checks the first crossing (positionError, |err| < 1 cm + 2%).
   - arc-front now does a round trip, then small-step continuation both ways (Newton, then march, position measure, bisect once).
+
+**1.2% runaway (item 3).**
+- Marching tube 0 from the aborted state (arc-tube-march.ts) gives a relaxation oscillation: sane (T_u 500-640 eV, T_t 3-4 eV) → 1e5 eV / Mach 10 → sane → ...
+- Every pseudo-step Newton-converged under the ×4 growth guard.
+- Fix (StoneLab 980755d): Implicit1D `admissible` hook. Leg1D rejects steps with T > 2·T_u,conduction-limited (+50 eV; ions with κ_i) or |M| > 10. Mach 3 was too strict, since starts relax through M ≈ 3.5.
+- All 33 edge/neutrals/numeric tests pass.
+- With the guard the march stops (not converged) at T_u 904 eV instead of producing garbage.
+- Underlying cause: once tube 0 reattaches, the frozen 2-D background (≤ 2e19) refills it with neutrals along the leg. The plasma they make flows BACK up the entire tube, near-sonic everywhere and M = −10 in the upstream cell, where the n_sep density pin acts as an unlimited sink.
+- That sink is unphysical. Options:
+  - a one-sided pin (fuel only), smoothed so Newton doesn't chatter on the kink;
+  - a bounded upstream outflow (core-edge particle sink).
+- Either changes what "n_sep fixed" means, so it is an open modelling decision, not changed overnight.
+
+**Front continuation rerun** on the guarded code: tubes 0 and 1 of cz 1.6% (arc8tr_cz0.016_frontC_t{0,1}.log), results pending.
