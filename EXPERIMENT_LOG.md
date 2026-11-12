@@ -3244,3 +3244,10 @@ Open:
 - The frozen neutral reservoir keeps fuelling it, and the fuel-only pin can't remove plasma.
 - Breakdown: radiation 0.42 (∝ n²), CX 0.29, flow work 0.18.
 - Single-tube front control with fuel-only needs the 2-D field to respond. Use coupled runs only.
+
+**Coupled fuel-only scan 1.3 / 1.4 / 1.5 % (150 iterations, resumed from 1.2%).**
+- Every case drifts to deep detachment: T_t 0.14-0.17 eV, fronts tube 0 = 43.3 / 46.6 / 49.6 m (tubes 1-3: 41-46 m).
+- Still drifting (change ~3.5e-2), along nearly the same trajectory whatever c_Ar. The slow particle-inventory / pump mode dominates, not argon.
+- The 1.2% starting state was itself still falling (T_t 1.9 → 0.57 eV over its last iterations), so "1.2% attached" is not established.
+- Weak argon sensitivity once detached: ~3 m per 0.1% Ar.
+- Next: 1.2% continued (c2), 1.0% from 1.2%, 1.6% continued (c3). Fronts and n_u are now logged every iteration (StoneLab arc-neutrals).
