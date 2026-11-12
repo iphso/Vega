@@ -3334,3 +3334,34 @@ Fronts (m) after 100 iterations:
 - It could be a slow inward detachment cascade that ends on the upper branch.
 - Anderson history was being reset at every regrid (every 5 iterations). It is now carried to the new cells (StoneLab 9abd318).
 - Running 200 more iterations each: 1.2% up2 (from below), 1.2% dn2 (from above), 0.8% up2.
+
+**Long steady continuations (200 more iterations, Anderson history now kept across regrids): still not converged.**
+- From above (dn2): tubes 0 / 1 hold at 38.9 / 36.1 m, but tubes 3 / 4 creep (38 → 40, 45 → 47 m); resid ~0.3.
+- From below (up2): tubes 0 / 1 at 0.47 / 0.45 m with T_t falling to 0.39 eV; tube 2 lifted 0.7 → 15 m; resid ~0.1.
+- 0.8% up2: tubes 0 / 1 at 0.3 / 0.2 m, T_t 1.37 → 0.41 eV.
+- The steady outer iteration cannot get below resid ~0.07. The iteration count is not time, so the creep can't be interpreted.
+
+**TIME-ACCURATE coupling (StoneLab a72d9d2).**
+- `Leg1D.solve({ tEnd, dtMax })` lands exactly on tEnd; tested, including that split marches add up.
+- `PHYS_DT` in arc-neutrals: every tube marches exactly dt per coupling iteration, against a quasi-steady neutral field (relax 1, no Anderson).
+
+1.2%, dt = 2 ms, 400 iterations = 0.8 s, from both branches. Fronts (m) at t = 0.8 s:
+
+| start | tubes 0 / 1 / 2 / 3 / 4 | T_t |
+|---|---|---|
+| from below (tlo) | 73.3 / 66.5 / 62.0 / 68.2 / 85.4 | 0.17 eV |
+| from above (thi) | 74.8 / 68.5 / 62.2 / 70.6 / 85.9 | 0.17 eV |
+
+- The two starts converge onto one trajectory: NO HYSTERESIS. The earlier "lower branch" was an artifact of the steady iteration. From below, tubes 0 / 1 detach to 35 / 32 m within 0.1 s.
+- The fronts keep rising at about 20 m/s at t = 0.8 s, decelerating only slowly. Tube 7's front is at 114.6 m of 118.9 m.
+- No stable front position at 1.2% Ar in this model. CAVEAT: the dt convergence check fails.
+
+Tube 0 front against time:
+
+| time | dt 2 ms | dt 0.5 ms |
+|---|---|---|
+| 0.05 s | 17 m | 50 m |
+| 0.1 s | 35 m | 58 m |
+
+- The smaller step moves FASTER, consistent with the one-step neutral lag damping the 2 ms run. Speeds are not trustworthy; the direction (upward from both starts) is consistent.
+- Running dt 0.25 ms.
