@@ -3365,3 +3365,19 @@ Tube 0 front against time:
 
 - The smaller step moves FASTER, consistent with the one-step neutral lag damping the 2 ms run. Speeds are not trustworthy; the direction (upward from both starts) is consistent.
 - Running dt 0.25 ms.
+
+**dt convergence: lagged vs implicit coupling** (1.2%, tube 0 front, started from up2).
+
+| scheme | 0.025 s | 0.05 s | 0.1 s |
+|---|---|---|---|
+| lagged, dt 2 ms | 8 m | 17 m | 35 m |
+| lagged, dt 0.5 ms | 32 m | 50 m | 58 m |
+| lagged, dt 0.25 ms | 46 m | 62 m | 63 m |
+| implicit (SUBITER=4), dt 2 ms | — | 47 m | 66 m |
+| implicit (SUBITER=4), dt 1 ms | — | 60 m | 68 m |
+
+- With the neutrals lagged one step, the front speed scaled with dt. Implicit sub-iteration (StoneLab 8ad2e3f) removes most of that: by 0.1 s every variant sits at 58-68 m. Only the first ~50 ms jump stays dt-sensitive.
+- Sub-iteration residuals do NOT contract within a step: 0.11 / 0.55 / 1.16 / 0.63, so the result is only partially implicit.
+- Per-tube residuals are now logged (aec5a7b) to see whether bistable tubes 5 / 6 dominate.
+- Physical picture so far at 1.2%: the separatrix-tube front leaves the target and reaches ~60 m within ~50 ms, then climbs slowly (tens of m/s).
+- Running: implicit dt 2 ms to ~1 s at 0.8% (from up2), 1.2% (continuing s4dt2) and 1.6% (from aarg5). Question: does ANY c_Ar give a front that stops in the leg?
