@@ -3027,3 +3027,38 @@ User asked for "experimental results from literature, what a 0-D or other existi
   - Neutral pressure: 2-D field at the strike points 0.6–1e19 m⁻³ (0.3–4.6 Pa as 3 eV atoms). Inside the recycling layers 5e20–1.3e22 (240–6100 Pa). CFS's 20 Pa design value is a divertor-volume (gauge-like) pressure, so it compares with the former, not the latter.
 - **Running:** a pump-albedo scan (0.98 / 0.9 / 0.7 on the divertor floor, Z < −4.0 m; the V3A wall has no pump ducts) for the divertor-volume pressure vs 20 Pa and its effect on the front.
 - **Lesson** (the cheap-guards rule, missed again): every driver that hands one solver's state to another must check power and particle balance at the handoff, not only inside the bake.
+
+### 2026-11-13 (night): ARC pump scan and first argon scan (exchange mode, 8 tubes)
+
+**Pump scan** (c_Ar 0.8%, wall albedo PUMPALB below Z < -4.0 m as a pump stand-in):
+
+| albedo | pumped /rad | divertor-volume n_0 | p (3 eV atoms) | tube-0 T_t |
+|---|---|---|---|---|
+| 0.98 | 3.5e19 | ~1.0e17 m^-3 | ~0.05 Pa | 69.5 eV |
+| 0.9  | 1.2e20 | ~1.2e17 | ~0.05 Pa | 70.7 eV |
+| 0.7  | 2.1e20 | ~1.3e17 | ~0.06 Pa | 71.9 eV |
+
+Recycled flux is ~1e23 /rad, so even albedo 0.7 pumps 0.2%: the neutrals stay inside the dense plasma fan
+(the tubes absorb what they leak) and the open divertor volume is nearly empty, 400x below CFS's 20 Pa.
+The 8 traced tubes cover only 0.3-5.5 mm; there is no far-SOL / PFR plasma, so nothing fills or
+compresses gas in the divertor volume. Target conditions are insensitive to the pump, under 3% change.
+
+**Argon scan, c_Ar 1.2% and 1.6%** (60 iterations planned): both runs ABORTED on the 3-rejection guard,
+for tube 0 (separatrix, 0.3 mm), after 36 and 17 iterations.
+- 1.2%: tube 0 T_t was not monotone: 25 -> 28 -> 52 -> 97 -> 146 eV over iterations 28-34. Then three
+  rejections on the steady balance residual (3e-2, -23 with T_max 6.4 keV, 0.19).
+- 1.6%: tube 0 cooled steadily, 13.7 -> 8.2 eV, then three rejections (residual -0.12, -0.72, 1.8).
+- Other tubes at 1.6% (it 17): T_t 3.1 / 0.44 / 1.9 / 0.25 / 0.24 / 0.40 / 0.42 eV.
+- Closed-tube starts: tubes 3-5 still fail continuation above 0-0.4% Ar, so they start low and ramp.
+
+Diagnosis: the residual is the *steady* energy balance (no dW/dt term), so a residual-only rejection
+means the solve ran out of its 20k steps with a moving front, the same ARC front drift already logged
+on 2026-11-11. Except for the 6.4 keV state, these were not unphysical; the tube was not steady.
+The separatrix tube is still the only attached tube. Its transition lies between 1.2% and 1.6% uniform
+Ar, but these runs cannot pin it down.
+
+Next: TRANSIENT=1 (StoneLab 56894a7) carries a residual-only, non-steady tube state forward as
+"unconverged (transient)", while T-cap, over-radiation and heating-exchange failures still reject.
+This makes the coupling a lockstep pseudo-transient. Relaunched at 1.2% and 1.6% with 80 iterations
+(arc8tr_cz*.log). A run is only called converged with zero unconverged tubes. The real fix is still
+front-position continuation for tube 0.
