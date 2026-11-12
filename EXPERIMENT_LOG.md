@@ -2947,3 +2947,10 @@ User asked for "experimental results from literature, what a 0-D or other existi
   - λ_max 0.05 / 0.1 / 0.3 m: forward mean 1.76 / 1.73 / 1.77, i.e. insensitive.
   - jsat ≈ 1.0 in every variant. T_e,t remains the weakest observable (1.6–2.7).
   - Scorer gains EXTRA="name=path_{field}" variants.
+- **MAST-U with 2-D neutrals** (mastu-neutrals.ts): rings 21–27 (geometry JSON now carries `flux_tubes_all`), EIRENE wall/baffle (lower half, Z = 0 symmetry), elliptical core-fuelling sink, c_C 3%, no pump (cryopump installed only from MU04), λ_q 5 mm. Density ladder ×1.12, Picard per point.
+  - Onset vs CD: SXD < −43% (detached at the lowest density), ED −34%; measured < −37% for both.
+  - **CD front slope at f_GW 38–42% now matches: 0.032 vs 0.029 m/%** (1-D tube: 0.008). CD/SXD sensitivity ratio 1.4 (measured 3.6; 1-D tube 0.4).
+  - SXD and ED slopes are still ~3× too high (0.022 / 0.029 vs 0.008). RMS SXD 0.161, ED 0.135, CD 0.011 m.
+  - Detached targets are far too cold (0.06–0.9 eV, recombination-dominated: 2–3e21 recombined vs 0.2–2e21 recycled per radian) vs measured ~1–5 eV.
+  - Suspect: missing molecular physics (MAR/MAD, molecular radiation), which MAST-U spectroscopy shows matter in detachment.
+  - Bug: after a density step, the first Picard step uses neutrals from the old plasma, so the change test passes at iteration 1. Enforce ≥ 3 iterations.

@@ -90,6 +90,7 @@ for c in ['SXD','ED','CD']:
    "table1_paper":tab1[c],"dls_Ct_dataset_au":dls[c],
    "flux_tube_primary_ring21":prof(prim),
    "flux_tube_first_sol_ring20":prof(rings[20]),
+   "flux_tubes_all":{str(j):prof(r) for j,r in rings.items()},
    "ring_scan":[{"ring":j,"dr_sep_omp_mm":round(r['dr']*1e3,3),"L_par_m":round(r['L'],3),"L_par_xpt_to_target_m":round(r['L']-r['sx'],3),
                  "L_pol_xpt_to_target_m":round(r['s_pol'][-1]-r['s_pol'][r['isx']],3),"Bx_over_Bt":round(r['B'][r['isx']]/r['B'][-1],4),
                  "B_xpt_T":round(r['B'][r['isx']],4),"B_target_T":round(r['B'][-1],4),"R_target_m":round(r['R'][-1],4),"Ct_DLS_eq2_au":round(r['Ct'],4)} for j,r in rings.items()]}
