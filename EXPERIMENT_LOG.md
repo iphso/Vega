@@ -3150,3 +3150,17 @@ This is a frozen-background, single-tube result, not yet comparable to CFS's 0.9
   - Only tube 0's inner side and the last tube's outer side see the 2-D field.
   - Test: the 2-D source equals the outer-side outflow, and the two tubes' total escape matches the 2-D net gain to < 5%.
 - Runs launched (nbr.sh, arc8nb_*): 0.8% / pa 0.9, 1.6% / pa 0.9, 1.6% / pa 0.7 (pump sensitivity), each followed by front continuation of tubes 0 and 1.
+
+**Neighbour-exchange runs (arc8nb_*, before the pin fix).**
+- 1.6% Ar: tube 1 now detaches (T_t 0.65 eV, was 3.3); every tube is detached; peak p_div (CFS def.) 32 Pa.
+- The pump now matters. At pa 0.7 vs 0.9: tube 0 T_t 1.95 vs 1.32 eV, pumped 3.0e21 vs 2.0e21, 2-D density 0.26 vs 0.38 Pa.
+- Not converged at 80 iterations (change 2-3e-2).
+- 0.8%: tube 1 T_t 287 eV with target/in 4.64. The balance "closed" only via flowWork = −5.2 × input. balanceProblems did not flag it; that's a guard gap.
+- ROOT CAUSE: the upstream n_sep pin removed particles WITHOUT their momentum and thermal energy, so v = nv/n and T = E/n of the remaining plasma rose. That is a momentum/energy source; kinetic energy is not tracked, so it showed up as flow work.
+- The same bug explains the 1.2% Mach −10 backflow and keV runaway in cell 0. Diagnosis "unlimited sink" corrected: it was a non-conservative sink.
+- Fix (StoneLab 7df98ad): the pin sink removes S·v and S·E/n.
+  - Balance gets upstreamSink.
+  - New guards: target > (1+tol)·in, and flowWork < −tol·in.
+  - The neighbour conservation test is now exact (final no-op step), < 1%.
+  - The upstream-BC "decision" is moot for now: the pin stays two-sided but conservative.
+- Rerun with a fresh start cache (startcache2): arc8np_ 0.8 / 1.2 / 1.6 % at pa 0.9, and 1.6% at pa 0.7.
