@@ -2942,3 +2942,8 @@ User asked for "experimental results from literature, what a 0-D or other existi
   - Ricci d, fwd / rev: n 1.46/1.27, Te 2.22/1.80, jsat **0.99**/2.39, q∥ 2.25/3.19.
   - **Mean 1.95**: best so far (closed 3.15, escape width 2.20, 2PM 2.25, GRILLIX 2.90), with no escape parameter.
   - To do: T-matched closure inside the coupling; sensitivity to λ_max and to the core-loss model.
+- **TCV 2-D neutrals, robustness:**
+  - T_u-matched closure inside the coupling (q nudged by (T_goal/T_u)^(3.5·0.7) each Picard iteration; 13 iterations, T_u error 0.00%): mean d **1.99** (both fields) vs 2PM 2.25.
+  - λ_max 0.05 / 0.1 / 0.3 m: forward mean 1.76 / 1.73 / 1.77, i.e. insensitive.
+  - jsat ≈ 1.0 in every variant. T_e,t remains the weakest observable (1.6–2.7).
+  - Scorer gains EXTRA="name=path_{field}" variants.

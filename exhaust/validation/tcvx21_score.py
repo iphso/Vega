@@ -114,6 +114,14 @@ def model_profiles(field):
         lw = json.load(open(p))["rows"]
         if [x["rcm"] for x in lw] == list(r):
             out["Leg1D-n2D"] = {k: np.array([x[k] for x in lw]) for k in ["Tt", "nt", "jsat", "qt"]}
+    # EXTRA="name=path_with_{field},...": additional model variants (same tube set required).
+    for spec in filter(None, os.environ.get("EXTRA", "").split(",")):
+        name, tmpl = spec.split("=", 1)
+        p = tmpl.format(field=field)
+        if os.path.exists(p):
+            lw = json.load(open(p))["rows"]
+            if [x["rcm"] for x in lw] == list(r):
+                out[name] = {k: np.array([x[k] for x in lw]) for k in ["Tt", "nt", "jsat", "qt"]}
     tp = [two_point(x["nu"], x["Tu"], x["L"]) for x in leg]
     out["2PM"] = {k: np.array([t[k] for t in tp]) for k in ["Tt", "nt", "jsat", "qt"]}
     return r, out
