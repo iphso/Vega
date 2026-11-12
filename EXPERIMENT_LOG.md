@@ -3381,3 +3381,27 @@ Tube 0 front against time:
 - Per-tube residuals are now logged (aec5a7b) to see whether bistable tubes 5 / 6 dominate.
 - Physical picture so far at 1.2%: the separatrix-tube front leaves the target and reaches ~60 m within ~50 ms, then climbs slowly (tens of m/s).
 - Running: implicit dt 2 ms to ~1 s at 0.8% (from up2), 1.2% (continuing s4dt2) and 1.6% (from aarg5). Question: does ANY c_Ar give a front that stops in the leg?
+
+**1 s implicit runs (SUBITER=4, dt 2 ms, regrid every 5 / move 3).** Tube 0 (separatrix) front height, measured from the target, against time; times are measured from each run's start state. The 1.2% run continues s4dt2, so its times include that run's first 0.1 s.
+
+| t | 0.8% | 1.2% | 1.6% |
+|---|---|---|---|
+| 0.1 s | 50 m | 35→67 m (s4dt2) | 81 m |
+| 0.3 s | 62 m | 74 m | 86 m |
+| 0.5 s | 65 m | 80 m | 92 m |
+| 0.7 s | 67 m | 88 m | 90 m |
+| 0.9 s | 72 m | 89→86 m | 96 m |
+| 1.0 s | 73 m | 86 m | 98 m |
+
+- No run has clearly stopped. 0.8% and 1.6% still climb at ~10-20 m/s over the last 0.5 s. 1.2% peaked at 88.6 m and has sat at 85-86 m for 0.3 s. That is the only plateau candidate, and its size is about the step-to-step noise.
+- Front heights jitter ±3-5 m from step to step (e.g. 0.8% at 0.7 → 0.8 s: 66.7 → 64.7 → 72.1 m), because the sub-iteration doesn't converge within a step.
+- Final per-tube residuals:
+  - 0.8%: inner tubes 0-3 at 0.16-0.48, outer tubes ≤0.03;
+  - 1.2%: ≤0.1 everywhere;
+  - 1.6%: 0.19-0.81 in tubes 0-4.
+  - So by now the coupling error is in the inner (detached, front-in-the-leg) tubes, not in the bistable outer tubes 5/6.
+- Outer tubes 5-7 sit at 100-116 m in every run: essentially at the X-point end of the leg (tube 7 leg 119 m).
+- T_t is 0.12-0.19 eV everywhere: fully detached targets at all three argon levels.
+- n_u (separatrix) grows over the run, from 1.37 to 1.71 (×1e20, 1.2%), while the fuel-only pin is a floor. Upstream density is rising with neutral buildup, which would tend to pull the front back down. This is a slow feedback that a 1 s run cannot settle.
+- Ordering is monotonic in c_Ar, as it should be (0.8 < 1.2 < 1.6).
+- Running: all three extended by 2 s (ITER=1000, arc8fo_cz*_impl2).
