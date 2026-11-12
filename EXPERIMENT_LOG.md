@@ -3229,3 +3229,18 @@ Open:
   - Attached cases: Leg1D T_t low and n_t high (1%: 4.2 vs 6.6 eV; known recycling-region / neutral-model difference).
 - The 3% Hermes run aborted (SNES) and is not a result.
 - This is the first quantitative code-to-code check of detached front position.
+
+**Fuel-only 1.6% (resumed from two-sided, StoneLab fe39d17).**
+- The first resume aborted on the script's "3× start" T cap: tube 6 at 47.4 eV vs a 47 eV cap; its start was argon-cooled to T_u 16 eV. The cap is now ≥ 2 × conduction-limited.
+- After 100 more iterations:
+  - every tube at T_t 0.14-0.22 eV; recycled 1e20 vs pumped 3e21 (pin-fuelled, pumped);
+  - fronts 40-47 m up the 123 m leg (pa 0.9: 46.7 / 43.2 / 45.0 / 44.3 m for tubes 0-3; pa 0.7: ~40 m);
+  - n_u 1.17 / 0.94 e20 for tubes 0 / 1.
+- Still drifting (change 3-4e-2).
+- Fuel-only 1.2%: fronts 0.1-0.5 m. A cliff between 1.2% and 1.6%? Testing with coupled 1.3 / 1.4 / 1.5 % runs resumed from the 1.2% state (foscan.sh).
+
+**Fuel-only front scans on frozen backgrounds are INVALID.**
+- At 0.01% Ar the front stays ~33 m up, because the tube's n_u climbs to 4.2e20 (4 × n_sep).
+- The frozen neutral reservoir keeps fuelling it, and the fuel-only pin can't remove plasma.
+- Breakdown: radiation 0.42 (∝ n²), CX 0.29, flow work 0.18.
+- Single-tube front control with fuel-only needs the 2-D field to respond. Use coupled runs only.
