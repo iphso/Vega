@@ -2930,3 +2930,15 @@ User asked for "experimental results from literature, what a 0-D or other existi
     - c_C 3%: SXD RMS 0.116 m (d 3.9), ED 0.146 m (d 4.9), CD 0.043 m (d 0.9).
     - Slope at f_GW 38–42%: CD/SXD measured 3.6 vs model 0.4; the model's SXD front is ~2.5× too mobile with density.
   - The paper credits much of the SXD stability to neutral baffling plus the B gradient. A single 1-D tube without baffling or 2-D neutrals does not capture it. Neutral physics is again the weakest part of the model.
+
+### Exhaust — 2026-11-12: 2-D neutral model, phase 1–2 (StoneLab neutrals/)
+
+- **`neutrals/diffusion2d`:** steady fluid-neutral diffusion on the poloidal plane (masked FV, cylindrical, harmonic-mean D, albedo walls with a half-cell diffusion resistance, sparse LU + nested dissection from ehd/sparse).
+  - Tests: analytic line source in an absorbing medium (K0) within 3%; particle conservation 1e-10; pumped walls.
+- **`neutrals/coupling`:** tubes + 2-D neutrals. Conservative mapping (tube cell ↔ containing grid cell; 2-D loss = volume-weighted tube ionisation). Sources = recycled target flux at the strike point + recombination. D = (T_n/m)/(ν + v_th/λ_max). Picard with log-space relaxation 0.5. Leg1D `neutralPin` holds the tube's neutrals at the 2-D value.
+  - Background/core loss (ionisation inside the LCFS at n_sep, 50 eV) is needed: without it the reflecting vessel is a pure-Neumann problem (singular LU).
+- **Process lesson:** `tsc -p .` in packages/physics excludes edge/numeric/etc. Type-check with `npx tsc --noEmit -p tsconfig.numeric.json`. This surfaced one real type error from today.
+- **TCV-X21 with 2-D neutrals** (q from the closed-tube T-matched run, so T_u drifts ~22 vs 24 eV; λ_max 0.1 m; albedo 1): converges in 13 iterations; global count closes; ~50% of recycled neutrals are ionised in the confined plasma (geometric escape).
+  - Ricci d, fwd / rev: n 1.46/1.27, Te 2.22/1.80, jsat **0.99**/2.39, q∥ 2.25/3.19.
+  - **Mean 1.95**: best so far (closed 3.15, escape width 2.20, 2PM 2.25, GRILLIX 2.90), with no escape parameter.
+  - To do: T-matched closure inside the coupling; sensitivity to λ_max and to the core-loss model.

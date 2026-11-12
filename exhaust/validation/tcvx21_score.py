@@ -109,6 +109,11 @@ def model_profiles(field):
             lw = json.load(open(p))["rows"]
             if [x["rcm"] for x in lw] == list(r):
                 out[f"Leg1D-2T-fi{fi}"] = {k: np.array([x[k] for x in lw]) for k in ["Tt", "nt", "jsat", "qt"]}
+    p = f"{SCR.replace('/v2', '/n2d')}/tcv_{field}.json"   # 2-D neutrals (geometric escape), single T
+    if os.path.exists(p):
+        lw = json.load(open(p))["rows"]
+        if [x["rcm"] for x in lw] == list(r):
+            out["Leg1D-n2D"] = {k: np.array([x[k] for x in lw]) for k in ["Tt", "nt", "jsat", "qt"]}
     tp = [two_point(x["nu"], x["Tu"], x["L"]) for x in leg]
     out["2PM"] = {k: np.array([t[k] for t in tp]) for k in ["Tt", "nt", "jsat", "qt"]}
     return r, out
