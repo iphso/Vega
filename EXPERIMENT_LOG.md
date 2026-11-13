@@ -3422,3 +3422,16 @@ Tube 0 front against time:
 - Separatrix n_u rises with neutral buildup at low argon (0.8%: 1.47 → 1.9-2.0 ×1e20) and stays at about 1.6-1.7 at 1.2/1.6%.
 - All targets stay at 0.12-0.18 eV.
 - **Verdict:** with this coupling, no c_Ar in 0.8-1.6% gives a clearly steady front within 3 s. 0.8% looks like it is converging toward roughly 85 m (about 70% up the leg), and higher argon pushes the front toward the X-point. The limiting factor is now numerical: sub-iteration residuals don't contract (up to 0.8 at 0.8%, 3.5 at 1.6%), producing ±3-5 m jitter. A Newton/monolithic coupled step, or at least an accelerated sub-iteration, is needed before quoting a held-front argon level.
+
+**Sub-iteration mixing test** (0.8%, from the 3 s end state, 10 steps × SUBITER=8, dt 2 ms; subtest_A/B/C).
+
+| mixing | in-step residual | tube 0 front over 20 ms |
+|---|---|---|
+| A: relax 1, no Anderson (production) | 0.3-0.95, no contraction | 84.0 → 81.5 m |
+| B: relax 0.5 | 0.11-0.28 | 83.9 → 82.4 m |
+| C: relax 0.5 + Anderson 5 | floor ~0.06 by sub 2-3 | 84.06 → 84.02 m |
+
+- The production setting (A) moved the front 2.5 m in 20 ms from coupling error alone. The ±3-5 m jitter in the 1-3 s trajectories is numerical, and their slow trends are suspect too.
+- With C the 0.8% front is stationary to 0.04 m over 20 ms.
+- C's residual floor (~0.06) does not fall with more sub-iterations. That points to a non-iteration source (adaptive inner dt or regrid noise), still to be found.
+- Running: 0.8/1.2/1.6% extended by 1 s with C settings (SUBITER=4, arc8fo_cz*_aa).
