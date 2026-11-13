@@ -3471,3 +3471,20 @@ Front as a fraction of the target → X-point distance at 1.0 s:
 - Running:
   - 1.6% for 1 s more (aa2), to see where it settles;
   - 1.2% started from the 0.8% held state (aaup), to approach from below. It should reach ~92 m if the front is unique.
+
+**Uniqueness test at 1.2%, and what actually sets the front** (arc8fo_cz0.012_aaup = 1.2% started from the held 0.8% state; arc8fo_cz0.016_aa2 = 1.6% for 1 s more).
+
+| run | c_Ar | tube 0 n_u (1e20) | tube 0 front | c_Ar · n_u² |
+|---|---|---|---|---|
+| 0.8% aa | 0.8% | 1.96 | 84.1 m | 3.1 |
+| 1.2% from below (aaup) | 1.2% | 1.97 → 1.68 in <0.2 s, then flat | 84.0 m, ±0.3 over 1 s | 3.4 |
+| 1.2% from above (aa) | 1.2% | 1.75 | 92.5 m | 3.7 |
+| 1.6% aa2 | 1.6% | 1.57 → 1.51 | 95.4 → 94.7 m | 3.6-3.9 |
+
+- **Not unique: at 1.2% there are two quasi-steady states, 84 m and 92.5 m**, each stationary to under 1 m over 1 s.
+- Raising argon from 0.8 to 1.2% did not move the inner fronts at all (tubes 0-2: 84.0 / 77.6 / 70.7 m, unchanged). Instead the separatrix density dropped 15% within 0.2 s.
+- Front height tracks roughly c_Ar · n_u², as a Lengyel scaling would predict. It is not set by c_Ar alone.
+- **Mechanism:** under the fuel-only pin, n_sep is only a FLOOR (1.0e20) and n_u floats at 1.5-2.0e20 according to the particle inventory. The inventory is removed only by the pump (~4e21/s). So n_u, and with it the front, is history-dependent on the pumping timescale (≫1 s here). The "held fronts" are quasi-steady states of a slowly draining inventory, not unique equilibria.
+- Physically, n_u is set by fueling vs pumping, a control input. The well-posed question is therefore front(c_Ar, n_u) at FIXED upstream density, which is also what CFS's 0-D model fixes.
+- Our n_u is 1.5-2× CFS's n_sep = 1e20. With n_u held at 1e20, detachment would need about (1.7)² ≈ 3× the argon.
+- Next: fixed-n_u runs (two-sided pin, fixed since 7df98ad) at CFS's n_sep. These give front vs c_Ar directly comparable to the 0-D model. Separately, measure the inventory drain time to see whether a fuel-only state ever reaches the floor.
