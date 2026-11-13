@@ -3488,3 +3488,23 @@ Front as a fraction of the target → X-point distance at 1.0 s:
 - Physically, n_u is set by fueling vs pumping, a control input. The well-posed question is therefore front(c_Ar, n_u) at FIXED upstream density, which is also what CFS's 0-D model fixes.
 - Our n_u is 1.5-2× CFS's n_sep = 1e20. With n_u held at 1e20, detachment would need about (1.7)² ≈ 3× the argon.
 - Next: fixed-n_u runs (two-sided pin, fixed since 7df98ad) at CFS's n_sep. These give front vs c_Ar directly comparable to the 0-D model. Separately, measure the inventory drain time to see whether a fuel-only state ever reaches the floor.
+
+**Fixed-n_u (two-sided pin) runs are INVALID: the pin is an energy sink holding the front** (arc8fn_cz0.012/0.024/0.036, 0.5 s each).
+
+- Results as run (tube 0 front):
+  - 1.2% → 92 m;
+  - 2.4% → 92 m;
+  - 3.6% → 106 m.
+  - The front did not move when n_u dropped 43% (1.75 → 1.0) or when argon doubled.
+- Single-tube check (arc-tube-march.ts, now with a CZ override; tube 0 of arc8fn_cz0.012, frozen background, two-sided pin, marched to steady):
+
+| c_Ar | front | rad / P_in | upstream-pin sink / P_in | flow work / P_in | target / P_in |
+|---|---|---|---|---|---|
+| 1.2% | 91.9 m | 0.59 | 0.22 | 0.05 | 0.00 |
+| 0.4% | 91.9 m | 0.43 | 0.33 | 0.09 | 0.00 |
+| 0 | 91.6 m | 0.016 | 0.53 | 0.28 | 0.00 |
+
+- With NO argon the front stays at 92 m. Half of P_in leaves through the two-sided pin: plasma ionised from the background neutrals in the leg flows back upstream, and the pin removes it with ~5 T_u ≈ 2 keV per ion.
+- A real midplane is a stagnation point with no such outflow, so these fronts are pinned by an unphysical energy drain, not by argon. That is the same "unlimited sink" flagged on 2026-11-12. balanceProblems does not flag it, because upstreamSink is a declared, signed term.
+- Consequence: the well-posed "fixed n_u" question needs a stagnation boundary (fuel-only) PLUS density feedback (fuelling/pumping adjusted to hold n_u), the way a real machine holds density. It cannot use the two-sided pin.
+- TODO guard: flag upstreamSink > ~5% of P_in as a problem.
