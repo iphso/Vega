@@ -3508,3 +3508,15 @@ Front as a fraction of the target → X-point distance at 1.0 s:
 - A real midplane is a stagnation point with no such outflow, so these fronts are pinned by an unphysical energy drain, not by argon. That is the same "unlimited sink" flagged on 2026-11-12. balanceProblems does not flag it, because upstreamSink is a declared, signed term.
 - Consequence: the well-posed "fixed n_u" question needs a stagnation boundary (fuel-only) PLUS density feedback (fuelling/pumping adjusted to hold n_u), the way a real machine holds density. It cannot use the two-sided pin.
 - TODO guard: flag upstreamSink > ~5% of P_in as a problem.
+
+### 2026-11-13 — fuel-only single tube, frozen neutrals, argon off (tm_fo008_cz{0.008,0})
+Start: arc8fo_cz0.008_aa tube 0 (front 84.3 m, n_u 1.97e20), stagnation (fuel-only) boundary, neutral background frozen.
+- c_Ar 0.8%: converged in 28 steps, front 84.1 m, rad 0.83 of input, target 0, upSink 0, n_u 1.97e20. Consistent with the coupled run.
+- c_Ar 0:    converged (836 steps), front 80.0 m, rad 0.12, flow 0.16, target 0, upSink 0, n_u 1.03e21 (5x up), problems: none.
+Reading: with the gas frozen, removing argon does NOT re-attach the tube; it fills with plasma (n_u 5x) from the
+fixed neutral source and the front barely moves. The listed channels sum to only ~0.28 of input at c=0, so most of
+the power leaves via a channel the balance line doesn't print (presumably ionisation/CX into the frozen gas; unverified).
+Verdict: this test cannot separate argon from the neutral background — a frozen ionisation source with no pump
+response is itself unphysical. Need: (1) all energy channels in the balance print, (2) the zero-argon case in the
+fully coupled 8-tube system (neutrals respond, pump removes), before claiming argon holds the fuel-only fronts.
+Note: the waiter's pgrep matched its own launch line (literal arc-tube-march.ts) and never exited; stopped manually.
