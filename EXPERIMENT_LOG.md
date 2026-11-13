@@ -3556,3 +3556,27 @@ Hermes ramp_cz2.50 (17 h) and ramp_cz2.75 finished, no "Aborting"; energy closur
 - Leg1D's 2.25% point is path-dependent by 1.1 m (8.2 here from a 0.5%-step continuation vs 7.1 before), the same
   continuation stickiness seen in ARC (1.2% from-below lag). Worth a dedicated check: does the steady front depend on
   the continuation path at fixed inputs (true bistability) or only on solver tolerance?
+
+### 2026-11-13 — is argon what holds the ARC fronts? (coupled 8 tubes, fuel-only, from arc8fo_cz0.008_aa)
+Argon dropped in one step (CZSTEP=0.008), RELAX 0.5 + Anderson 5, PHYS_DT 2 ms, pump albedo 0.9 below Z=-4.
+- c_Ar 0 (arc8fo_drop0_aa, killed after 11 steps / 22 ms; each step took minutes): fronts barely moved (tube 0 84 -> 75.6 m)
+  but n_u ran away 1.97 -> 13.9e20 and was still climbing; T_t 0.2 eV everywhere. Without argon, the fronts are held by the
+  plasma filling up (hydrogen radiation/CX at ~1e21), not by anything ARC would run at.
+- c_Ar 0.4% (arc8fo_drop0.004_aa, 187 steps): tube 0 front 83.4 m, n_u 2.60e20 (up from 1.97) and rising.
+Reading: under the fuel-only boundary the particle inventory is free, so it rises to replace the missing argon (DLS: the
+front follows sqrt(c) n_u). Argon does hold the front at a fixed density, but "fixed density" has to be imposed the
+way a machine does it. -> density feedback (below).
+Frozen-neutral single tube at c=0 (full channels, formatBalance): iz 0.28, hyd 0.12, flow 0.16, exchange (CX+rec) 0.52,
+target 0: the frozen gas soaks up half the power -- confirms that test was confounded.
+
+### 2026-11-13 — density feedback (StoneLab arc-neutrals NU_TARGET; PI on ln pumping probability)
+The fuel-only floor fuels when n_u < n_sep; a PI controller on the pump albedo removes excess (NU_KP, NU_KI, anti-windup,
+pump probability clamped 1e-3..0.9). Smoke test from arc8fo_cz0.012_aaup (Kp 1, Ki 10/s, 30 steps): pumping prob
+0.10 -> 0.23, pumped 4.5 -> 5.8e21/s, n_u 1.676 -> 1.672: correct direction, but the inventory responds on ~1 s time
+scales because the divertor-volume neutral density (and so the pump throughput) is low (the open 0.05 Pa issue).
+Launched arc8fb_cz{0.008,0.012,0.016}: NU_TARGET 1.0, Kp 2, Ki 50/s, 1000 steps (2 s).
+
+### 2026-11-13 — Leg1D path dependence on the Hermes tube (up 0->4% then down to 1.5%)
+up: 2.0% 5.30 m, 4.0% 15.75; down: 3.0% 13.22 (up-only run: 12.36), 2.5% 9.50 (9.40), 2.25% 7.17 (8.24 / 7.1), 2.0% 5.52,
+1.75% 1.57, 1.5% re-attached (T_t 1.81). Up/down differences are 0.2-1 m with no consistent sign: grid/continuation
+noise (~3-4% in c_z on the steep part, as front.test.ts documents), not hysteresis. No bistability on the uniform tube.
