@@ -3542,3 +3542,17 @@ Things the papers add to our to-do: Cowley's front definition (peak of d(q/B)/ds
 scan n_u and P_SOL, not only impurity (Cowley fig 15: they behave differently); corrected D2 + D+ -> D2+ + D molecular CX
 rate (Verhaegh: EIRENE default underestimates MAR at T<2 eV for D); neutral elastic collisions (up to 15% of P_SOL);
 baffling/neutral trapping is what makes total flux expansion pay off.
+
+### 2026-11-13 — Hermes-3 argon ramp completed (2.5%, 2.75%) vs Leg1D (TWOT KZ=2.17 n_u 1.5e19, StoneLab e83bd3f)
+Hermes ramp_cz2.50 (17 h) and ramp_cz2.75 finished, no "Aborting"; energy closure lower bound 0.91 (ok); ramp_cz3.00 running.
+| c_Ar | front Hermes / Leg1D (m) | T_u Hermes / Leg1D (eV) |
+|---|---|---|
+| 2.0% | 3.8 / 5.3 | 57.6 / 54.6 |
+| 2.25% | 5.9 / 8.2 (7.1 in the 11-12 run) | 54.9 / 51.5 |
+| 2.5% | 8.3 / 9.4 | 52.0 / 49.6 |
+| 2.75% | 10.3 / 11.2 | 49.3 / 46.6 |
+| 4.0% | 15.8 / 15.7 | 38.0 / 35.4 |
+- Leg1D's front sits 1-2 m further from the target in mid-range and converges with Hermes at 4%; T_u 2-3 eV low throughout.
+- Leg1D's 2.25% point is path-dependent by 1.1 m (8.2 here from a 0.5%-step continuation vs 7.1 before), the same
+  continuation stickiness seen in ARC (1.2% from-below lag). Worth a dedicated check: does the steady front depend on
+  the continuation path at fixed inputs (true bistability) or only on solver tolerance?
