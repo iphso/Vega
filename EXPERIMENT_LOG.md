@@ -3520,3 +3520,25 @@ Verdict: this test cannot separate argon from the neutral background — a froze
 response is itself unphysical. Need: (1) all energy channels in the balance print, (2) the zero-argon case in the
 fully coupled 8-tube system (neutrals respond, pump removes), before claiming argon holds the fuel-only fronts.
 Note: the waiter's pgrep matched its own launch line (literal arc-tube-march.ts) and never exited; stopped manually.
+
+### 2026-11-13 — papers from the CFS boundary physicist + DLS on ARC V3A
+Papers (user's Downloads): Cowley et al 2022 NF 62 086046 (DLS model extended + SOLPS-ITER box grids; CC-BY);
+Verhaegh et al 2025 Commun. Phys. 8:215 (MAST-U CD/ED/SXD shaping + baffling; its open dataset is the one already
+in our scoreboard). Context from the user's CFS call: ARC's goal is a detachment front held BETWEEN the two X-points;
+SPARC and ARC builds have different targets.
+DLS on our traced tube 0 (scratchpad dls.ts/dls2.ts; q fed by a linear ramp to the primary X-point, Lipschultz 2016):
+- X-points on tube 0: primary at h = 156.6 m (parallel, above target), secondary at h = 23.1 m (8.2 cm from the line).
+- C(h_f)/C(0) rises monotonically on every tube: ~1.3 at mid-leg, ~2.0 at the primary X-point. No negative-sensitivity
+  (unstable) region anywhere on V3A, so DLS gives no fold. Near the target C is almost flat (+0.1% over 0.3 m,
+  +0.3% over 1 m), so the front is extremely sensitive there and then stiffens up the leg.
+- Calibrated on the 0.8% coupled run (C = sqrt(c_Ar) n_u), DLS predicts: 1.2%-below 91.8 m (model 84.0),
+  1.2%-above 98.8 (92.5), 1.6% 98.3 (94.7). The right direction, and DLS moves the front ~1.3-2x further than our model.
+  Cowley found the same with SOLPS (fronts less sensitive than DLS; constant-pressure assumption is the main gap).
+  The "non-unique" 1.2% states are mostly just different sqrt(c) n_u, i.e. the same DLS control parameter.
+  The 1.2%-from-below state lagging by 7.8 m is the one hint of stickiness.
+- The old public-page claim "fold at 1.26%, 18 cm off target" (iph.so/exhaust/validation, printed 2026-11-13) is not
+  supported by DLS on this geometry and comes from the retracted ARC coupled runs.
+Things the papers add to our to-do: Cowley's front definition (peak of d(q/B)/ds with a 50%-loss window) alongside 5 eV;
+scan n_u and P_SOL, not only impurity (Cowley fig 15: they behave differently); corrected D2 + D+ -> D2+ + D molecular CX
+rate (Verhaegh: EIRENE default underestimates MAR at T<2 eV for D); neutral elastic collisions (up to 15% of P_SOL);
+baffling/neutral trapping is what makes total flux expansion pay off.
