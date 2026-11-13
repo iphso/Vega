@@ -3405,3 +3405,20 @@ Tube 0 front against time:
 - n_u (separatrix) grows over the run, from 1.37 to 1.71 (×1e20, 1.2%), while the fuel-only pin is a floor. Upstream density is rising with neutral buildup, which would tend to pull the front back down. This is a slow feedback that a 1 s run cannot settle.
 - Ordering is monotonic in c_Ar, as it should be (0.8 < 1.2 < 1.6).
 - Running: all three extended by 2 s (ITER=1000, arc8fo_cz*_impl2).
+
+**3 s implicit runs (the 1 s runs extended by 2 s, arc8fo_cz*_impl2).** Tube 0 front height, total physical time:
+
+| t | 0.8% | 1.2% | 1.6% |
+|---|---|---|---|
+| 1.0 s | 73 m | 86 m | 98 m |
+| 1.5 s | 76 m | 86 m | 93 m |
+| 2.0 s | 80 m | 88 m | 100 m |
+| 2.5 s | 83 m | 89 m | 100 m |
+| 3.0 s | 84 m | 95 m | 102 m |
+
+- **0.8%: the front is decelerating:** about 15 m/s at 1 s, about 4 m/s over 2-2.5 s, and about 2 m/s over the last 0.5 s (83 → 84 m, inside the ±3 m jitter). This is the closest to a held front, at about 85 m, but the inner-tube residuals are 0.6-0.8 at the end.
+- **1.2%: the "plateau" at 86 m was not real.** It held about 0.7 s, then climbed again to 95 m by 3 s (about 10 m/s at the end).
+- **1.6%: the front is at 100-106 m**, near the top of the leg. Coupling residuals are 1-3.5 in tubes 1-4, so this run is not trustworthy beyond "front near the X-point end".
+- Separatrix n_u rises with neutral buildup at low argon (0.8%: 1.47 → 1.9-2.0 ×1e20) and stays at about 1.6-1.7 at 1.2/1.6%.
+- All targets stay at 0.12-0.18 eV.
+- **Verdict:** with this coupling, no c_Ar in 0.8-1.6% gives a clearly steady front within 3 s. 0.8% looks like it is converging toward roughly 85 m (about 70% up the leg), and higher argon pushes the front toward the X-point. The limiting factor is now numerical: sub-iteration residuals don't contract (up to 0.8 at 0.8%, 3.5 at 1.6%), producing ±3-5 m jitter. A Newton/monolithic coupled step, or at least an accelerated sub-iteration, is needed before quoting a held-front argon level.
