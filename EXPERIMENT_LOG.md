@@ -3435,3 +3435,39 @@ Tube 0 front against time:
 - With C the 0.8% front is stationary to 0.04 m over 20 ms.
 - C's residual floor (~0.06) does not fall with more sub-iterations. That points to a non-iteration source (adaptive inner dt or regrid noise), still to be found.
 - Running: 0.8/1.2/1.6% extended by 1 s with C settings (SUBITER=4, arc8fo_cz*_aa).
+
+**Fixed-argon fronts with converged coupling (RELAX 0.5 + ANDERSON 5, SUBITER 4, dt 2 ms; 1 s from the 3 s states; arc8fo_cz*_aa).**
+
+**Geometry correction:** the tubes run midplane → target, with L = 222 m (tube 0) down to 119 m (tube 7). Primary X-point height above the target, by tube 0-7: 157, 143, 128, 111, 104, 94, 87, 79 m. The earlier "leg ~120 m / near the X-point end" statements were wrong; they used tube 7's total length.
+
+Tube 0 front over the 1 s run:
+
+| c_Ar | start | 0.25 s | 0.5 s | 0.75 s | 1.0 s | drift |
+|---|---|---|---|---|---|---|
+| 0.8% | 84.0 | 84.0 | 84.1 | 84.1 | 84.3 | ±0.3 m: HELD |
+| 1.2% | 94.3 | 93.1 | 93.0 | 93.1 | 92.3 | −2 m, mostly in the first 0.25 s; then ~0.7 m/0.75 s |
+| 1.6% | 101.2 | 99.1 | 98.4 | 97.4 | 96.2 | −5 m/s: retreating (the relax-1 runs had overshot) |
+
+Front as a fraction of the target → X-point distance at 1.0 s:
+
+| c_Ar | t0 | t1 | t2 | t3 | t4 | t5 | t6 | t7 |
+|---|---|---|---|---|---|---|---|---|
+| 0.8% | 0.54 | 0.55 | 0.55 | 0.59 | 0.74 | >1 | >1 | >1 |
+| 1.2% | 0.59 | 0.60 | 0.62 | 0.80 | 0.99 | >1 | >1 | >1 |
+| 1.6% | 0.61 | 0.63 | 0.65 | 0.88 | >1 | >1 | >1 | >1 |
+
+- **With converged coupling, fixed argon DOES hold the separatrix front in the leg.** At 0.8% it sits at 84 m, 54% of the way to the X-point, steady to ±0.3 m over 1 s.
+- **1.2% is nearly steady** at 92-93 m (59%).
+- **1.6% is still retreating** from an overshoot; its front is at or below 96 m (61%).
+- The earlier "fronts climb at 10-20 m/s and never stop" result was entirely the relax-1 sub-iteration error.
+- Front sensitivity: d(h_front)/d(c_Ar) is about 20 m per 1% Ar on the separatrix tube, roughly 13% of the leg per 1% Ar.
+- Outer tubes (≥3 mm, tubes 5-7) have their 5 eV point above the X-point at every argon level. Tube 4 reaches the X-point at 1.2%. The far SOL is cold well above the X-point.
+- Residuals at the end are 0.01-0.16, all tubes. T_t is 0.12-0.19 eV.
+- Caveats:
+  - all starts come from the relax-1 trajectories;
+  - uniqueness / hysteresis under the converged coupling is untested;
+  - residual floor ~0.06;
+  - diffusive neutrals, no molecules, no drifts, 8 tubes, fuel-only n_sep floor.
+- Running:
+  - 1.6% for 1 s more (aa2), to see where it settles;
+  - 1.2% started from the 0.8% held state (aaup), to approach from below. It should reach ~92 m if the front is unique.
