@@ -3637,3 +3637,14 @@ Runs xpfb_cz{0.008,0.012,0.016} (stonelab-runs/exhaust-mol), 1250 steps x 2e-3 s
 - Reading: open-floor geometry leaks 0.4-0.7x pumped flux back to the core region; that refuelling sets the floor n_u.
 - Caveat: outer tube loses >1x its upstream input to the far SOL (fed by neighbours); D_perp=1e-2 is a model choice, not fitted.
 - Next (launched): same + GEOM s_both_0.05_0.02 baffles (xpbf_cz*), resumed from xpfb_cz*.json.
+
+### 2026-11-14 — Hermes-3 ramp_cz3.00 finished (00:53, no abort; energy-closure lower bound 0.91)
+| c_Ar | front Hermes / Leg1D (m) | T_u Hermes / Leg1D (eV) |
+|---|---|---|
+| 3.0% | 12.0 / 12.4 | 46.8 / 44.4 |
+Gap continues to close with argon (2.0%: 1.5 m, 2.75%: 0.9 m, 3.0%: 0.4 m, 4.0%: 0.1 m); T_u still 2-3 eV low in Leg1D.
+Hermes-3 argon ramp complete (2.0-4.0%).
+
+### 2026-11-14 midday — baffle + cross-field transport runs (xpbf_cz*) ~60% through
+At it ~2900: n_u0 1.52 / 1.38 / 1.25 (0.8/1.2/1.6% Ar), essentially unchanged from the no-baffle xpfb runs (1.55/1.38/1.29);
+pumped flux fell to 0.6-1.0e22/s (from 3.9-5.4e22) -- the plates shield the floor pump as well as the core. No rejections.
