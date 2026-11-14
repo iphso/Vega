@@ -3663,3 +3663,37 @@ the floor fuels tubes 2-7 (n_u 0.3-0.9 < 1.0) continuously, and XPERP carries th
 Also explains the outer tube losing >1x its input to the far SOL. All XPERP runs so far (xp_smoke, xpfb, xpbf) carry
 this artefact; their fronts/densities are not CFS-n_sep results.
 Fix: CORE_FUEL=sep in arc-neutrals.ts (floor on tube 0 only; outer tubes fed by cross-field transport). Smoke test running.
+
+### 2026-11-14 evening — sepf_cz* (CORE_FUEL=sep, baffle, XPERP=1e-2): finished, but superseded (see below)
+n_u0 1.50 / 1.33 / 1.18 at 0.8 / 1.2 / 1.6% Ar, pump saturated (gain 9) in all three; outer tubes radiate 2-4x their own
+input (fed across field lines). NOT trusted: the lagged coupling used here does not converge in this regime (next entry).
+
+### 2026-11-14 evening — transport audit: cross-field model rebuilt (StoneLab 18d00e2)
+User: focus on the cross-field transport and nail it down. Audit of RadialExchange (all XPERP runs so far):
+1. lambda_q imposed: every tube still gets its own Eich-profile q_u, and exchange moves energy on top (double counting).
+2. No chi_perp: energy crossed only with particles (3T Gamma).
+3. Momentum term carried a stray m_i (Leg1D's variable is n v) -> momentum exchange ~1e-27 x intended, i.e. off.
+4. Far boundary n=0 one band width out (too strong a sink; outer tube "loses 2-3x its input").
+5. **Lagged tube-by-tube iteration does not converge when exchange >> parallel loss.** nu_x = D/(d w) ~ 1e5 /s for
+   sub-mm bands vs c_s/L ~ 1e3 /s: a sweep fixes each tube to its frozen neighbours and the overall level moves only
+   ~loss/nu_x per sweep. 3-tube slab (D 0.2, chi 0.5): lagged n_u0 ~2e19 with tube balances 20% open after 150 sweeps;
+   coupled answer 6.38e19. Anderson acceleration over the sweep map (tried, kept as RadialIteration) oscillates.
+   => xpfb / xpbf / sepf fronts and densities are unconverged as well as artefacted. Do not cite them.
+Rebuilt:
+- Sol2D (src/edge/sol2d.ts): all tubes on shared faces in a matching coordinate phi (poloidal fraction on traced
+  tubes), stacked cell-major and solved as ONE implicit system with Implicit1D (block-tridiagonal along B,
+  nTubes x nVars blocks; Jacobian coloured by tube mod 3). Fluxes as Hermes-3 anomalous_diffusion: D grad n carries
+  3/2 T_s upwind per species, q_s = -chi_s n grad T_s, momentum v_upwind Gamma; shared side area -> conservative to
+  round-off. Far boundary closed or decay length. Shared regrid. Per-tube diagnostics include the exchange.
+- Core sources (addCoreSources): power/particles into the separatrix tube over s < its primary X-point pass, exact on
+  the grid -> lambda_q, lambda_n become outputs.
+- Tests: operator analytics (linear n -> 0, quadratic -> D n'' to 1e-10; chi heat chi n dT/(d w)); Sol2D: D=0 equals
+  independent Leg1D (1e-4), coupled 3-tube balances close <1e-4, exchange imbalance <1e-12, decay boundary = D n/lambda.
+  3-tube slab solves in 34 implicit steps (4 s).
+Benchmarks running:
+- Hermes-3 2-D slab (~/Projects/ext/h3work/slab, make_case.py): identity metric (x = radial m, y = parallel m),
+  20 x 1 mm columns x 200 cells, L 30 m, sources (5e24 /m2/s, 1e8 W/m2 50/50 e/i) in the first column over s<10 m,
+  sheath at s=L, Neumann radial walls, anomalous_D 0.2, chi 0.5 both species, no neutrals/impurities.
+  Leg1D side: scripts/exhaust/slab-bench.ts (Sol2D, 20 tubes, two-T, kinetic sheath, kappaZ 2.17).
+- ARC lambda_q from chi: scripts/exhaust/arc-transport.ts -- 12 V3A tubes (0.1-5.5 mm), all 60 MW into tube 0 above
+  its X-point (s < 74.6 m), n_sep floor on tube 0 only, Leg1D 1-D recycling, no argon. First case D 0.05 chi 0.1.
