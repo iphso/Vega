@@ -3648,3 +3648,18 @@ Hermes-3 argon ramp complete (2.0-4.0%).
 ### 2026-11-14 midday — baffle + cross-field transport runs (xpbf_cz*) ~60% through
 At it ~2900: n_u0 1.52 / 1.38 / 1.25 (0.8/1.2/1.6% Ar), essentially unchanged from the no-baffle xpfb runs (1.55/1.38/1.29);
 pumped flux fell to 0.6-1.0e22/s (from 3.9-5.4e22) -- the plates shield the floor pump as well as the core. No rejections.
+
+### 2026-11-14 afternoon — baffle + cross-field transport (xpbf_cz*, GEOM s_both_0.05_0.02, XPERP=1e-2, NU_TARGET=1.0): finished
+| c_Ar | n_u0 | front t0 (m from mp) | trapping | core leak / pumped | pumped (end) |
+|---|---|---|---|---|---|
+| 0.8% | 1.52 | 78.1 | 97.5% | 0.07 | 6.3e22 |
+| 1.2% | 1.36 | 84.3 | 97.0% | 0.07 | 5.5e22 |
+| 1.6% | 1.25 | 83.8 | 92.7% | 0.18 | 4.4e22 |
+Baffles cut core leakage 3-8x vs the open floor, yet n_u0 moved <3%; pump saturated (gain 9) throughout.
+(Correction to the midday note: the per-iteration "pumped" column is not the end-of-run metric; end-of-run pumped flux
+did not fall with the baffle.)
+=> Core leakage is not what holds n_u. Diagnosis: arc-sol.ts gives EVERY tube nUpstream = n_sep, so under UPSTREAM=fuel-only
+the floor fuels tubes 2-7 (n_u 0.3-0.9 < 1.0) continuously, and XPERP carries that plasma inward to the separatrix.
+Also explains the outer tube losing >1x its input to the far SOL. All XPERP runs so far (xp_smoke, xpfb, xpbf) carry
+this artefact; their fronts/densities are not CFS-n_sep results.
+Fix: CORE_FUEL=sep in arc-neutrals.ts (floor on tube 0 only; outer tubes fed by cross-field transport). Smoke test running.
