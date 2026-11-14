@@ -3580,3 +3580,40 @@ Launched arc8fb_cz{0.008,0.012,0.016}: NU_TARGET 1.0, Kp 2, Ki 50/s, 1000 steps 
 up: 2.0% 5.30 m, 4.0% 15.75; down: 3.0% 13.22 (up-only run: 12.36), 2.5% 9.50 (9.40), 2.25% 7.17 (8.24 / 7.1), 2.0% 5.52,
 1.75% 1.57, 1.5% re-attached (T_t 1.81). Up/down differences are 0.2-1 m with no consistent sign: grid/continuation
 noise (~3-4% in c_z on the steep part, as front.test.ts documents), not hysteresis. No bistability on the uniform tube.
+
+### 2026-11-13 night — baffle/pump tooling without CFS geometry (StoneLab 9aaebf9)
+Papers have no ARC baffle/pump geometry; Verhaegh 2025 design rules: baffle upstream of the intended front, and tight
+enough to stop neutral escape to the main SOL/core. Built:
+- NeutralGrid2D `obstacles` (solid structures); src/neutrals/divertor-geometry.ts (baffle plates, pump boxes, JSON);
+  arc-neutrals GEOM=file.json; checks each plate removes cells.
+- Metrics printed + in the run JSON: neutral trapping (tube ionisation below the X-point / all), core leakage
+  (2-D neutrals ionised inside psiN<1 above the X-point), pumped flux, pump-region pressure; DUMP_N=1 writes the field,
+  wall, tubes; scripts/exhaust/plot-divertor.py renders it; make-baffle.py makes plates (side pfr|sol, fraction f
+  along the slot wall from the X-point end, gap to the separatrix tube); geom/geomrun.sh = frozen-plasma neutral
+  solve (ITER=0, ~1 s each).
+V3A slot: separatrix ~0.2-0.27 m from both walls; slot opens to the main chamber at the X-point.
+Frozen-plasma screen (plasma from arc8fo_cz0.008_aa, floor pump 0.9):
+- No baffle: core leakage 2.6e22/s = 0.93 x pumped; pump-region gas 1.4 Pa (3 eV atoms).
+- PFR-side plate is what matters; SOL-side plate barely changes anything (0.89-0.93).
+  Both plates at f=0.05: gap 2 cm 0.33, 5 cm 0.62, 10 cm 0.76. Further down the leg is worse (f=0.7, 2 cm: 0.58).
+- With that baffle, pump place/strength (floor, side wall, target corner, PFR wall; albedo 0.99/0.9/0.5) changes
+  pumped flux 3e21..9e22/s and pump pressure 0.8..1.8 Pa, but core leakage is pinned at 9.3e21/s: the residual
+  leak comes from sources above the baffle. Trapping reads 95.7% in every case because the plasma is frozen;
+  it needs coupled runs (arc8fb_cz0.012_baf running: 1.2%, both plates f=0.05 gap 2 cm, feedback).
+Caveat: the 2 cm gap equals one grid cell (RES 0.02).
+
+### 2026-11-13 night — density feedback has no authority: tube particle content is sealed
+arc8fb_cz{0.008,0.012,0.016} (Kp 2, Ki 50): the pump saturated at 90% pumping probability within ~20 steps; over
+~0.5 s n_u stayed 1.96 / 1.74 / 1.56 (no trend) while pumped flux fell 9.9e21 -> 5.9e21/rad. Killed.
+Why: the pumped particles are resupplied by the outer tubes' fuel-only floors (their n_u 0.33-0.9 < n_sep), while
+tube 0's content is sealed: the tube keeps its own (opaque) recycling layer, and there is no cross-field plasma
+transport between tubes. So each tube's n_u is a history variable; this is also the source of the
+"non-unique" 1.2% fronts. Physics check: a net inward flux at the separatrix is impossible in steady state (the core
+has no particle sink), so the stagnation/fuel-only boundary is right and the two-sided pin wrong; what's missing is
+outward radial transport through the SOL to the wall, which is what lets a pump set n_sep (cf. Kallenbach's
+n_sep-p0 scaling).
+Built RadialExchange (src/edge/radial-exchange.ts): D_perp diffusion between neighbouring tubes,
+S_i = D (n_j - n_i)/(|d_j-d_i| w_i f(s)^2) with poloidal flux expansion f, outer tube to a far-SOL reservoir, 3T energy
+and m v momentum carried upwind, neighbour states lagged per sub-iteration; pairwise conservation test to 1e-9.
+arc-neutrals XPERP=D. Rates at D=1e-3: tube 0-1 ~1e4/s, outer tube to far SOL ~4e2/s (vs parallel ~5e2/s).
+Smoke tests at D=1e-3, 1e-2 (1.2%, 25 steps) running.
