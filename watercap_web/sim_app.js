@@ -90,10 +90,11 @@ function from3D(rows, I_uA, kV, dpPitch, c, Q = TABBED.air_flow_m3_s) {
 
 /* ======================= tiers ======================= */
 const TIERS = [
+  { k: "map", n: "Quick map", est: "instant", badge: "MAP" },
   { k: "fast", n: "Fast", est: "instant", badge: "FAST" },
   { k: "resolved", n: "Resolved", est: "~1–3 min", badge: "RESOLVED" },
-  { k: "3dq", n: "3D quick", est: "~2 min", badge: "3D" },
-  { k: "3df", n: "3D flow", est: "~45 min", badge: "3D LES" },
+  { k: "3dq", n: "3D quick", est: "~1–2 min first, then seconds", badge: "3D" },
+  { k: "3df", n: "3D flow", est: "~40 min · keep the tab open", badge: "3D LES" },
 ];
 const TK = Object.fromEntries(TIERS.map(t => [t.k, t]));
 // what a run will cost, from the design (the spray stage's CFD dominates Resolved when there is spray)
@@ -112,7 +113,8 @@ const condAux = () => ({ inlet_T_C: cond.inlet_T_C, inlet_RH: cond.inlet_RH, inl
 // the 3D tier models the corona stage: a design with a spray stage waits for the spray in 3D
 const sprayed = d => d.spray_flow_L_min > 0;
 function tierAvail(x, t, d = x.d) {
-  if (x.kind === "tabbed") return t === "3dq" || t === "3df";
+  if (x.kind === "tabbed") return t === "3dq" || t === "3df" || (t === "map" && !!TM);
+  if (t === "map") return false;
   if (t === "fast" || t === "resolved") return true;
   return !sprayed(d);
 }
@@ -120,14 +122,53 @@ function tierAvail(x, t, d = x.d) {
 // counts when it was made under the current conditions for exactly these parameters
 const rkey = (x, d = x.d) => dKey(d) === dKey(x.d) ? x.id : x.id + "::draft";
 const resOf = (x, d = x.d) => (results[rkey(x, d)] ||= {});
-const valid = (x, t, d = x.d) => { const r = results[rkey(x, d)]?.[t]; return r && r.cond === condKey(cond) && r.dk === dKey(d) ? r : null; };
+const valid = (x, t, d = x.d) => { if (t === "map") return x.kind === "tabbed" ? mapRes(d) : null; const r = results[rkey(x, d)]?.[t]; return r && r.cond === condKey(cond) && r.dk === dKey(d) ? r : null; };
 function best(x, d = x.d) {
-  for (const t of ["3df", "3dq", "resolved", "fast"]) { const r = valid(x, t, d); if (r) return { t, r }; }
+  for (const t of ["3df", "3dq", "resolved", "fast", "map"]) { const r = valid(x, t, d); if (r) return { t, r }; }
   // nothing current: the latest stale result, greyed
   for (const t of ["3df", "3dq", "resolved", "fast"]) { const r = results[rkey(x, d)]?.[t]; if (r) return { t, r, stale: true }; }
   return null;
 }
 const lesRuns = {};   // design key -> the last browser LES summary
+
+/* ======================= the ring's quick map ======================= */
+// Baked by StoneLab device3d quickSweep (apps/device3d/scripts/sweep-bake.ts): per drop-size class, mist removed at
+// each (voltage, fan flow) on the 3D quick footing (the zero-flow tip ion field at that voltage; the stored LES flows,
+// corona-off scaled to the fan flow, the corona's push scaled by sqrt(current)), for every tip radius and tab lean.
+// Conditions only reweight the size classes, so the map serves any conditions. 3D quick / 3D flow check a point.
+const TM = typeof TABMAP !== "undefined" ? TABMAP : null;
+const SPARK_KV = sparkV(TABBED.tube_diameter_m / 2 - TABBED.tipApexR, 1) / 1e3;
+function mapAt(d, kV, Qh) {
+  const M = TM?.maps[String(d.tip_radius_mm) + "|" + (d.tab_lean || "downstream")]; if (!M) return null;
+  const K = TM.kV, Q = TM.Q_m3h;
+  const kc = Math.min(K[K.length - 1], Math.max(K[0], kV)), qc = Math.min(Q[Q.length - 1], Math.max(Q[0], Qh));
+  const seg = (a, v, f) => { let i = 0; while (i < a.length - 2 && a[i + 1] < v) i++; return [i, (f(v) - f(a[i])) / (f(a[i + 1]) - f(a[i]))]; };
+  const [i, ti] = seg(K, kc, v => v), [j, tj] = seg(Q, qc, Math.log);
+  const rows = TM.diam_um.map((d_um, c) => {
+    const g = (jj, ii) => M.red[jj][ii][c];
+    return { d_um, reduction: Math.max(0, (1 - tj) * ((1 - ti) * g(j, i) + ti * g(j, i + 1)) + tj * ((1 - ti) * g(j + 1, i) + ti * g(j + 1, i + 1))) };
+  });
+  return { rows, I_uA: (1 - ti) * M.I_uA[i] + ti * M.I_uA[i + 1], inside: kc === kV && qc === Qh };
+}
+// the map's metrics at any operating point (plate drag ~ Q^2 on the corona-off drop, the corona's push ~ current)
+function mapMetric(d, kV = d.corona_voltage_kV, Qh = tabQ(d) * 3600) {
+  const a = mapAt(d, kV, Qh); if (!a) return null;
+  const fl = leanKey(d), f = Qh / 130;
+  const dpPitch = REF_DP["off" + fl] * f * f + (REF_DP["on" + fl] - REF_DP["off" + fl]) * a.I_uA / TM.IRef_uA;
+  return { m: from3D(a.rows, a.I_uA, kV, dpPitch, cond, Qh / 3600), rows: a.rows, inside: a.inside };
+}
+const MAPC = new Map();
+function mapRes(d) {
+  if (!TM) return null;
+  const k = dKey(d) + condKey(cond); let r = MAPC.get(k);
+  if (r === undefined) {
+    const q = mapMetric(d);
+    r = q ? { cond: condKey(cond), dk: dKey(d), m: q.m, at: 0, by: "map", inside: q.inside, bySize: q.rows.map(z => [z.d_um, z.reduction]) } : null;
+    if (MAPC.size > 400) MAPC.clear();
+    MAPC.set(k, r);
+  }
+  return r;
+}
 
 /* ======================= Fast tier: the whole library on the GPU ======================= */
 const IN = WCGPU.IN, S_IN = WCGPU.IN_STRIDE, S_OUT = WCGPU.OUT_STRIDE, O = Object.fromEntries(WCGPU.OUT.map((k, i) => [k, i]));
@@ -290,6 +331,9 @@ async function d3show(x, d, flowKey, fieldKey, drops) {
 const leanKey = d => d.tab_lean === "upstream" ? "_flip" : "";
 // the running LES (one at a time): whose it is and its latest instantaneous frame
 let liveRun = null;
+// while a 3D run shares the GPU the view draws at 12 fps; "smooth view" keeps 60 (the run slows, ~2x in testing)
+let smooth = false; try { smooth = localStorage.getItem("wc.smooth") === "1"; } catch (e) { /* convenience */ }
+const runCap = () => smooth ? 60 : 12;
 function showLive(fr) {
   if (!window.Sim3D) return;
   showGen++;   // a reference show still loading must not draw over the live flow
@@ -305,7 +349,7 @@ async function run3DDisc(x, d, tier) {
   running[key] = { frac: 0.02, note: "starting" }; render();
   const tick = setInterval(() => { if (running[key]) { running[key].frac = Math.min(0.95, (performance.now() - t0) / 60000 / mins); renderSide(); } }, 2000);
   try {
-    const r = await d3call("design3d", { design: d, aux: condAux(), tier: wt, perClass: 20000 }, s => { running[key].note = s.replace(/\s*\.\.\.$/, "").slice(0, 60); });
+    const r = await d3call("design3d", { design: d, aux: condAux(), tier: wt, perClass: 20000 }, s => { running[key].note = tidyNote(s); });
     const M = r.metrics, Q = d.air_flow_m3_s, w = waterIn(Q, cond);
     const capLh = M.capture_mass_frac * w.mist;
     // pressure drop: the LES's on the full tier; the quick flow has none, so the best lower tier's
@@ -340,10 +384,10 @@ async function d3showDisc(d, view, bySize) {
 async function run3D(x, d, tier) {
   const key = x.id + "|" + tier, ck = condKey(cond), dk = dKey(d), t0 = performance.now();
   if (d3busy) { toast("a 3D run is already going"); return; }
-  window.Sim3D?.setFrameCap(12);   // the view yields the GPU to the solver while it runs
+  window.Sim3D?.setFrameCap(runCap());   // the view yields the GPU to the solver while it runs (unless "smooth view")
   if (x.kind === "disc") { d3busy = true; return run3DDisc(x, d, tier); }
   d3busy = true;
-  const note = s => { running[key] = { ...running[key], note: s.replace(/\s*\.\.\.$/, "") }; renderSide(); };
+  const note = s => { running[key] = { ...running[key], note: tidyNote(s) }; renderSide(); };
   running[key] = { frac: 0.03, note: "starting" }; render();
   try {
     await d3init();
@@ -360,7 +404,7 @@ async function run3D(x, d, tier) {
       const me = rkey(x, d) + "|" + dk;
       liveRun = { me, frame: null };
       const r = await d3call("les", { kV: d.corona_voltage_kV, rTip: String(d.tip_radius_mm), flip: !!fl, tEnd: 2.5, statsStart: 0.5, live: 1, ...(f !== 1 ? { U } : {}) },
-        s => { const m = /t=([\d.]+)/.exec(s); if (m) { running[key].frac = 0.2 + 0.7 * Math.min(1, +m[1] / 2.5); note(`LES · t = ${(+m[1]).toFixed(2)} of 2.5 s`); } else note(s.slice(0, 60)); },
+        s => { const m = /t=([\d.]+)/.exec(s); if (m) { running[key].frac = 0.2 + 0.7 * Math.min(1, +m[1] / 2.5); note(`LES · t = ${(+m[1]).toFixed(2)} of 2.5 s`); } else note(s); },
         fr => { liveRun.frame = fr; if (sel && rkey(sel, curD()) + "|" + dKey(curD()) === me) showLive(fr); });
       const stopped = liveRun?.stopped; liveRun = null;
       if (stopped) throw new Error("stopped");
@@ -385,6 +429,13 @@ async function run3D(x, d, tier) {
     if (x === sel) { window.Sim3D?.setLive(`<b>This design's 3D ${tier === "3df" ? "flow" : "quick run"}</b> · ${tier === "3df" ? "LES, time-averaged" : "stored LES flow"} · drops from the capture run`); d3show(x, d, flow, field, cap.rows[nearestClass(cap.rows)].charged.sample).catch(e => toast(e.message)); }
   } catch (e) { toast(e.message === "stopped" ? "3D flow stopped" : "3D run failed: " + e.message); if (e.message === "stopped" && x === sel) renderView(); }
   delete running[key]; d3busy = false; window.Sim3D?.setFrameCap(60); render();
+}
+// worker log lines as a short status: no half-printed currents, the tip's one-time setup said plainly
+function tidyNote(s) {
+  s = s.replace(/\s*\.\.\.$/, "").replace(/,\s*I = .*$/, "").replace(/^\s+/, "");
+  if (/reciprocity weights/.test(s)) return "one-time setup for this tip (~1–2 min)";
+  if (/^building the electrode/.test(s)) return "building the electrode";
+  return s.length > 60 ? s.slice(0, 59) + "…" : s;
 }
 const nearestClass = rows => { let b = 0; rows.forEach((q, i) => { if (Math.abs(Math.log(q.d_um / cond.mist_mmd_um)) < Math.abs(Math.log(rows[b].d_um / cond.mist_mmd_um))) b = i; }); return b; };
 
@@ -515,9 +566,7 @@ const DISC_P = [
 ];
 const TAB_P = [
   { g: "Electrode", k: "tip_radius_mm", n: "Tip radius", u: "mm", opts: [[0.05, "0.05 mm"], [0.1, "0.1 mm"], [0.25, "0.25 mm"], [0.5, "0.5 mm"]] },
-  { g: "Electrode", k: "corona_voltage_kV", n: "Voltage", u: "kV", s: 1, st: 0.5, lo: 6, hi: 20 },
   { g: "Electrode", k: "tab_lean", n: "Tips lean", opts: [["downstream", "downstream"], ["upstream", "upstream"]] },
-  { g: "Tube", k: "air_flow_m3_s", n: "Air flow", u: "m³/h", s: 3600, st: 10, lo: 40, hi: 400, def: TABBED.air_flow_m3_s },
   { g: "Tube", fixed: "15 cm", n: "Diameter" }, { g: "Tube", fixed: "8 × 31.25 mm", n: "Plates" },
 ];
 function renderParams() {
@@ -595,14 +644,15 @@ function renderSide() {
     k("Pressure drop", num(m.dp, 3), "Pa") + k("Arc margin", fmt.arc(m), m.arc < 0 ? "arcs" : "1 = far from sparkover", m.arc < 0 ? "bad" : "")
     : `<div class="kpi" style="grid-column:1/3"><span class="s">No result for these settings yet: run a simulation below.</span></div>`;
   const ago = t => { const s = (Date.now() - t) / 1e3; return s < 90 ? "just now" : s < 5400 ? Math.round(s / 60) + " min ago" : s < 129600 ? Math.round(s / 3600) + " h ago" : new Date(t).toLocaleDateString(); };
-  $("#ladder").innerHTML = TIERS.filter(t => x.kind !== "tabbed" || tierAvail(x, t.k, d)).map(t => {
+  $("#ladder").innerHTML = TIERS.filter(t => x.kind !== "tabbed" ? t.k !== "map" : tierAvail(x, t.k, d)).map(t => {
     const av = tierAvail(x, t.k, d), run = running[x.id + "|" + t.k], r = valid(x, t.k, d), old = results[rkey(x, d)]?.[t.k];
     let st;
     if (!av) st = x.kind === "tabbed" ? "not for this electrode" : "spray stage not in 3D yet";
     else if (run) st = run.note || "running";
+    else if (r && t.k === "map") st = `${r.m.x["mist removed"][0].toFixed(0)}% mist · ${fmt.Wh(r.m)} · ${r.inside ? "instant" : "outside the map: nearest edge"}`;
     else if (r) st = t.k === "fast" ? `${fmt.cap(r.m)} · ${fmt.Wh(r.m)}` : `${x.kind === "tabbed" && r.m.x["mist removed"] ? r.m.x["mist removed"][0].toFixed(0) + "% mist" : fmt.cap(r.m)} · ${fmt.Wh(r.m)} · ${r.by === "library" ? "library" : ago(r.at)}${r.by && r.by !== "library" ? " · " + r.by.split("@")[0] : ""}`;
     else st = (old ? "out of date · " : "") + estimate(x, d, t);
-    const btn = av && t.k !== "fast" && !run ? `<button type="button" class="btn${r ? "" : " primary"}" data-run="${t.k}">${r ? "Rerun" : "Run"}</button>`
+    const btn = av && t.k !== "fast" && t.k !== "map" && !run ? `<button type="button" class="btn${r ? "" : " primary"}" data-run="${t.k}">${r ? "Rerun" : "Run"}</button>`
       : run && t.k === "3df" && x.kind === "tabbed" && liveRun ? `<button type="button" class="btn" data-stop="1">Stop</button>` : "";
     return `<div class="rung${av ? "" : " na"}" data-t="${t.k}" aria-current="${b && b.t === t.k && !b.stale}"><span class="tn">${t.n}</span><span class="ts" title="${esc(st)}">${esc(st)}</span>${btn}` +
       (run ? `<span class="bar"><span style="width:${(100 * run.frac).toFixed(0)}%"></span></span>` : "") + "</div>";
@@ -614,6 +664,7 @@ function renderSide() {
     if (t === "resolved") { if (Object.keys(running).some(k => k.endsWith("|resolved"))) return toast("a Resolved run is already going"); runResolved(x, d); }
     else run3D(x, d, t);
   });
+  renderOp();
   // details of the shown result
   let ex = "";
   if (m) {
@@ -628,6 +679,103 @@ function renderSide() {
   }
   $("#extra").innerHTML = ex;
 }
+/* ======================= the ring's operating point: voltage, fan flow, and the map around them ======================= */
+const op = { x: "Q", y: "mist", hover: null };
+try { Object.assign(op, JSON.parse(localStorage.getItem("wc.op") || "{}"), { hover: null }); } catch (e) { /* convenience */ }
+const opSave = () => { try { localStorage.setItem("wc.op", JSON.stringify({ x: op.x, y: op.y })); } catch (e) { /* convenience */ } };
+const QLO = 40, QHI = 400, qFromS = v => { const q = QLO * (QHI / QLO) ** (v / 1000); return Math.abs(q - 130) < 4 ? 130 : Math.round(q / 5) * 5; }, sFromQ = q => 1000 * Math.log(q / QLO) / Math.log(QHI / QLO);
+// set the operating point on the draft; full = also redraw the view (on release, not every drag step)
+function setOp(k, v, full) {
+  const d = { ...curD(), [k]: v };
+  if (k === "air_flow_m3_s" && Math.abs(v - TABBED.air_flow_m3_s) < 1e-9) delete d.air_flow_m3_s;   // the default keeps older results valid
+  draft = d; if (!isDraft()) draft = null;
+  if (full) onDesignChange(); else { renderHead(); renderSide(); }
+}
+const YM = {
+  mist: { n: "mist removed", f: q => q.x["mist removed"][0], u: "%", t: v => v.toFixed(0) + "%" },
+  Lh: { n: "water", f: q => q.capLh, u: "L/h", t: v => v.toFixed(v < 1 ? 2 : 1) },
+  Wh: { n: "energy", f: q => q.Wh, u: "Wh/L", t: v => num(v) },
+};
+function renderOp() {
+  const el = $("#op"), x = sel;
+  if (!x || x.kind !== "tabbed" || !TM) { el.hidden = true; return; }
+  el.hidden = false;
+  const d = curD(), kV = d.corona_voltage_kV, Qh = Math.round(tabQ(d) * 3600);
+  if (!el.dataset.built) {
+    el.dataset.built = 1;
+    el.innerHTML = `<div class="ophead"><h2>Operating point</h2><span class="seg" id="opx"><button type="button" data-v="Q">vs air flow</button><button type="button" data-v="kV">vs voltage</button></span></div>
+      <label class="slide"><span>Voltage</span><input type="range" id="opkv" min="${TM.kV[0]}" max="${TM.kV[TM.kV.length - 1]}" step="0.5"><b id="opkvv"></b></label>
+      <label class="slide"><span>Air flow</span><input type="range" id="opq" min="0" max="1000" step="1"><b id="opqv"></b></label>
+      <div class="opchart"><svg id="opsvg" role="img" aria-label="The map around the operating point"></svg><div class="optip" id="optip"></div></div>
+      <div class="lrow" style="justify-content:space-between"><span class="seg" id="opy">${Object.entries(YM).map(([k, m]) => `<button type="button" data-v="${k}">${m.n}</button>`).join("")}</span>
+      <span class="opnote" title="Quick map: per voltage, the ion field from the 3D tip-corona solve; per fan flow, the stored 3D LES flow (130 m³/h) scaled to that flow, with the corona's ionic wind scaled by the current. Mist removed = 1 − escaping with corona ÷ escaping without. Run 3D quick or 3D flow below to check a point.">how it's made</span></div>`;
+    $("#opkv").oninput = e => setOp("corona_voltage_kV", +e.target.value, false);
+    $("#opkv").onchange = e => setOp("corona_voltage_kV", +e.target.value, true);
+    $("#opq").oninput = e => setOp("air_flow_m3_s", qFromS(+e.target.value) / 3600, false);
+    $("#opq").onchange = e => setOp("air_flow_m3_s", qFromS(+e.target.value) / 3600, true);
+    $("#opx").onclick = e => { const v = e.target.dataset?.v; if (v) { op.x = v; opSave(); renderOp(); } };
+    $("#opy").onclick = e => { const v = e.target.dataset?.v; if (v) { op.y = v; opSave(); renderOp(); } };
+    const svg = $("#opsvg");
+    svg.onmousemove = e => { const r = svg.getBoundingClientRect(); op.hover = (e.clientX - r.left) / r.width; renderOp(); };
+    svg.onmouseleave = () => { op.hover = null; renderOp(); };
+    svg.onclick = e => { const r = svg.getBoundingClientRect(), v = opChart.inv((e.clientX - r.left) / r.width); if (v == null) return;
+      if (op.x === "Q") { setOp("air_flow_m3_s", v / 3600, true); } else setOp("corona_voltage_kV", v, true); };
+  }
+  if (document.activeElement !== $("#opkv")) $("#opkv").value = kV;
+  if (document.activeElement !== $("#opq")) $("#opq").value = sFromQ(Qh);
+  $("#opkvv").innerHTML = `${kV.toFixed(1)} kV${kV > SPARK_KV ? ` <i class="bad">arcs</i>` : ""}`;
+  $("#opqv").textContent = `${Qh} m³/h`;
+  $("#opx").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === op.x));
+  $("#opy").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === op.y));
+  opChart.draw(d, kV, Qh);
+}
+const opChart = {
+  W: 340, H: 200, M: { l: 36, r: 40, t: 10, b: 24 }, inv: () => null,
+  draw(d, kV, Qh) {
+    const { W, H, M } = this, pw = W - M.l - M.r, ph = H - M.t - M.b, ym = YM[op.y], byQ = op.x === "Q";
+    const K0 = TM.kV[0], K1 = TM.kV[TM.kV.length - 1];
+    const X = byQ ? v => M.l + pw * Math.log(v / QLO) / Math.log(QHI / QLO) : v => M.l + pw * (v - K0) / (K1 - K0);
+    const Xi = byQ ? f => QLO * (QHI / QLO) ** f : f => K0 + f * (K1 - K0);
+    this.inv = fx => { const f = (fx * W - M.l) / pw; if (f < -0.02 || f > 1.02) return null; const v = Xi(Math.max(0, Math.min(1, f))); return byQ ? (Math.abs(v - 130) < 4 ? 130 : Math.round(v / 5) * 5) : Math.round(v * 2) / 2; };
+    const val = (k, q) => { const r = mapMetric(d, k, q); const v = r && ym.f(r.m); return isFinite(v) ? v : null; };
+    // series: three references plus the current one (bold)
+    const refs = byQ ? [10, 12, 14] : [65, 130, 260], cur = byQ ? kV : Qh;
+    const series = [...new Set([...refs, cur])].map(s => ({ s, cur: s === cur, pts: Array.from({ length: 49 }, (_, i) => { const xv = Xi(i / 48); return [xv, byQ ? val(s, xv) : val(xv, s)]; }) }));
+    const all = series.flatMap(q => q.pts.map(p => p[1])).filter(v => v != null && v > 0);
+    const opv = byQ ? val(kV, Qh) : val(kV, Qh);
+    let ymax = op.y === "Wh" ? Math.min(Math.max(...all), 4 * Math.max(opv || 0, Math.min(...all))) : Math.max(...all, op.y === "mist" && sel.measured ? 100 * sel.measured : 0);
+    ymax = niceMax(ymax * 1.05);
+    const Y = v => M.t + ph - ph * Math.max(0, Math.min(1, v / ymax));
+    let g = "";
+    // grid + axes
+    const xt = byQ ? [40, 65, 100, 130, 200, 260, 400] : [8, 10, 12, 14, 16];   // units: in the readout and the axis switch
+    for (const v of xt) g += `<line x1="${X(v)}" x2="${X(v)}" y1="${M.t}" y2="${M.t + ph}" class="gl"/><text x="${X(v)}" y="${H - 8}" class="ax" text-anchor="middle">${v}</text>`;
+    for (let i = 0; i <= 4; i++) { const v = ymax * i / 4; g += `<line x1="${M.l}" x2="${M.l + pw}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${M.l - 4}" y="${Y(v) + 3}" class="ax" text-anchor="end">${ym.t(v)}</text>`; }
+    g += `<clipPath id="opclip"><rect x="${M.l}" y="${M.t - 2}" width="${pw}" height="${ph + 4}"/></clipPath>`;
+    // sparkover
+    if (!byQ && SPARK_KV < K1) g += `<rect x="${X(SPARK_KV)}" y="${M.t}" width="${M.l + pw - X(SPARK_KV)}" height="${ph}" class="arcz"/><text x="${(X(SPARK_KV) + M.l + pw) / 2}" y="${M.t + 11}" class="ax arct" text-anchor="middle">arcs</text>`;
+    for (const q of series.sort((a, b) => a.cur - b.cur)) {
+      const pts = q.pts.filter(p => p[1] != null && (!byQ || q.s <= SPARK_KV || true));
+      const path = pts.map((p, i) => `${i ? "L" : "M"}${X(p[0]).toFixed(1)},${Y(Math.min(p[1], ymax * 1.2)).toFixed(1)}`).join("");
+      g += `<path d="${path}" class="${q.cur ? "sc" : "sr"}" clip-path="url(#opclip)"/>`;
+      const last = pts[pts.length - 1]; if (last) g += `<text x="${M.l + pw + 3}" y="${Math.max(M.t + 6, Math.min(M.t + ph, Y(Math.min(last[1], ymax)) + 3))}" class="ax${q.cur ? " lc" : ""}">${byQ ? q.s.toFixed(q.s % 1 ? 1 : 0) + " kV" : q.s + ""}</text>`;
+    }
+    // the bench (the partner's measurement at the reference point) and this design's 3D checks
+    if (op.y === "mist" && sel.measured && (byQ ? Math.abs(kV - 12) < 1e-9 : Qh === 130)) { const bx = X(byQ ? 130 : 12), by = Y(100 * sel.measured); g += `<path d="M${bx},${by - 5}L${bx + 5},${by}L${bx},${by + 5}L${bx - 5},${by}Z" class="bench"/><text x="${bx + 7}" y="${by + 3}" class="ax bencht">bench</text>`; }
+    for (const t of ["3dq", "3df"]) { const r = valid(sel, t, d); if (!r) continue; const v = ym.f(r.m); if (!isFinite(v)) continue; g += `<rect x="${X(byQ ? Qh : kV) - 4}" y="${Y(v) - 4}" width="8" height="8" class="chk"><title>${TK[t].n}: ${ym.t(v)} ${ym.u === "%" ? "" : ym.u}</title></rect>`; }
+    if (opv != null) g += `<circle cx="${X(byQ ? Qh : kV)}" cy="${Y(opv)}" r="4.5" class="opdot"/>`;
+    // hover readout
+    const tip = $("#optip");
+    if (op.hover != null && this.inv(op.hover) != null) {
+      const xv = this.inv(op.hover), r = byQ ? mapMetric(d, kV, xv) : mapMetric(d, xv, Qh);
+      g += `<line x1="${X(xv)}" x2="${X(xv)}" y1="${M.t}" y2="${M.t + ph}" class="hov"/>`;
+      tip.innerHTML = r ? `<b>${byQ ? xv + " m³/h" : xv.toFixed(1) + " kV"}</b> ${r.m.x["mist removed"][0].toFixed(0)}% mist · ${r.m.capLh.toFixed(2)} L/h · ${num(r.m.Wh)} Wh/L${!byQ && xv > SPARK_KV ? " · arcs" : ""} <span>click to set</span>` : "";
+    } else tip.innerHTML = opv != null ? `<b>${byQ ? Qh + " m³/h" : kV.toFixed(1) + " kV"}</b> this point: ${ym.t(opv)} ${ym.u === "%" ? "mist removed" : ym.u}` : "";
+    const svg = $("#opsvg"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = g;
+  },
+};
+function niceMax(v) { if (!(v > 0)) return 1; const p = 10 ** Math.floor(Math.log10(v)), m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; }
+
 // list and map re-render at most once per frame however many results arrive
 let listQueued = false;
 function queueList() { if (listQueued) return; listQueued = true; requestAnimationFrame(() => { listQueued = false; renderList(); renderMap(); }); }
@@ -662,7 +810,9 @@ $("#ddel").onclick = async () => {
   if (!$("#ddel").dataset.armed) { $("#ddel").dataset.armed = "1"; $("#ddel").textContent = "Delete?"; setTimeout(() => { delete $("#ddel").dataset.armed; $("#ddel").textContent = "Delete"; }, 2500); return; }
   const i = designs.indexOf(sel); designs.splice(i, 1); await delDesign(sel); select(designs[0]);
 };
-$("#s3layers").querySelectorAll("button").forEach(b => b.onclick = () => { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); window.Sim3D?.setLayer(b.dataset.l, on); });
+$("#smooth").setAttribute("aria-pressed", smooth);
+$("#smooth").onclick = () => { smooth = !smooth; $("#smooth").setAttribute("aria-pressed", smooth); try { localStorage.setItem("wc.smooth", smooth ? "1" : "0"); } catch (e) { /* convenience */ } if (d3busy) window.Sim3D?.setFrameCap(runCap()); };
+$("#s3layers").querySelectorAll("button[data-l]").forEach(b => b.onclick = () => { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); window.Sim3D?.setLayer(b.dataset.l, on); });
 
 /* ======================= conditions ======================= */
 function condText() {

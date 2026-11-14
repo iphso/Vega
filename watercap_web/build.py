@@ -30,12 +30,14 @@ pybundle = esc(json.dumps(watercap_browser.bundle(None), separators=(",", ":")))
 PARTS = [("/*__WCMODEL__*/", (H / "wcmodel.js").read_text()), ("/*__WCGPU__*/", (H / "wcgpu.js").read_text()),
          ("/*__FIT__*/null", fit), ("/*__DESIGNS__*/null", designs), ("/*__SITE__*/null", json.dumps(site, separators=(",", ":"))), ("/*__RESWORKER__*/", resworker), ("/*__DEVICE3D__*/", device3d),
          ("/*__PYBUNDLE__*/null", pybundle), ("/*__VIEW3D__*/", esc((H / "view3d.js").read_text())), ("/*__SIM3D__*/", esc((H / "sim3d.js").read_text())),
-         ("/*__SIMAPP__*/", esc((H / "sim_app.js").read_text()))]
+         ("/*__SIMAPP__*/", esc((H / "sim_app.js").read_text())),
+         # the tabbed ring's quick map (StoneLab apps/device3d/scripts/sweep-bake.ts)
+         ("/*__TABMAP__*/null", (H / "tabbed_map.json").read_text() if (H / "tabbed_map.json").exists() else "null")]
 
 
 def inline(src):
     for key, val in PARTS:
-        if key == "/*__SIMAPP__*/" and key not in src:
+        if key in ("/*__SIMAPP__*/", "/*__TABMAP__*/null") and key not in src:
             continue
         assert src.count(key) == 1, key
         src = src.replace(key, val)
