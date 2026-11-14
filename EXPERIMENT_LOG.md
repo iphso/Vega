@@ -3617,3 +3617,23 @@ S_i = D (n_j - n_i)/(|d_j-d_i| w_i f(s)^2) with poloidal flux expansion f, outer
 and m v momentum carried upwind, neighbour states lagged per sub-iteration; pairwise conservation test to 1e-9.
 arc-neutrals XPERP=D. Rates at D=1e-3: tube 0-1 ~1e4/s, outer tube to far SOL ~4e2/s (vs parallel ~5e2/s).
 Smoke tests at D=1e-3, 1e-2 (1.2%, 25 steps) running.
+
+### 2026-11-14: cross-field transport + density feedback (XPERP=1e-2, NU_TARGET=1.0, floor pump, no baffle)
+Runs xpfb_cz{0.008,0.012,0.016} (stonelab-runs/exhaust-mol), 1250 steps x 2e-3 s from arc8fo_cz*_aa, no rejections.
+(Note: overnight 11-13 the waiters self-matched in pgrep and nothing advanced from 20:42 until morning; killed.)
+- Smoke tests (25 steps, 1.2% Ar): D=1e-3 n_u0 1.74->1.64, D=1e-2 1.74->1.43; stable. Without XPERP the baffled
+  feedback run (arc8fb_cz0.012_baf, geom s_both_0.05_0.02) saturated the pump (prob 0.9) at n_u0 1.78:
+  trapping 98.4%, core leakage 0.07x pumped -- pump cannot reach the separatrix without cross-field transport.
+- With XPERP=1e-2 the pump still saturates (gain 9, prob 0.9) at all three c_Ar; n_u0 plateaus ABOVE target:
+
+  | c_Ar | n_u0 (1e20) | front t0 (5 eV, m from mp) | trapping | core leak / pumped | pumped /s | far-SOL loss / outer input |
+  |------|-------------|---------------------------|----------|--------------------|-----------|----------------------------|
+  | 0.8% | 1.55 | 82.0 | 94.2% | 0.39 | 5.4e22 | 1.26 |
+  | 1.2% | 1.38 | 86.3 | 89.7% | 0.57 | 4.1e22 | 1.04 |
+  | 1.6% | 1.29 | 90.1 | 84.7% | 0.66 | 3.9e22 | 0.85 |
+
+  Tube-0 balance (1.2%): impurity 0.68, ext (radial exchange) -0.15, CX/recomb -0.12, resid 0.000.
+  Fronts (tube 0) move 82->90 m from the midplane as c_Ar rises; X-points on tube 0 are 156.6 m and 23.1 m (parallel) above the target. n_sep target 1.0 not reached.
+- Reading: open-floor geometry leaks 0.4-0.7x pumped flux back to the core region; that refuelling sets the floor n_u.
+- Caveat: outer tube loses >1x its upstream input to the far SOL (fed by neighbours); D_perp=1e-2 is a model choice, not fitted.
+- Next (launched): same + GEOM s_both_0.05_0.02 baffles (xpbf_cz*), resumed from xpfb_cz*.json.
