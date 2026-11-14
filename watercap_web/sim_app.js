@@ -93,7 +93,7 @@ const TIERS = [
   { k: "fast", n: "Fast", est: "instant", badge: "FAST" },
   { k: "resolved", n: "Resolved", est: "~1–3 min", badge: "RESOLVED" },
   { k: "3dq", n: "3D quick", est: "~2 min", badge: "3D" },
-  { k: "3df", n: "3D full", est: "~45 min", badge: "3D FULL" },
+  { k: "3df", n: "3D flow", est: "~45 min", badge: "3D LES" },
 ];
 const TK = Object.fromEntries(TIERS.map(t => [t.k, t]));
 // what a run will cost, from the design (the spray stage's CFD dominates Resolved when there is spray)
@@ -211,6 +211,7 @@ const isDraft = () => !!draft && dKey(draft) !== dKey(sel.d);
 
 /* ======================= Resolved tier (Pyodide worker) ======================= */
 let resWorker = null, resBooted = false, resJob = 0;
+let resFields = null;              // { k: id|design|conditions, R }: the last Resolved run's fields
 const running = {};               // id|tier -> { frac, note }
 function runResolved(x, d) {
   if (!resWorker) { resWorker = new Worker(URL.createObjectURL(new Blob([$("#res-src").textContent], { type: "text/javascript" }))); resBooted = false; }
@@ -230,7 +231,9 @@ function runResolved(x, d) {
       const v = { cond: ck, dk, m: fromResolved(m.result.metrics), at: Date.now(), by: "", secs: (performance.now() - t0) / 1e3 };
       resOf(x, d).resolved = v;
       if (rkey(x, d) === x.id) putResult(x.id, "resolved", v);
-      render();
+      // the run's own r-z fields (spray stage, corona cell) for the cut plane, while design + conditions match
+      resFields = { k: x.id + "|" + dk + "|" + ck, R: { ...m.result, inp: { design: d, aux }, preset: "resolved_coarse" } };
+      render(); if (x === sel) renderView();
     } else if (m.type === "error") {
       delete running[key]; toast("Resolved run failed: " + m.message); resWorker.terminate(); resWorker = null; render();
     }
@@ -242,19 +245,20 @@ function runResolved(x, d) {
 /* ======================= 3D tier (device3d worker) ======================= */
 let d3w = null, d3id = 0, d3ready = null, d3mesh = {}, d3busy = false;
 const d3pend = {}, d3loaded = new Set();
-function d3call(type, args = {}, onlog) {
+function d3call(type, args = {}, onlog, onlive) {
   if (!d3w) {
     d3w = new Worker(URL.createObjectURL(new Blob([$("#d3-src").textContent], { type: "text/javascript" })), { type: "module" });
     d3w.onmessage = e => {
       const m = e.data;
       if (m.lost) { toast("GPU lost: " + m.lost); return; }
       if (m.log) { d3pend[m.id]?.[2]?.(m.log); return; }
+      if (m.live) { d3pend[m.id]?.[3]?.(m.live); return; }
       const p = d3pend[m.id]; if (!p) return;
       delete d3pend[m.id]; m.err ? p[1](new Error(m.err)) : p[0](m.ok);
     };
   }
   const id = ++d3id;
-  return new Promise((res, rej) => { d3pend[id] = [res, rej, onlog]; d3w.postMessage({ id, type, ...args }); });
+  return new Promise((res, rej) => { d3pend[id] = [res, rej, onlog, onlive]; d3w.postMessage({ id, type, ...args }); });
 }
 const d3Base = () => new URL("device3d", location.href).href;
 async function d3load(names) { const need = names.filter(n => !d3loaded.has(n)); if (need.length) { await d3call("load", { base: d3Base(), names: need }); need.forEach(n => d3loaded.add(n)); } }
@@ -284,6 +288,15 @@ async function d3show(x, d, flowKey, fieldKey, drops) {
   Sim3D.setDrops(drops || null);
 }
 const leanKey = d => d.tab_lean === "upstream" ? "_flip" : "";
+// the running LES (one at a time): whose it is and its latest instantaneous frame
+let liveRun = null;
+function showLive(fr) {
+  if (!window.Sim3D) return;
+  showGen++;   // a reference show still loading must not draw over the live flow
+  Sim3D.setFlow(fr.grid);
+  if (fr.ions) Sim3D.setIons(fr.ions, fr.mirrored);
+  Sim3D.setLive(`<span class="live"></span><b>3D flow running</b> · t = ${fr.t.toFixed(3)} of ${fr.tEnd} s · step ${fr.step.toLocaleString()} · ${fr.msPerStep.toFixed(0)} ms/step<br>instantaneous air flow and ions (LES, 0.8 M cells, one plate pitch repeated)`);
+}
 // what the worker currently holds for display, per slot ("disc:quick" / "disc:full"): whose run it is
 const d3owner = {}, d3drops = {};
 async function run3DDisc(x, d, tier) {
@@ -307,7 +320,7 @@ async function run3DDisc(x, d, tier) {
     d3owner[slot] = rkey(x, d) + "|" + dk; d3drops[slot] = r.drops;
     if (rkey(x, d) === x.id) putResult(x.id, tier, v);
   } catch (e) { toast("3D run failed: " + e.message); }
-  clearInterval(tick); delete running[key]; d3busy = false; render(); if (x === sel) renderView();
+  clearInterval(tick); delete running[key]; d3busy = false; window.Sim3D?.setFrameCap(60); render(); if (x === sel) renderView();
 }
 // each show fetches its pieces first and draws only if no newer show started meanwhile
 let showGen = 0;
@@ -327,6 +340,7 @@ async function d3showDisc(d, view, bySize) {
 async function run3D(x, d, tier) {
   const key = x.id + "|" + tier, ck = condKey(cond), dk = dKey(d), t0 = performance.now();
   if (d3busy) { toast("a 3D run is already going"); return; }
+  window.Sim3D?.setFrameCap(12);   // the view yields the GPU to the solver while it runs
   if (x.kind === "disc") { d3busy = true; return run3DDisc(x, d, tier); }
   d3busy = true;
   const note = s => { running[key] = { ...running[key], note: s.replace(/\s*\.\.\.$/, "") }; renderSide(); };
@@ -343,7 +357,13 @@ async function run3D(x, d, tier) {
     if (tier === "3dq") { flow = "pre:on" + fl; field = "tip"; }
     else {
       running[key].frac = 0.2; note("LES");
-      const r = await d3call("les", { kV: d.corona_voltage_kV, rTip: String(d.tip_radius_mm), flip: !!fl, tEnd: 2.5, statsStart: 0.5, ...(f !== 1 ? { U } : {}) }, s => { const m = /t=([\d.]+)/.exec(s); if (m) running[key].frac = 0.2 + 0.7 * Math.min(1, +m[1] / 2.5); note(s.slice(0, 60)); });
+      const me = rkey(x, d) + "|" + dk;
+      liveRun = { me, frame: null };
+      const r = await d3call("les", { kV: d.corona_voltage_kV, rTip: String(d.tip_radius_mm), flip: !!fl, tEnd: 2.5, statsStart: 0.5, live: 1, ...(f !== 1 ? { U } : {}) },
+        s => { const m = /t=([\d.]+)/.exec(s); if (m) { running[key].frac = 0.2 + 0.7 * Math.min(1, +m[1] / 2.5); note(`LES · t = ${(+m[1]).toFixed(2)} of 2.5 s`); } else note(s.slice(0, 60)); },
+        fr => { liveRun.frame = fr; if (sel && rkey(sel, curD()) + "|" + dKey(curD()) === me) showLive(fr); });
+      const stopped = liveRun?.stopped; liveRun = null;
+      if (stopped) throw new Error("stopped");
       flow = r.flowKey; field = r.fieldKey || "tip"; if (r.summary.ehd) I_uA = r.summary.ehd.I_uA;
       d3owner[flow] = d3owner[field] = rkey(x, d) + "|" + dk;
       lesRuns[rkey(x, d)] = r.summary;
@@ -362,16 +382,16 @@ async function run3D(x, d, tier) {
       bySize: cap.rows.map(q => [q.d_um, q.reduction]), view: { flow, field } };
     resOf(x, d)[tier] = v;
     if (rkey(x, d) === x.id) putResult(x.id, tier, v);
-    if (x === sel) d3show(x, d, flow, field, cap.rows[nearestClass(cap.rows)].charged.sample).catch(e => toast(e.message));
-  } catch (e) { toast("3D run failed: " + e.message); }
-  delete running[key]; d3busy = false; render();
+    if (x === sel) { window.Sim3D?.setLive(`<b>This design's 3D ${tier === "3df" ? "flow" : "quick run"}</b> · ${tier === "3df" ? "LES, time-averaged" : "stored LES flow"} · drops from the capture run`); d3show(x, d, flow, field, cap.rows[nearestClass(cap.rows)].charged.sample).catch(e => toast(e.message)); }
+  } catch (e) { toast(e.message === "stopped" ? "3D flow stopped" : "3D run failed: " + e.message); if (e.message === "stopped" && x === sel) renderView(); }
+  delete running[key]; d3busy = false; window.Sim3D?.setFrameCap(60); render();
 }
 const nearestClass = rows => { let b = 0; rows.forEach((q, i) => { if (Math.abs(Math.log(q.d_um / cond.mist_mmd_um)) < Math.abs(Math.log(rows[b].d_um / cond.mist_mmd_um))) b = i; }); return b; };
 
 /* ======================= list + map ======================= */
 const lst = { q: "", sort: "cap", fams: null, mode: "list", noArc: false, hoverFam: null, hoverId: null };
 // the families closest to the reference electrode: what the page opens on
-const START_FAMS = ["tabbed_ring", "disc_variants"];
+const START_FAMS = ["tabbed_ring", "disc_variants"];   // the drawer opens on these (the page opens on the tabbed ring)
 const arcs = x => { const b = best(x); return !!b && isFinite(b.r.m.arc) && b.r.m.arc < 0; };
 // numbers as people read them: 2 significant figures below 100, whole numbers above, never an exponent
 const num = (v, sig = 2) => !isFinite(v) ? "–" : Math.abs(v) >= 100 ? Math.round(v).toLocaleString() : (+v.toPrecision(sig)).toString();
@@ -544,12 +564,15 @@ function renderView() {
     axiTimer = setTimeout(() => {   // the fast model's profiles drive the axisymmetric view
       const xx = fastX(d), r = WCModel.simulate(xx, { ...MODEL_OPT, fit: FIT, profile: true });
       window.__wbLast = { x: xx, r }; window.View3D?.update(xx, r);
+      window.View3D?.setResolved(resFields && resFields.k === x.id + "|" + dKey(d) + "|" + condKey(cond) ? resFields.R : null);
     }, 30);
   } else {
     // a run's own fields live only in this page's worker: use them while they are this design's, else the references
     const v = b && !b.stale ? b.r.view : null, me = rkey(x, d) + "|" + dKey(d), ref = "pre:on" + leanKey(d);
     const mine = k => k && (k.startsWith("pre:") || d3owner[k] === me) ? k : null;
-    d3show(x, d, mine(v?.flow) || ref, mine(v?.field) || ref, null).catch(e => toast(e.message));
+    const fk = mine(v?.flow) || ref;
+    window.Sim3D?.setLive(fk.startsWith("pre:") || fk.startsWith("q:") ? `<b>Stored 3D flow</b> · LES at 12 kV, 130 m³/h, time-averaged${fk === ref && v?.flow !== ref ? "<br>run 3D flow for this design's own" : ""}` : `<b>This design's 3D flow</b> · LES, time-averaged`);
+    d3show(x, d, fk, mine(v?.field) || ref, null).then(() => { if (liveRun?.me === me && liveRun.frame) showLive(liveRun.frame); }).catch(e => toast(e.message));
   }
 }
 
@@ -567,21 +590,24 @@ function renderSide() {
   $("#ktier").className = "tier" + (b ? " t-" + b.t : "");
   const k = (n, v, s, cls = "") => `<div class="kpi"><span class="k">${n}</span><span class="v ${cls}">${v}</span><span class="s">${s}</span></div>`;
   $("#kpis").className = "kpis" + (!b || b.stale ? " stale" : "");
-  $("#kpis").innerHTML = m ? k("Water captured", fmt.cap(m), isFinite(m.capLh) ? m.capLh.toFixed(m.capLh < 10 ? 2 : 1) + " L/h" : "") + k("Energy", num(m.Wh, 3), "Wh per litre") +
+  const mist = m?.x["mist removed"]?.[0];
+  $("#kpis").innerHTML = m ? (x.kind === "tabbed" && isFinite(mist) ? k("Mist removed", mist.toFixed(0) + "%", x.measured ? `bench ${(100 * x.measured).toFixed(0)}% · ${m.capLh.toFixed(2)} L/h` : m.capLh.toFixed(2) + " L/h") : k("Water captured", fmt.cap(m), isFinite(m.capLh) ? m.capLh.toFixed(m.capLh < 10 ? 2 : 1) + " L/h" : "")) + k("Energy", num(m.Wh, 3), "Wh per litre") +
     k("Pressure drop", num(m.dp, 3), "Pa") + k("Arc margin", fmt.arc(m), m.arc < 0 ? "arcs" : "1 = far from sparkover", m.arc < 0 ? "bad" : "")
-    : `<div class="kpi" style="grid-column:1/3"><span class="s">Run it at any fidelity below.</span></div>`;
+    : `<div class="kpi" style="grid-column:1/3"><span class="s">No result for these settings yet: run a simulation below.</span></div>`;
   const ago = t => { const s = (Date.now() - t) / 1e3; return s < 90 ? "just now" : s < 5400 ? Math.round(s / 60) + " min ago" : s < 129600 ? Math.round(s / 3600) + " h ago" : new Date(t).toLocaleDateString(); };
-  $("#ladder").innerHTML = TIERS.map(t => {
+  $("#ladder").innerHTML = TIERS.filter(t => x.kind !== "tabbed" || tierAvail(x, t.k, d)).map(t => {
     const av = tierAvail(x, t.k, d), run = running[x.id + "|" + t.k], r = valid(x, t.k, d), old = results[rkey(x, d)]?.[t.k];
     let st;
     if (!av) st = x.kind === "tabbed" ? "not for this electrode" : "spray stage not in 3D yet";
     else if (run) st = run.note || "running";
-    else if (r) st = t.k === "fast" ? `${fmt.cap(r.m)} · ${fmt.Wh(r.m)}` : `${fmt.cap(r.m)} · ${fmt.Wh(r.m)} · ${r.by === "library" ? "library" : ago(r.at)}${r.by && r.by !== "library" ? " · " + r.by.split("@")[0] : ""}`;
+    else if (r) st = t.k === "fast" ? `${fmt.cap(r.m)} · ${fmt.Wh(r.m)}` : `${x.kind === "tabbed" && r.m.x["mist removed"] ? r.m.x["mist removed"][0].toFixed(0) + "% mist" : fmt.cap(r.m)} · ${fmt.Wh(r.m)} · ${r.by === "library" ? "library" : ago(r.at)}${r.by && r.by !== "library" ? " · " + r.by.split("@")[0] : ""}`;
     else st = (old ? "out of date · " : "") + estimate(x, d, t);
-    const btn = av && t.k !== "fast" && !run ? `<button type="button" class="btn${r ? "" : " primary"}" data-run="${t.k}">${r ? "Rerun" : "Run"}</button>` : "";
+    const btn = av && t.k !== "fast" && !run ? `<button type="button" class="btn${r ? "" : " primary"}" data-run="${t.k}">${r ? "Rerun" : "Run"}</button>`
+      : run && t.k === "3df" && x.kind === "tabbed" && liveRun ? `<button type="button" class="btn" data-stop="1">Stop</button>` : "";
     return `<div class="rung${av ? "" : " na"}" data-t="${t.k}" aria-current="${b && b.t === t.k && !b.stale}"><span class="tn">${t.n}</span><span class="ts" title="${esc(st)}">${esc(st)}</span>${btn}` +
       (run ? `<span class="bar"><span style="width:${(100 * run.frac).toFixed(0)}%"></span></span>` : "") + "</div>";
   }).join("");
+  $("#ladder").querySelector("[data-stop]")?.addEventListener("click", () => { if (liveRun) { liveRun.stopped = true; d3w?.postMessage({ type: "abort" }); } });
   $("#ladder").querySelectorAll("[data-run]").forEach(el => el.onclick = e => {
     e.stopPropagation();
     const t = el.dataset.run;
@@ -677,33 +703,35 @@ $("#condbtn").onclick = () => { const p = $("#condpop"); p.hidden = !p.hidden; i
   $("#storetxt").textContent = remote ? "team designs are shared" : "designs save in this browser";
   engine = await makeEngine();
   await fastAll();
-  let first = null; try { first = designs.find(x => x.id === localStorage.getItem("wc.sel")); } catch (e) { /* convenience */ }
+  // the page opens on the device: the last tabbed-ring design viewed, else the reference (?d=<id> opens any design)
+  let first = null; try { first = designs.find(x => x.id === (new URLSearchParams(location.search).get("d") || localStorage.getItem("wc.sel"))); } catch (e) { /* convenience */ }
+  if (first && first.kind !== "tabbed" && !new URLSearchParams(location.search).get("d")) first = null;
   first = first || designs.find(x => x.id === "tabbed-ring") || designs[0];
   if (!lst.fams.has(first.fam)) lst.fams.add(first.fam);
   select(first);
 })().catch(e => toast("could not start: " + e.message, 10000));
 
-/* ---- panes: drag the dividers, x a pane closed (the rest take its room), reopen it from the header.
-   The layout is a per-viewer convenience, kept in localStorage. */
+/* ---- panes: Designs (a drawer, closed by default) | the view | the design (head, results, simulate, parameters).
+   Drag the dividers, x a pane closed (the rest take its room), reopen it from the header. Kept per viewer. */
 (() => {
-  const DEF = { designs: 300, metrics: 320, view: 0.62, closed: [] }, NAMES = { designs: "Designs", view: "View", params: "Parameters", metrics: "Metrics" };
+  const DEF = { designs: 300, metrics: 380, closed: ["designs"] }, NAMES = { designs: "Designs", view: "View", metrics: "Design" };
   let L = { ...DEF };
-  try { L = { ...DEF, ...JSON.parse(localStorage.getItem("wc.layout") || "{}") }; } catch (e) { /* convenience */ }
-  const save = () => { try { localStorage.setItem("wc.layout", JSON.stringify(L)); } catch (e) { /* convenience */ } };
+  try { L = { ...DEF, ...JSON.parse(localStorage.getItem("wc.layout2") || "{}") }; } catch (e) { /* convenience */ }
+  const save = () => { try { localStorage.setItem("wc.layout2", JSON.stringify(L)); } catch (e) { /* convenience */ } };
   const pane = k => document.querySelector(`.pn[data-pane="${k}"]`), open = k => !L.closed.includes(k);
   function apply() {
     for (const k of Object.keys(NAMES)) pane(k).hidden = !open(k);
-    const center = open("view") || open("params");
+    const center = open("view");
     $("#center").hidden = !center;
     $("#g1").hidden = !(open("designs") && (center || open("metrics")));
     $("#g2").hidden = !(open("metrics") && center);
-    $("#gh").hidden = !(open("view") && open("params"));
-    // the centre takes the slack; with no centre the metrics (else the designs) do
+    // the view takes the slack; with no view the design pane (else the designs) does
     const grow = center ? "center" : open("metrics") ? "metrics" : "designs";
     for (const k of ["designs", "metrics"]) { const el = pane(k), g = grow === k; el.style.flex = g ? "1 1 0" : "none"; el.style.width = g ? "" : L[k] + "px"; }
-    pane("view").style.flex = open("params") ? `${L.view} 1 0` : "1 1 0";
-    pane("params").style.flex = open("view") ? `${1 - L.view} 1 0` : "1 1 0";
-    $("#reopen").innerHTML = L.closed.map(k => `<button type="button" data-k="${k}">+ ${NAMES[k]}</button>`).join("");
+    pane("view").style.flex = "1 1 0";
+    $("#reopen").innerHTML = L.closed.filter(k => k !== "designs").map(k => `<button type="button" data-k="${k}">+ ${NAMES[k]}</button>`).join("");
+    $("#designsbtn").setAttribute("aria-pressed", open("designs"));
+    if (open("designs") && lst.mode === "map") renderMap();
     save();
   }
   document.querySelectorAll(".pn .px").forEach(b => b.onclick = () => {
@@ -712,6 +740,7 @@ $("#condbtn").onclick = () => { const p = $("#condpop"); p.hidden = !p.hidden; i
     L.closed = [...L.closed, k]; apply();
   });
   $("#reopen").onclick = e => { const k = e.target.dataset?.k; if (!k) return; L.closed = L.closed.filter(x => x !== k); apply(); };
+  $("#designsbtn").onclick = () => { L.closed = open("designs") ? [...L.closed, "designs"] : L.closed.filter(x => x !== "designs"); apply(); };
   function drag(g, axis, onMove) {
     g.addEventListener("pointerdown", e => {
       e.preventDefault(); g.setPointerCapture(e.pointerId); g.classList.add("drag"); document.body.classList.add("dragging", axis);
@@ -720,12 +749,11 @@ $("#condbtn").onclick = () => { const p = $("#condpop"); p.hidden = !p.hidden; i
       const up = () => { g.classList.remove("drag"); document.body.classList.remove("dragging", axis); g.removeEventListener("pointermove", mv); g.removeEventListener("pointerup", up); g.removeEventListener("pointercancel", up); };
       g.addEventListener("pointermove", mv); g.addEventListener("pointerup", up); g.addEventListener("pointercancel", up);
     });
-    g.addEventListener("dblclick", () => { for (const k of ["designs", "metrics", "view"]) L[k] = DEF[k]; apply(); });   // reset sizes
+    g.addEventListener("dblclick", () => { for (const k of ["designs", "metrics"]) L[k] = DEF[k]; apply(); });   // reset sizes
   }
   const W = () => $("#work").clientWidth, clampW = v => Math.max(180, Math.min(W() - 260, v));
   drag($("#g1"), "v", (dx, dy, s0) => { L.designs = clampW(s0.designs + dx); });
   drag($("#g2"), "v", (dx, dy, s0) => { L.metrics = clampW(s0.metrics - dx); });
-  drag($("#gh"), "h", (dx, dy, s0) => { L.view = Math.max(0.15, Math.min(0.88, s0.view + dy / Math.max(1, $("#center").clientHeight - 40))); });
   // the map is drawn at its pane's width
   new ResizeObserver(() => { if (lst.mode === "map") renderMap(); }).observe(pane("designs"));
   apply();
@@ -735,6 +763,7 @@ $("#condbtn").onclick = () => { const p = $("#condpop"); p.hidden = !p.hidden; i
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") { $("#condpop").hidden = true; return; }
   if ((e.key !== "ArrowDown" && e.key !== "ArrowUp") || e.target.closest("input, select, textarea") || e.altKey || e.metaKey || e.ctrlKey) return;
+  if (document.querySelector('.pn[data-pane="designs"]').hidden) return;   // the drawer is closed: nothing to step through
   const items = [...$("#list").querySelectorAll(".item")]; if (!items.length) return;
   const i = items.findIndex(el => el.getAttribute("aria-selected") === "true"), j = Math.max(0, Math.min(items.length - 1, i < 0 ? 0 : i + (e.key === "ArrowDown" ? 1 : -1)));
   if (j === i) return;

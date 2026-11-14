@@ -119,6 +119,15 @@ body.dragging iframe, body.dragging canvas { pointer-events: none; }
 .v3-key i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
 .s3-layers { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 4px; }
 .s3-legend { bottom: 10px; }
+.s3-hud { position: absolute; left: 10px; top: 10px; font: 400 11.5px/1.3 var(--f-mono); color: var(--ink-2); background: rgba(22,22,26,0.8); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 9px; pointer-events: none; }
+.s3-hud b { color: var(--ink); font-weight: 500; }
+.s3-hud .live { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--bad); margin-right: 6px; animation: pulse 1.2s infinite; }
+@keyframes pulse { 50% { opacity: 0.25; } }
+.side-head { padding: 0; gap: 6px; }
+.side-head .name { width: 100%; font-size: 15px; }
+.side-head .acts { margin-left: 0; }
+.side .params { padding: 0; grid-template-columns: 1fr; gap: 12px; }
+.side .prow { grid-template-columns: minmax(0, 1fr) 104px; }
 /* parameters */
 .params { padding: 14px 16px 24px; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
 .pgroup { display: grid; gap: 6px; align-content: start; }
@@ -159,6 +168,7 @@ details summary { cursor: pointer; color: var(--ink-2); font-size: 12px; }
 <body>
 <div class="app">
   <header class="top">
+    <button type="button" class="tog" id="designsbtn" aria-pressed="false" title="All designs: the library and the team's">Designs</button>
     <h1>Water capture simulator</h1>
     <button type="button" class="cond" id="condbtn" aria-haspopup="dialog"><span>Conditions</span><b id="condtxt"></b></button>
     <span class="reopen" id="reopen" aria-label="Closed panes"></span>
@@ -182,11 +192,6 @@ details summary { cursor: pointer; color: var(--ink-2); font-size: 12px; }
     <div class="gut v" id="g1" role="separator" aria-orientation="vertical" aria-label="Resize Designs"></div>
     <!-- the design -->
     <div class="center" id="center">
-        <div class="dhead">
-          <input class="name" id="dname" aria-label="Design name">
-          <span class="fam" id="dfam"></span>
-          <span class="acts"><button type="button" class="btn" id="dsave" hidden>Save</button><button type="button" class="btn" id="dsavenew">Save as new design</button><button type="button" class="btn" id="ddel" hidden>Delete</button></span>
-        </div>
         <section class="pn" data-pane="view" aria-label="View" style="flex: 1 1 0">
         <div class="ph"><span>View</span><button type="button" class="px" aria-label="Close View">×</button></div>
         <div class="view" id="viewbox">
@@ -201,23 +206,25 @@ details summary { cursor: pointer; color: var(--ink-2); font-size: 12px; }
           </div>
           <div class="pane" id="pane3d" hidden>
             <div class="s3-view" id="s3view" style="position:absolute;inset:0"><div class="s3-legend" hidden></div></div>
-            <div class="s3-layers" id="s3layers"><button type="button" data-l="electrode" aria-pressed="true">electrode</button><button type="button" data-l="ions" aria-pressed="true">ions</button><button type="button" data-l="air" aria-pressed="true">air</button><button type="button" data-l="drops" aria-pressed="true">drops</button></div>
+            <div class="s3-hud" hidden></div>
+            <div class="s3-layers" id="s3layers"><button type="button" data-l="electrode" aria-pressed="true">electrode</button><button type="button" data-l="plane" aria-pressed="true" title="Air speed on the plane through the axis">air speed</button><button type="button" data-l="air" aria-pressed="true" title="Tracers carried by the flow">streaks</button><button type="button" data-l="ions" aria-pressed="true">ions</button><button type="button" data-l="drops" aria-pressed="true">drops</button></div>
           </div>
         </div>
-        </section>
-        <div class="gut h" id="gh" role="separator" aria-orientation="horizontal" aria-label="Resize View and Parameters"></div>
-        <section class="pn" data-pane="params" aria-label="Parameters" style="flex: 1 1 0">
-          <div class="ph"><span>Parameters</span><button type="button" class="px" aria-label="Close Parameters">×</button></div>
-          <div class="pb"><div class="params" id="params"></div></div>
         </section>
     </div>
     <div class="gut v" id="g2" role="separator" aria-orientation="vertical" aria-label="Resize Metrics"></div>
     <!-- metrics -->
     <aside class="pn" data-pane="metrics" aria-label="Metrics" aria-live="polite">
-      <div class="ph"><span>Metrics</span><span style="margin-left:auto;margin-right:6px" class="tier" id="ktier"></span><button type="button" class="px" aria-label="Close Metrics">×</button></div>
+      <div class="ph"><span>Design</span><span style="margin-left:auto;margin-right:6px" class="tier" id="ktier"></span><button type="button" class="px" aria-label="Close Design">×</button></div>
       <div class="pb side">
+        <div class="dhead side-head">
+          <input class="name" id="dname" aria-label="Design name">
+          <span class="fam" id="dfam"></span>
+          <span class="acts"><button type="button" class="btn" id="dsave" hidden>Save</button><button type="button" class="btn" id="dsavenew">Save as new design</button><button type="button" class="btn" id="ddel" hidden>Delete</button></span>
+        </div>
       <div class="kpis" id="kpis"></div>
-      <div><h2 style="margin-bottom:8px">Fidelity</h2><div class="ladder" id="ladder"></div></div>
+      <div><h2 style="margin-bottom:8px">Simulate</h2><div class="ladder" id="ladder"></div></div>
+      <div><h2 style="margin-bottom:8px">Parameters</h2><div class="params" id="params"></div></div>
       <div class="extra" id="extra"></div>
       </div>
     </aside>

@@ -2,7 +2,8 @@
 // the corona's ion cloud, air tracers advected through the LES mean flow, and the drops' fates from a capture run.
 // Solver axes (x, y across, z along the tube) are drawn as (x, z, -y): the tube stands up.
 //   window.Sim3D = { init(el), setStack(device), setMesh(mesh), setIons(pts, mirrored), setFlow(grid),
-//                    setDrops(sample | null), setLayer(name, on) }
+//                    setDrops(sample | null), setLayer(name, on), setLive(info | null) }
+// setFlow's grid may carry `plane` (the axial mid-plane at full resolution): drawn as an air-speed slice.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/OrbitControls.js";
 
@@ -11,7 +12,7 @@ const INFERNO = [[0, 0, 4], [31, 12, 72], [85, 15, 109], [136, 34, 106], [186, 5
 const inferno = t => { t = Math.min(1, Math.max(0, t)) * (INFERNO.length - 1); const i = Math.min(INFERNO.length - 2, Math.floor(t)), u = t - i; return INFERNO[i].map((c, k) => (c + (INFERNO[i + 1][k] - c) * u) / 255); };
 
 let renderer, scene, camera, controls, host, legendEl;
-let dev = null, stack = new THREE.Group(), plates = new THREE.Group(), ionsObj = null, airObj = null, dropsObj = null, tube = null;
+let dev = null, stack = new THREE.Group(), plates = new THREE.Group(), ionsObj = null, airObj = null, dropsObj = null, tube = null, planeObj = null, planeInfo = null, liveInfo = null;
 let flow = null, air = null, ionInfo = null;
 // a soft round sprite for point clouds (the default square aliases into stripes on the 1 mm cell lattice)
 const DOT = (() => {
@@ -21,7 +22,9 @@ const DOT = (() => {
   g.fillStyle = r; g.fillRect(0, 0, 64, 64);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 })();
-const layers = { electrode: true, ions: true, air: true, drops: true };
+const layers = { electrode: true, ions: true, air: true, drops: true, plane: true };
+let frameCap = 60;   // fps; setFrameCap lowers it while a solver shares the GPU
+function setFrameCap(f) { frameCap = f; }
 const AIR_N = 2600, SLOW = 0.06;   // tracers; the flow plays at 6% speed (2 m/s bulk: one pitch in ~0.25 s)
 
 function init(el) {
@@ -49,10 +52,14 @@ function init(el) {
   resize();
   let vis = true;
   new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(host);
-  let last = performance.now();
+  let last = performance.now(), lastDraw = 0;
   const frame = now => {
-    const dt = Math.min(0.05, (now - last) / 1e3); last = now;
-    if (vis && !document.hidden && host.offsetParent !== null) { stepAir(dt); controls.update(); renderer.render(scene, camera); }
+    const dt = Math.min(0.1, (now - last) / 1e3);
+    if (now - lastDraw >= 1000 / frameCap - 2) last = now;
+    // capped: a fast display (or a browser without vsync) otherwise takes the GPU from a running solver
+    if (vis && !document.hidden && host.offsetParent !== null && now - lastDraw >= 1000 / frameCap - 2) {
+      lastDraw = now; stepAir(dt); controls.update(); renderer.render(scene, camera);
+    }
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
@@ -149,8 +156,7 @@ function setIons(pts, mirrored) {
 /** Air tracers through a downsampled mean flow {mx, my, mz, h, hz, origin, uvw, mirrored}. */
 function setFlow(g) {
   flow = g;
-  mirroredFrame = g.mirrored; plateZ = g.plateZ;
-  placePlates();
+  if (g.mirrored !== mirroredFrame || g.plateZ !== plateZ || !plates.children.length) { mirroredFrame = g.mirrored; plateZ = g.plateZ; placePlates(); }   // live frames: plates stay put
   if (!airObj) {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(6 * AIR_N), 3));
@@ -161,7 +167,39 @@ function setFlow(g) {
     for (let i = 0; i < AIR_N; i++) spawnAir(i, Math.random() * dev.plates * dev.pitch);
   }
   airObj.visible = layers.air;
+  setPlane(g.plane || null);
 }
+// air speed in the axial plane: dark navy (still) -> blue -> cyan -> white (fastest)
+const SPEED = [[8, 12, 28], [22, 48, 110], [40, 110, 200], [70, 190, 235], [190, 240, 255], [255, 255, 255]];
+const speedCol = t => { t = Math.min(1, Math.max(0, t)) * (SPEED.length - 1); const i = Math.min(SPEED.length - 2, Math.floor(t)), u = t - i; return SPEED[i].map((c, k) => c + (SPEED[i + 1][k] - c) * u); };
+function setPlane(p) {
+  if (planeObj) { stack.remove(planeObj); planeObj.geometry.dispose(); planeObj.material.map.dispose(); planeObj.material.dispose(); planeObj = null; }
+  planeInfo = null;
+  if (!p || !dev) { legend(); return; }
+  const { nx, nz, h, hz, x0, uw } = p, reps = dev.plates, W = nx, H = nz * reps;
+  // the colour scale follows the bulk: 0 .. 2x the plane's mean axial speed over its moving cells
+  let sw = 0, cnt = 0;
+  for (let c = 0; c < nx * nz; c++) { const w = Math.abs(uw[2 * c + 1]); if (w > 1e-3) { sw += w; cnt++; } }
+  const vmax = Math.max(0.5, 2 * (cnt ? sw / cnt : 1));
+  const px = new Uint8Array(4 * W * H);
+  for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) {
+    const o = 2 * (i + nx * k), sp = Math.hypot(uw[o], uw[o + 1]), x = x0 + (i + 0.5) * h;
+    const c = speedCol(sp / vmax), a = Math.abs(x) > dev.R ? 0 : sp < 1e-4 ? 40 : 215;
+    for (let r = 0; r < reps; r++) { const q = 4 * (i + W * (k + nz * r)); px[q] = c[0]; px[q + 1] = c[1]; px[q + 2] = c[2]; px[q + 3] = a; }
+  }
+  const tex = new THREE.DataTexture(px, W, H, THREE.RGBAFormat);
+  tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.colorSpace = THREE.SRGBColorSpace; tex.needsUpdate = true;
+  const wid = nx * h, L = nz * hz * reps;
+  const g = new THREE.PlaneGeometry(wid, L);
+  g.translate(x0 + wid / 2, L / 2, 0);   // solver y = 0 is scene z = 0
+  planeObj = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false }));
+  planeObj.renderOrder = 1; planeObj.visible = layers.plane;
+  stack.add(planeObj);
+  planeInfo = { vmax };
+  legend();
+}
+/** The live run's readout over the view (null clears it). */
+function setLive(info) { liveInfo = info; legend(); }
 function spawnAir(i, z = 0) {
   const r = dev.R * 0.97 * Math.sqrt(Math.random()), th = 2 * Math.PI * Math.random();
   air.x[i] = r * Math.cos(th); air.y[i] = r * Math.sin(th); air.z[i] = z; air.age[i] = 0;
@@ -231,6 +269,7 @@ function setLayer(k, on) {
   if (k === "ions" && ionsObj) ionsObj.visible = on;
   if (k === "air" && airObj) airObj.visible = on;
   if (k === "drops" && dropsObj) dropsObj.visible = on;
+  if (k === "plane" && planeObj) planeObj.visible = on;
 }
 
 function legend() {
@@ -238,10 +277,13 @@ function legend() {
   const rows = [];
   const e = v => { const k = Math.floor(v); return `${(10 ** (v - k)).toFixed(0)}e${k}`; };
   if (ionInfo && ionsObj) rows.push(`<div class="lr">ions <i style="background:linear-gradient(90deg,${INFERNO.slice(2).map(c => `rgb(${c})`).join(",")})"></i> ${e(ionInfo.lo)}–${e(ionInfo.hi)} /m³</div>`);
+  if (planeInfo && planeObj) rows.push(`<div class="lr">air speed <i style="background:linear-gradient(90deg,${SPEED.map(c => `rgb(${c})`).join(",")})"></i> 0–${planeInfo.vmax.toFixed(1)} m/s</div>`);
   if (dropsObj) rows.push(`<div class="lr"><b style="color:#5b9dff">●</b> out <b style="color:#ff8a4d">●</b> wall <b style="color:#ffc247">●</b> plate</div>`);
   legendEl.innerHTML = rows.join("");
   legendEl.hidden = !rows.length;
+  const hud = host.parentElement.querySelector(".s3-hud");
+  if (hud) { hud.hidden = !liveInfo; if (liveInfo) hud.innerHTML = liveInfo; }
 }
 
-window.Sim3D = { init, setStack, setMesh, setIons, setFlow, setDrops, setLayer };
+window.Sim3D = { init, setStack, setMesh, setIons, setFlow, setDrops, setLayer, setLive, setFrameCap };
 window.dispatchEvent(new Event("sim3d-ready"));
