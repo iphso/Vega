@@ -3777,3 +3777,8 @@ Argon (Sol2D only, no 2-D neutrals, from far5 attached): 0.1% converged (targets
 (0.1 MW total) detached, fronts climbing slowly (5.5 mm: 9 -> 18.8 m; 4.4 mm: 3 -> 12.7 m over 4 s). A slow far-SOL
 thermal collapse, not a solver blow-up. Relaunched as parallel long marches (STEPS 20000) at 0.2/0.4/0.6/0.8/1.0/1.2/1.6%
 from the 0.1% state, plus 0.2% with REGRID 200 (is the jitter regrid noise?): arzL_cz*.
+- 13:00 status (~1 s plasma time): Sol2D-only argon marches detach outer -> inner: separatrix tube T_t 101 / 77 / 61 / 12.6 eV at
+  0.8 / 1.0 / 1.2 / 1.6% Ar; fronts still drifting. Coupled (2-D neutrals): 1.2% -> every tube T_t <= 2.3 eV at 0.1 s; fan-edge
+  neutral exchange 3e22 -> 8-9e23 /s once detached (fan opens), pumped 7e20 -> 2.3e21 /s.
+- AICR set up (memory aicr-exhaust-runs); smoke reproduces local. Pilot submitted (jobs 1807079-96): CZ {0.4,0.8,1.2}% x
+  GEOM {s_both_0.05_0.02, s_both_0.1_0.1, none} x PUMPALB {0.9, 0.5}, from s2n_cz0_baf, PHYS_DT 2 ms, ITER 6000 (12 s).
