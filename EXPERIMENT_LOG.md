@@ -3817,3 +3817,31 @@ GEOM {none, s_both_0.05_0.02, s_both_0.1_0.1} × floor-pump albedo {0.5, 0.9}. R
     front's foot. The cold region is barely resolved.
 - Follow-ups on AICR (runs/hyst): up-scan 0.9/1.0/1.1% from 0.8%; down-scan 1.0/0.8/0.6/0.4% from the
   detached 1.2% state (hysteresis).
+
+### 2026-11-15 late — detachment hysteresis (AICR runs/hyst, all 7 converged)
+
+Same setup as the pilot (s_both_0.05_0.02, floor-pump albedo 0.9). Up-scan from the converged 0.8% state, down-scan from the detached 1.2% state:
+
+| Ar | branch | sep T_t (eV) | sep front (m) | tubes < 5 eV | fuel / pumped (/s) |
+|---|---|---|---|---|---|
+| 0.4% | down | 115 | 0 | 8 | 6.8e21 / 2.2e21 |
+| 0.6% | down | 3.3 | 1.4 | 12 (marginal) | 6.8e21 / 3.8e21 |
+| 0.8% | up (pilot) | 73 | 0 | 10 | 6.3e21 / 1.9e21 |
+| 0.8% | down | 1.2 | 16.7 | 12 | 2.0e22 / 2.0e22 |
+| 0.9% | up | 0.6 | 41 | 12 | 4.0e21 / 3.8e21 |
+| 1.0% | up | 0.6 | 47.5 | 12 | 5.8e21 / 5.5e21 |
+| 1.0% | down | 1.0 | 28 | 12 | 2.3e22 / 2.2e22 |
+| 1.1% | up | 0.6 | 49 | 12 | 6.0e21 / 5.7e21 |
+
+- **The separatrix detaches between 0.8 and 0.9% Ar on the way up**, matching CFS's 0-D ~0.9% estimate.
+- **Hysteresis window ≈ 0.6–0.8% Ar.** Down from detached, 0.8% stays fully detached (1.2 eV versus 73 eV
+  on the up branch). 0.6% is marginal (2–3 eV, fronts at the target). It re-attaches by 0.4% (115 eV;
+  the outer 8 tubes stay detached, versus 6 on the up branch). Both branches are converged steady states
+  of the same equations (Picard resid ~1e-9, Sol2D steady), so the model is genuinely bistable: the
+  radiation-front bifurcation known from seeded-detachment experiments.
+- The down-branch states run at about 4× higher particle throughput (fuel ≈ pumped ≈ 2e22/s), and their fronts sit lower for the same Ar.
+- **Outer tubes (≥4.4 mm) put the front at/above the main X-point** (front/X 0.9–1.18) on the detached
+  branch at 0.8–1.1%. This is an X-point-radiator/MARFE-like regime for the far SOL that a design would need to watch.
+- Surrogate implication: the state is not a function of the inputs alone. The sweep must record its
+  continuation path, or the surrogate must predict both branches (or the bistable band), plus a
+  "which branch" label.
