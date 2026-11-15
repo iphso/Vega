@@ -3712,3 +3712,18 @@ ARC (12 V3A tubes, D 0.05 chi 0.1) failures, in order:
 3. densityConstraint had the wrong sign (Constraint1D: lambda relaxes as c/tau, c must fall as lambda rises):
    fuelling driven to 1e-90. Also solveSteady declared convergence on a steady state off the constraint. Both fixed,
    tested (two density targets each held to 1e-4, monotone fuel). Full suite 212/212.
+
+### 2026-11-14 night — ARC lambda_q as an OUTPUT of chi_perp (Sol2D, StoneLab 1955b64 + report fix)
+12 V3A tubes 0.1-5.5 mm, 60 MW into the separatrix tube above its X-point, n_sep held at 1.000e20 by solved
+distributed core fuelling, two-T, 1-D recycling, no seeding, CLOSED far boundary, D = chi/2.
+| chi m2/s | lambda_q fit/integral mm | lambda_Tu mm | lambda_q/lambda_Tu | T_u0/T_t0 eV | fuelling /s | targets MW | CX net MW |
+| 0.03 | 0.581/0.578 | 1.82 | 0.32 | 600/274 | 1.39e22 | 48.7 | 7.7 |
+| 0.05 | 0.732/0.726 | 2.26 | 0.32 | 542/200 | 1.71e22 | 49.4 | 6.3 |
+| 0.10 | 1.028/1.025 | 3.22 | 0.32 | 467/123 | 2.05e22 | 49.7 | 5.2 |
+All converged (steadiness <6e-7, tube residual <1e-9, power residual 0.00 MW). lambda_q ~ chi^0.48 (diffusive
+sqrt(chi L/c_s)); CFS 0.718 mm <-> chi ~0.048 m2/s, ~10x below typical SOLPS fits on present machines (consistent
+with drift-set widths at high B_p -- interpretation). lambda_q/lambda_Tu ~ 2/7 Spitzer check holds.
+Caveat: closed far wall -> lambda_n 9-15 mm (far tubes stay dense); decay-wall case (FAR=5 mm) running.
+Earlier "missing 5 MW" was CX+recombination (otherSources) not printed; report now prints every term.
+Hermes slab: restart with 10x output step crashed (NaN density, beuler); relaunched from output 6 at timestep 2e4
+nout 50 (run3.log, ~13 min/output).
