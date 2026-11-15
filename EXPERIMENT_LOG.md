@@ -3697,3 +3697,18 @@ Benchmarks running:
   Leg1D side: scripts/exhaust/slab-bench.ts (Sol2D, 20 tubes, two-T, kinetic sheath, kappaZ 2.17).
 - ARC lambda_q from chi: scripts/exhaust/arc-transport.ts -- 12 V3A tubes (0.1-5.5 mm), all 60 MW into tube 0 above
   its X-point (s < 74.6 m), n_sep floor on tube 0 only, Leg1D 1-D recycling, no argon. First case D 0.05 chi 0.1.
+
+### 2026-11-14 late — slab benchmark vs Hermes-3; ARC run debugging (StoneLab 584bbc4, 1955b64)
+Slab (D 0.2, chi 0.5), Hermes output 6 (still drifting ~3%/output; restart running, run2.log) vs Sol2D 20 tubes:
+n_u col0 2.339 vs 2.276 e19; T_e,u ~2%, T_i,u ~1%, Gamma_t 1-3%; T_e,t Hermes ~20% higher (face value vs last
+cell centre -- convention, to resolve); lambda_n,u 8.47 vs 8.28 mm; lambda_Te,u 26.0 vs 24.9 mm. Sol2D closes
+particles 1.00000, power 0.99996.
+ARC (12 V3A tubes, D 0.05 chi 0.1) failures, in order:
+1. One-cell fuel-only floor on tube 0 cannot hold n_sep against the ~1e6 /s cross-field drain: n_u0 collapsed to
+   0.2e20, T_t 1150 eV. Replaced by distributed core fuelling whose amplitude is a solved constraint
+   (Sol2D.densityConstraint, = Hermes upstream_density_feedback solved exactly).
+2. Constrained Newton branch was not equilibrated -> dt stalled at 1e-10..1e-9 (3000 steps reached t 4e-6 s;
+   numbers from that run are meaningless). Fixed (shared scaled solve): dt ~1e-5 within 100 steps.
+3. densityConstraint had the wrong sign (Constraint1D: lambda relaxes as c/tau, c must fall as lambda rises):
+   fuelling driven to 1e-90. Also solveSteady declared convergence on a steady state off the constraint. Both fixed,
+   tested (two density targets each held to 1e-4, monotone fuel). Full suite 212/212.
