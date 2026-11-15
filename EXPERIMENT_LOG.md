@@ -3782,3 +3782,38 @@ from the 0.1% state, plus 0.2% with REGRID 200 (is the jitter regrid noise?): ar
   neutral exchange 3e22 -> 8-9e23 /s once detached (fan opens), pumped 7e20 -> 2.3e21 /s.
 - AICR set up (memory aicr-exhaust-runs); smoke reproduces local. Pilot submitted (jobs 1807079-96): CZ {0.4,0.8,1.2}% x
   GEOM {s_both_0.05_0.02, s_both_0.1_0.1, none} x PUMPALB {0.9, 0.5}, from s2n_cz0_baf, PHYS_DT 2 ms, ITER 6000 (12 s).
+
+### 2026-11-15 evening — AICR detachment pilot: 18/18 converged
+
+Coupled Sol2D + 2-D neutrals (exchange mode, implicit cross-tube neutrals, side recycling, core leak,
+lockstep PHYS_DT 2e-3, pump-gain controller), from s2n_cz0_baf. Grid: CZ {0.4, 0.8, 1.2}% Ar ×
+GEOM {none, s_both_0.05_0.02, s_both_0.1_0.1} × floor-pump albedo {0.5, 0.9}. Results in
+~/Projects/stonelab-runs/exhaust-mol/pilot/. **Failure rate 0/18** (one case took ~600 its to reach the
+1e-6 steadiness; all Picard residuals < 4e-8, per-tube particle residuals ~1e-16).
+
+| Ar | sep tube T_t (eV) | tubes < 5 eV (of 12) | sep front (m along B) | fuel (/s) | pumped (/s) |
+|---|---|---|---|---|---|
+| 0.4% | 90–104 | 6 (≥1.6 mm) | 0 | 8.5–9.8e21 | 1.4–2.9e21 |
+| 0.8% | 73–81 (one case 13.5) | 10 | 0 | 5.3–8.0e21 | 1.6–3.6e21 |
+| 1.2% | 0.5 | 12 | 58–60 | 2.5–4.4e21 | 2.2–4.2e21 |
+
+- Detachment proceeds outer → inner; the separatrix tube detaches between 0.8 and 1.2% Ar (CFS 0-D: ~0.9%).
+- **Fronts at 1.2% sit between the two X-points**: the main X-point is 173 m (sep tube) to 78 m (5.5 mm)
+  above the target along B, the secondary X-point is 26.5 m (sep) and drops to ~0 beyond 2.6 mm.
+  Fronts are 30–60 m, i.e. above the secondary X-point and at 0.26–0.35 (inner tubes) and up to 0.84 (outer) of the main-X-point distance — the V3A design regime.
+- Baffle geometry and pump albedo move T_t by ≤15% and the fronts by ≤ a few m. The one exception is
+  0.8% / s_both_0.1_0.1 / albedo 0.9, which is far more detached (T_t0 13.5 eV, 11 tubes < 5 eV)
+  than its 5 neighbours: a detachment cliff/bistability. Hysteresis test launched (below).
+- Pumped rises 1.5 → 4e21/s with detachment; fuelling drops as more of the core source comes from the
+  2-D leak.
+- **Pressure diagnostic bug**: the old "divertor-volume neutrals = 0.02–0.24 Pa" was a 2-D-grid average
+  over everything below the X-point. In exchange mode the in-fan neutrals live in the 1-D legs, so it
+  missed them. The new diagnostics (StoneLab fe2bee2) report in-fan pressure near the target, 2-D
+  pump-face pressure and front/X-point. From the converged states, in-fan 3 eV-atom pressure in the
+  last metre is 5–140 Pa for attached/partially detached tubes, and the target cell holds
+  20–9000 Pa (the 9000 Pa is the high-recycling tube just outside the detached band). Fully detached
+  (1.2%): ~5 Pa in the last 5 m. That brackets CFS's ~20 Pa; molecules are still off (atoms only).
+  - Caveat: the detached legs' adaptive grid puts a single 7 m cell between the target and the
+    front's foot. The cold region is barely resolved.
+- Follow-ups on AICR (runs/hyst): up-scan 0.9/1.0/1.1% from 0.8%; down-scan 1.0/0.8/0.6/0.4% from the
+  detached 1.2% state (hysteresis).
