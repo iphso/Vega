@@ -3845,3 +3845,26 @@ Same setup as the pilot (s_both_0.05_0.02, floor-pump albedo 0.9). Up-scan from 
 - Surrogate implication: the state is not a function of the inputs alone. The sweep must record its
   continuation path, or the surrogate must predict both branches (or the bistable band), plus a
   "which branch" label.
+
+### 2026-11-15 night — BUG: neutral inputs did not follow plasma regrids (StoneLab 77383c1); pilot rerun
+
+- `Sol2D.regrid()` (regridEvery 50 inside each solve) moved every tube's cells but never told
+  `TubeNeutralCoupling`. The exchange backgrounds stayed on the old cell indices, and the tube→grid cell
+  map (`cellOf`) was never recomputed. Every coupled run regridded during its early iterations (long
+  solves while fronts moved), so from then on the tube neutrals were deposited into the 2-D grid at stale
+  positions. Fix: `Sol2D.onRegrid` hook → `TubeNeutralCoupling.tubesRegridded(sOld)`, which interpolates
+  backgrounds, pins, molecules and Anderson history, then remaps.
+- Restart bugs found on the way:
+  - The json's `coreParticles` (= fuel + core leak) was read back as fuel, so restarts double-counted
+    the leak (n_u0 1.07–1.15 in iteration 1).
+  - The exchange backgrounds were not saved, so restarts went cold. A cold 2-D neutral restart knocked
+    5 of 6 attached 0.8% cases onto the detached branch.
+  - Now the backgrounds, fuelArea and leakAmp are saved and restored, the first iteration is warm,
+    and pumpGain is restored.
+- Check: converged 0.8% state → restart r3 (fixed code, from a stale-map state) moved pumped 1.49 → 1.60e22
+  and T_t by < 0.1 eV. A second restart r4 resumes at residual 4.5e-9 with identical numbers (exact).
+- **The pilot/hysteresis numbers above were computed with the stale map.** The effect on the one checked
+  case is ~10% in particle throughput and negligible in T_t and fronts, but all 25 cases are being rerun
+  on AICR (runs/pilot2, runs/hyst2; hysteresis jobs chained afterok on their pilot starts) before the
+  numbers are used.
+- The rediag/ restarts from old pilot jsons are void (cold restarts).
