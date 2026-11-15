@@ -3747,3 +3747,33 @@ Cells converged (0.1%); tubes ~3% on the fitted lambda_q. The INTEGRAL width is 
 the innermost band's average q, and all core power enters that band, so a thinner tube 0 = sharper peak (-18%).
 Quote the fit; fix the integral to use the fit's q0 if needed. Separatrix T_u/T_t move ~3%/13% with tube count.
 (Closed-wall runs show "far wall 0.03 MW": 0.05% bookkeeping offset, not chased.)
+
+### 2026-11-15 — detachment + boundary physics on the converged transport model (StoneLab 0529048 + driver fixes)
+User: detachment and the boundary physics are what we care about; local CPU + AICR available.
+Built (StoneLab 0529048):
+- Sol2D `neutrals: true`: tube neutral atoms cross between adjacent tubes IMPLICITLY (same Newton system as the plasma):
+  G_n = dn I / (d fbar / D_n + 4/vbar), D_n = (eT_n/m)/(n(<sv>cx+<sv>iz)) harmonic between cells, flux-limited to the
+  one-way thermal flux. Leg1D external.neutrals hook + diagnostics (externalNeutrals, closes particleResidual).
+  Test: recycling only on tube 0, neighbours fed across field; net/gross exchange < 1e-10, every tube balance < 1e-4.
+- TubeNeutralCoupling `implicitNeighbours`: the 2-D neutral grid touches only the fan's two edges (tube 0 inner side,
+  outer tube outer side, half v_n/width each); `sideRecycle`: Sol2D.farLoss() (far-boundary plasma loss) recycles into
+  the 2-D grid at the wall.
+- scripts/exhaust/arc-sol2d.ts: Sol2D (n_sep constraint on core fuelling) + 2-D neutrals (V3A wall, GEOM baffles/pumps),
+  core leakage (2-D neutrals ionised at psiN<1 above the X-point) added to the core source so the solved fuelling is
+  the EXTERNAL puff/pellet rate; PHYS_DT lockstep; pump-gain controller when the fuelling hits its floor (FUELMIN).
+- arc-transport CZS argon continuation with per-tube T_t / 5 eV front prints.
+Smoke test (steady-per-iteration mode): infeasible first step -> fuelling to 1e-54, n_u0 3.2, 44 min/iteration.
+Fixed: fuelling floor, lockstep (PHYS_DT 2 ms), pump controller.
+
+**Result: first converged ARC solution with cross-field transport + 2-D neutrals + baffles** (s2n_cz0_baf; chi 0.05,
+D 0.025, 5 mm far decay, no argon, baffles s_both_0.05_0.02, floor pump albedo 0.9): 112 iterations, 343 s.
+Picard residual 1.3e-9, plasma steady 9e-7, per-tube particle residuals ~1e-16, power residual 0.00 MW.
+- targets 47.5 MW, CX/rec 7.8, ionisation 2.9, H rad 0.6, far wall 2.0 MW of 60. T_t 210 (sep) ... 2.5 eV (5.5 mm), all attached.
+- External fuelling 1.43e22/s; core leakage of recycled neutrals 1.14e22/s; pumped only 7.0e20/s.
+- Divertor-volume neutrals 5e16 m^-3 = 0.02 Pa vs CFS 20 Pa: attached fan is opaque (ionises its recycling in place);
+  expected to change with detachment -> argon.
+Argon (Sol2D only, no 2-D neutrals, from far5 attached): 0.1% converged (targets 45.9 MW, Ar 3.2 MW, lambda_q 0.718).
+0.2%: not steady after 3000 steps / 4.2 s plasma time. Power tubes (<=2.6 mm) steady to ~3% jitter; tubes 3.4-5.5 mm
+(0.1 MW total) detached, fronts climbing slowly (5.5 mm: 9 -> 18.8 m; 4.4 mm: 3 -> 12.7 m over 4 s). A slow far-SOL
+thermal collapse, not a solver blow-up. Relaunched as parallel long marches (STEPS 20000) at 0.2/0.4/0.6/0.8/1.0/1.2/1.6%
+from the 0.1% state, plus 0.2% with REGRID 200 (is the jitter regrid noise?): arzL_cz*.
