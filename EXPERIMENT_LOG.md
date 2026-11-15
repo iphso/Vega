@@ -3727,3 +3727,13 @@ Caveat: closed far wall -> lambda_n 9-15 mm (far tubes stay dense); decay-wall c
 Earlier "missing 5 MW" was CX+recombination (otherSources) not printed; report now prints every term.
 Hermes slab: restart with 10x output step crashed (NaN density, beuler); relaunched from output 6 at timestep 2e4
 nout 50 (run3.log, ~13 min/output).
+
+### 2026-11-14 night — far boundary: closed vs 5 mm decay wall (chi 0.05, D 0.025; StoneLab 5a0bee1+)
+First decay attempt froze at t=0: Leg1D admissible caps used the outer tube's NET cross-field heating (negative
+with a wall sink) -> T cap ~50 eV. Caps now see received heat only. Report's far-wall MW was 5x high (B/B_pol);
+fixed (far = P_in - sum of band external terms; the per-term budget closes to 0.00 MW).
+| far | lambda_q fit/int mm | lambda_n mm | lambda_Tu mm | fuelling /s | targets MW | far wall MW | n_u at 5.5 mm |
+| closed | 0.732/0.726 | 10.8 | 2.26 | 1.71e22 | 49.4 | 0 | 0.76e20 |
+| 5 mm decay | 0.749/0.702 | 5.67 | 2.33 | 2.89e22 | 48.4 | 1.84 | 0.40e20 |
+=> lambda_q is insensitive to the far boundary (2-3%); lambda_n and the fuelling needed for n_sep are not (2x, 1.7x).
+The decay length itself is a free parameter (no wall geometry yet).
