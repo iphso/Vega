@@ -3737,3 +3737,13 @@ fixed (far = P_in - sum of band external terms; the per-term budget closes to 0.
 | 5 mm decay | 0.749/0.702 | 5.67 | 2.33 | 2.89e22 | 48.4 | 1.84 | 0.40e20 |
 => lambda_q is insensitive to the far boundary (2-3%); lambda_n and the fuelling needed for n_sep are not (2x, 1.7x).
 The decay length itself is a free parameter (no wall geometry yet).
+
+### 2026-11-14 night — resolution check, chi 0.05 D 0.025 closed far side
+| grid | lambda_q fit/int mm | lambda_n | lambda_Tu | T_u0/T_t0 eV |
+| 12 tubes 120 cells (base) | 0.732/0.726 | 10.8 | 2.26 | 542/200 |
+| 12 tubes 200 cells | 0.733/0.729 | 10.7 | 2.27 | 542/203 |
+| 18 tubes (0.05-5.5 mm) 120 cells | 0.711/0.597 | 10.1 | 2.20 | 558/226 |
+Cells converged (0.1%); tubes ~3% on the fitted lambda_q. The INTEGRAL width is not tube-converged: it divides by
+the innermost band's average q, and all core power enters that band, so a thinner tube 0 = sharper peak (-18%).
+Quote the fit; fix the integral to use the fit's q0 if needed. Separatrix T_u/T_t move ~3%/13% with tube count.
+(Closed-wall runs show "far wall 0.03 MW": 0.05% bookkeeping offset, not chased.)
