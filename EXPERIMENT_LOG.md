@@ -4038,3 +4038,43 @@ Same setup as part 3 (0.8% Ar, no baffle, floor pump a=0.9 below Z -4). Tube dep
 - Far-SOL screening at 240/5mm: core leak 7.6e21 -> 5.4e21, sep T_t 220 -> 204 (more recycling in the far SOL).
 Next (not launched): switch production to LEG_SHEATH=consistent at 240/5mm; place a PFR/strike-point pump from the CFS
 geometry and drive throughput (or S_pump ~30 m³/s) as the input; then rerun the Ar scan + hysteresis.
+
+### 2026-11-16 — Undermind literature sweep (exhaust)
+Five Undermind deep searches (workspace "ARC exhaust + CFS blanket"), triaged in exhaust/LIT_UNDERMIND_2026-11-16.md.
+The summaries are abstract-level, not full-text reads. Biggest gaps found against our references:
+- Umansky 2017/2019 UEDGE X-point-target studies ("passively stable fully detached").
+- Lonigro 2026, first MAST-U XPT discharges (possible validation row).
+- Kryjak 2026 DLS-Extended.
+- Stangeby & Moulton 2020 analytic impurity-leakage model (an enrichment estimate we could implement).
+- Park 2024 / Lore 2024 SPARC SOLPS (pumping actuators).
+- DIV1D benchmark series (the nearest peer to Leg1D, ~50% vs SOLPS).
+- Moscheni 2025, open 32-machine detachment-access database.
+- Flanagan 2025 ELM-buffer criterion P_gas >~ 0.67 dW_ELM.
+The FLiBe blanket search was blocked by the free-tier limit and is still to run.
+
+### 2026-11-16 — Pump from CFS's published geometry: placement, speed, and the sub-divertor gas (runs/pump, local)
+
+User: "start with what you can infer from what CFS has already published".
+Published facts used: V3A wall outline (device_V3A.json, 33 pts; CFS says not final), Eich/Body JPP 2026 §5: p_div ~20 Pa
+(flux-inferred D2, T_wall 900 K) and S_pump ~30 m³/s (AUG-like) => 4.8e22 D2/s ≈ 1e23 D/s. No pump location is published
+(Hillesheim 2026 overview / ARC V2A SOLEDGE2D abstract searched; nothing on ducts).
+- 2-D neutral map (driver now dumps grid2d + tube paths; StoneLab commit "PUMPS"): the fan strikes the tip of the outer
+  baffle at (4.94,-3.52). The only open volume in the V3A outline that can host a pump duct is the chamber below the
+  strike point, R 4.4-5.3, Z -3.5..-4.09; its floor is where the Z<-4 floor pump already sits => placement was already
+  the published-geometry choice. Gas: ~1-3 Pa in the SOL-side channel, 0.05 Pa in the chamber.
+- Old pump (albedo 0.9 on 23.9 m² floor) = S_eff ~1e4 m³/s, ~300x CFS's 30 m³/s.
+- New option PUMPS (m³/s): 1-a = S/(A vbar/4), controller off. From the converged t_fs_1e21 state:
+  | S (m³/s) | pumped (/s) | implied chamber n (m^-3) | sep T_t |
+  | 30 | 4.2e18 | 1.4e17 (0.067 Pa @3 eV) | 191 |
+  | 300 | 4.1e19 | 1.4e17 | 191 |
+  | ~1e4 (old albedo 0.9) | 1.0e21 | 1.0e17 | 204 |
+  Pumped scales exactly with S: the chamber density is NOT set by the pump but by how few neutrals escape the fan.
+- **Finding: our neutral model fails the empirical Kallenbach link between target flux and sub-divertor pressure.**
+  In AUG that relation is calibrated by sub-divertor baratrons (pressure there ≈ flux-inferred value). Ours: flux-inferred
+  33 Pa (900 K D2, n_D ~5e21 m^-3) vs chamber 1.4e17 atoms m^-3 => ~4 orders of magnitude in density. With CFS's
+  S = 30 m³/s our throughput is 4e18/s vs CFS's ~1e23/s. Pump location and strength cannot fix this.
+- Likely cause (open items already listed): recycling is born inside sub-grid tube cells as 3 eV diffusive atoms and is
+  re-ionised in the fan; no molecules (exchange mode), no kinetic reflection, no 900 K gas. The chamber only sees what
+  diffuses out of the plasma.
+Next: give the 2-D neutrals a cold molecular/reflected population launched from the target into the open volume and
+check it against the Kallenbach flux-to-pressure relation (AUG/JET data in Kallenbach 2018/2024) before any Ar scan.
