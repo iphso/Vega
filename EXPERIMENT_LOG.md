@@ -3975,3 +3975,33 @@ coarse V3A wall gives field-line incidence of only 0.1–0.5°, far more grazing
 
 Status: all prior ARC detachment numbers (pilot, pilot2, hyst, hyst2) predate these fixes and are superseded. Fresh
 baselines (cz 0, three geometries incl. corrected tight baffle f_both_0.05_0.02) running in runs/audit2.
+
+### 2026-11-15 late night — AUDIT part 3: ARC grid convergence, controller confound, throughput (runs/audit2)
+
+All on the fixed code (StoneLab 1647a1a), 0.8% Ar, no baffle, floor pump a=0.9, from pilot2 p_cz0.008_none_pa0.9.
+| case | sep T_t | tube 0.3/0.5/0.7 mm T_t | fronts 1.6–5.5 mm (m) | pump gain | CFS-def p_div 900 K | its |
+| CELLS 120, MONLEN 2 cm | 70 | 62 / 47 / 11 | 14–42 | 1.0 | 44 Pa | 167 |
+| 240, 2 cm | 171 | 150 / 107 / 15 | 17–46 | 2.9 | 34 | 229 |
+| 240, 5 mm | 220 | 191 / 137 / 13 | 16–46 | 1.0 | 33 | 185 |
+| 240, 1 mm | 242 | 208 / 156 / 49 | 16–46 | 2.3 | 17 | 216 |
+| 360, 1 mm (it 14, unconverged) | ~294 | 258 / 213 / 142 | 13–44 | 1.0 | — | — |
+| 120, 2 cm, REGRID 25 | 71 | 63 / 41 / 3.6 | 16–44 | 2.3 | 43 | 522 |
+| 120, 2 cm, PHYS_DT 1e-3 | 52 | 32 / 3.0 / 1.0 | 21–47 | 1.0 | 53 | 147 |
+- **NOT grid-converged at the separatrix target**: 70 -> 171 -> 220 -> 242 -> (~294) eV. Detached outer-tube fronts ARE
+  converged (±3 m). The attached/detached status of the 0.5–0.7 mm tubes, i.e. where the separatrix detachment
+  threshold sits, is not. Every earlier threshold (incl. "0.8–0.9% like CFS") was at CELLS 120 / 2 cm => biased low.
+- **Path dependence**: PHYS_DT 1e-3 vs 2e-3 (same start, both converged to 1e-9) give different states (tube 0.5 mm:
+  3.0 vs 47 eV). Multiple steady states / branch selection by the march.
+- **Pump-gain controller is a confound**: external fuel sits at FUELMIN (1e21/s) because the core leak (7–15e21/s)
+  over-fuels n_sep; the controller then raises the pump gain to 1.0–3.3 depending on the run, i.e. different machines.
+- Baselines cz 0 (none / f_both_0.05_0.02 / f_both_0.1_0.1): identical (T_t sep 480 eV, all attached, CFS-def p_div 10.5 Pa
+  900 K), baffles irrelevant when attached; pump gain 1.9–3.3. Particle closure fuel vs pumped -2.7..-3.5%: the known
+  Sol2D equal-binormal non-conservation, ~5e19/s absolute (≈1e-4 of the target flux), now large relative to a 1e21 fuel.
+- Far-SOL screening added (FARSCREEN, default on): ionises 3.8e21/s of wall neutrals beyond 5.5 mm, but the core
+  leak only falls 1.0e22 -> 6.9e21: most leak is near-SOL neutrals crossing the separatrix (physical).
+- **Throughput is an arbitrary input today, and ~100x below CFS.** With n_sep fixed and fuel pinned at FUELMIN, FUELMIN
+  sets throughput (1e21/s) and thereby pump strength and divertor neutral density. CFS JPP 2026 §5: p_div 20 Pa,
+  S_pump ~30 m³/s => ~4.8e22 D2/s ≈ 1e23 D/s. Our 2-D pump-face atom pressure 0.04–0.2 Pa (~0.003–0.015 Pa D2-equivalent
+  at equal flux) vs 20 Pa. Since p_div is the primary detachment control (Kallenbach), this is first-order.
+Running: LEG_SHEATH=consistent at 120/2cm, 240/5mm, 240/1mm (does the Hermes-style BC converge on ARC?); FUELMIN 1e19
+(controller off); FUELMIN 1e21/1e22/1e23 with far-SOL screening at 240/5mm (can the floor pump reach CFS throughput?).
