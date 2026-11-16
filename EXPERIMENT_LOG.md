@@ -4078,3 +4078,135 @@ Published facts used: V3A wall outline (device_V3A.json, 33 pts; CFS says not fi
   diffuses out of the plasma.
 Next: give the 2-D neutrals a cold molecular/reflected population launched from the target into the open volume and
 check it against the Kallenbach flux-to-pressure relation (AUG/JET data in Kallenbach 2018/2024) before any Ar scan.
+2026-11-16 (round 2): four more Undermind searches plus full-text reads. Main points (detail in
+exhaust/LIT_UNDERMIND_2026-11-16.md):
+- Umansky 2019: the front is held by sidewall power loss between the throat and the front; P_max ∝ L_leg; needs
+  full recycling. Check our tubes' sink split.
+- Kryjak 2026: broad Ar radiation drives f_R,eff toward 1 (≈1.4 for f_R = 2), so our thin-front DLS on V3A
+  overstates the flux-expansion benefit.
+- Park 2024: SPARC pump-side pressure is ~1 Pa vs our 0.05 Pa floor pump.
+- Senichenkov 2025: SOLPS Ar enrichment 1.4-2.2 on AUG; the definition changes η by 3-10x.
+- Lonigro 2026: first MAST-U XPT; fronts only seen upstream of the secondary X-point; no reduced-model validation
+  exists yet.
+- Moscheni 2025: open 457-entry detachment-onset database (Zenodo 15878965; fetch pending a rate limit).
+- Blanket: BABY 1L (ClLiF, not FLiBe) has open OpenMC inputs (TBR 2.45e-3 measured vs 2.08e-3 modelled).
+
+### 2026-11-16 afternoon — Scorecard reruns on current code, both sheath BCs (StoneLab 03f7fa2)
+Runs: ~/Projects/stonelab-runs/exhaust-scorecard/sc1116/{consistent,ghost} (run.sh: identical inputs, only LEG_SHEATH
+differs). Datasets: tools/build_datasets.py -> sc1116/datasets. Page: https://claude.ai/artifact/HWDdqXZqoJwj9HMx2xQ1sV
+(Data type, "Exhaust model scorecard").
+
+**1. Experiments**
+- **TCV-X21** (2-D neutrals, MATCH=1), mean d over 8 target observables:
+  - ours new sheath 2.00, old 1.99;
+  - 2PM 2.25; GRILLIX 2.90; GBS 6.0.
+  - Closed tube: new 2.75, old 3.15.
+  - Worst observable: reversed q∥, d 3.5.
+- **AUG #39520**, c_N at a 2 eV target, n_u 2.5-5.5e19:
+  - At 3.3e19: new 4.08%, old 3.95%; extended Lengyel 3.8%; measured 2.0 ± 0.5%.
+  - Density exponent -2.2, vs measured -2.77 ± 0.36.
+  - f_mom: new 0.62, old 0.81; extended Lengyel fit 0.58.
+  - The new sheath stops at T_t 1.78 eV rather than exactly 2 (face vs cell definition).
+- **MAST-U** (2-D neutrals, c_C 3%): the sheath change makes no difference.
+  - CD: d 0.70.
+  - SXD: d 5.1, slope 0.025 vs measured 0.008 m/%.
+  - ED: d 5.3, slope 0.030 vs measured 0.008.
+  - CD/SXD sensitivity ratio: 0.5 vs measured 3.6. Still the main validation miss.
+
+**2. Code-to-code + runtime**
+- **Hermes-3 argon fronts:** within 0.02-0.3 m at 2.75-6% Ar. Near onset ours is 0.45-1 m upstream (2%: 4.25 vs 3.80).
+  - Mean |error| 0.42 m, max 0.97 m.
+  - Wall time: ours 132 s for 350 points; Hermes about 116 h total for 13 points (single thread, concurrent, upper bound).
+- **Hermes-3 slab:**
+  - n_u 3-6% low; T_e,u and T_i,u within 2%; n_t within 0.5%; Γ_t within 3%.
+  - T_e,t 16% low (9.1 vs 10.9 eV).
+  - Wall time: ours 73 s vs Hermes about 2.4 h (two restarts, not fully steady).
+
+**3. Physics** (scorecard-physics.ts, new)
+- **Grid**, target T vs cells 50-1600:
+  - old sheath: 10 → 42 eV, still rising;
+  - new sheath: 48-50 eV flat.
+- **Density ramp**, 30 m tube, 50 MW/m², D only: high-recycling growth, then flux rollover. Peak 1.17e25 at n_u 2e20
+  (T_t 0.94 eV), falling 28% by 3.4e20. All points converged, residuals ≤1e-7.
+- **Conduction integral** (n_u 3e19, L 15/30/60 m): T_u matches (T_t^3.5 + 3.5 q L/κ0)^(2/7) within 0.1-2.2%. The gap
+  grows at low T_t (convection).
+  - A few sheath-limited q 5e8-1e9 points stop at the step budget (residual 1e-16 but converged=false) and are
+    excluded from the plot.
+- **Lesson:** the first TPM sweep at n_u 5e18 was sheath-limited (T_t ≈ T_u), so the 2/7 check was meaningless there.
+  A stale process from it also overwrote the relaunch's output; use distinct filenames per relaunch.
+
+### 2026-11-16 evening — Working the scorecard failures (runs in ~/Projects/stonelab-runs/exhaust-scorecard/fix-*)
+All with LEG_SHEATH=consistent.
+
+**AUG #39520, nitrogen 2x high → two-temperature physics closes most of it.** aug-39520.ts gains TWOT=1 (separate ion energy
+equation, kinetic sheath) and FI (ion share of the SOL power).
+
+| run | c_N at 3.3e19 | c_N at 3.9e19 | T_e,u | f_mom |
+|---|---|---|---|---|
+| single-T | 4.08% | 2.85% | 95 eV | 0.62 |
+| FI 0.2 | 2.67% | 1.75% | 90 eV | 0.58 |
+| FI 0.3 | 2.47% | 1.57% | 87 eV | 0.58 |
+| FI 0.4 | 2.37% | 1.45% | 84 eV | 0.58 |
+| FI 0.5 | 2.33% | 1.39% | 80 eV | 0.57 |
+
+- Measured: 2.0 ± 0.5%, f_mom 0.58, T_e,u ~100 eV (assumed in the n_sep inference). Extended Lengyel: 3.8%.
+- Consistent with Moulton 2021 (T_e = T_i alone costs ~1.5x in c_z).
+- FI is not pinned by this shot. Two-T made TCV-X21 slightly worse in the 11-11 test (2.29 vs 2.20 at FI 0.3), so it is not
+  yet a default. Every row must be re-scored two-T. The Hermes rows already ran two-T.
+- Neutral escape w = 5 cm: no steady state (c_N runs away). Dropped; AUG has a closed divertor.
+
+**MAST-U Super-X front mobility: no parameter fixes it** (6 variants x 3 shapes; scorer ratio CD/SXD, measured 3.6):
+
+| variant | CD/SXD ratio | SXD d |
+|---|---|---|
+| base | 0.5 | 5.1 |
+| c_C 1% | 0.4 | 2.2 |
+| c_C 5% | 0.6 | 8.6 |
+| λ_q 3 mm | 0.6 | 4.7 |
+| λ_q 8 mm | 0.4 | 6.3 |
+| D2 molecules | 0.3 | 8.1 |
+
+- Front definition is not the cause either. Rescoring base on the ionisation-source edge (10% of peak, cf. Verhaegh) or the
+  50% radiation marker (cf. IRVB) gives ratio 0.6 both ways (mastu-neutrals.ts now writes frontIzPol and frontRadPol).
+- Measured SXD/ED fronts sit 0.25-0.45 m off the target already at f_GW 27% and barely move. Ours start at the target and
+  climb 3x faster.
+- Structural, not tuning. The leading candidate is Umansky 2019's mechanism: radial power to the baffle sidewall between the
+  throat and the front stabilises the front. Our MAST-U rings are independent tubes (neutrals only), so that feedback cannot
+  exist. Next: MAST-U rings on Sol2D (cross-field plasma transport + far-side loss), as on ARC.
+
+**Hermes near-onset offset = attached recycling region.**
+
+| Ar | T_t ours / Hermes | n_t ours / Hermes |
+|---|---|---|
+| 0% | 22.6 / 10.6 eV | 3.4e19 / 8.2e19 |
+| 1% | 5.2 / 6.6 eV | |
+| 1.5% | 2.1 / 4.0 eV | |
+
+- Our target is hotter and thinner when attached, then cools faster with argon. The neutral model near the target differs.
+  This is code-to-code, with no experimental arbiter.
+
+**Slab T_e,t 16% low:** both codes use γ_e = 2 + eφ/T_e and ion γ 2.5 + kinetic (checked hermes-3 sheath_boundary.cxx). Not
+a convention mismatch. Open.
+
+## 2026-11-16 — Cold D2 molecules on ARC: first attempt, start-up bug, frozen-plasma result
+
+Runs: ~/Projects/stonelab-runs/exhaust-mol/pump/ (m_S30 FMOL 1, m_S30_f05 FMOL 0.5; START map_tfs.json, PUMPS=30, RESTOL 1e-6).
+
+**First attempt (StoneLab 03f7fa2) killed after 4.25 h at iteration 4/300.** Fuelling read 6-9e22/s (vs ~1e21 without
+molecules), the 2-D-returned atom flux fell from 3.9e23 to 1.0e23/s, inner-tube T_t rose 200 -> 370-460 eV, and
+iterations took 1-2+ h each. Pumped only ~3e19/s. Logs moved to pump/old/.
+
+**Diagnosis (pump/diag/, plasma frozen with STEPS=1):** the neutral side conserves. After 4 neutral iterations the
+D2 sources (target 9.63e22 + wall recombination 7.96e22 = 1.76e23 D2/s) equal the sinks (destroyed in tubes 1.73e23 +
+background 2.9e21 + pumped 2.1e19). The edge out/in gap is nuclei returning as D2 instead of atoms. The fault was
+start-up: tube D2 densities start at the 1e8 floor and were relaxed in log space (relax 0.5), so they stayed ~10
+decades short and halved the gap per iteration. The wall-recombined source also lags one neutral solve. Each plasma
+solve therefore ran recycling-starved. Fixed in StoneLab 23bb13c: prime the tube D2 from the first solve, plus MOLWARM
+(default 3) neutral-only iterations before the first plasma solve.
+
+**Physics already visible on the frozen plasma (independent of the bug):** ~98% of the launched D2 is destroyed
+inside the flux tubes near the strike points. Pump-face D2 is 7.8e17 m^-3, so the Kallenbach pump-face flux is
+1.1e-2 Pa (900 K equiv.) and the divertor max is 0.21 Pa. The flux-inferred target is 33.8 Pa. Pumped is 2.1e19 D2/s
+(4e19 D/s) against CFS ~1e23. Cold molecules raise the chamber gas ~10x over atoms alone (0.05 Pa x 3 eV atoms ->
+D2 7.8e17), still ~3 orders short. The plasma still screens the chamber at this (attached inner-tube) state. Fixed
+runs relaunched; see next entry for the converged numbers.
