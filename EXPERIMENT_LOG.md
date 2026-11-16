@@ -3868,3 +3868,59 @@ Same setup as the pilot (s_both_0.05_0.02, floor-pump albedo 0.9). Up-scan from 
   on AICR (runs/pilot2, runs/hyst2; hysteresis jobs chained afterok on their pilot starts) before the
   numbers are used.
 - The rediag/ restarts from old pilot jsons are void (cold restarts).
+
+### 2026-11-15 night — AUDIT (user: "audit everything ... check all the obvious things")
+
+Method: three independent code reviews (Leg1D + atomic rates; Sol2D cross-field; 2-D neutrals + arc-sol2d driver),
+each given the code and not our conclusions, plus a literature pass for ARC numbers, plus my own reruns. Probes in
+the session scratchpad (audit-sol2d/, audit-neutrals/, audit-lit/refs.md).
+
+**Post-fix pilot2/hyst2 (regrid bug fixed, 77383c1) changed the picture** (21/25 done; 4 down-branch jobs died at
+launch because AICR scratch purge deleted node/bin/node — reinstalled + touched, resubmitted):
+| Ar | sep T_t no baffle (eV) | sep T_t s_both_0.05_0.02 | sep T_t s_both_0.1_0.1 | tubes <5 eV |
+| 0.4% | 99–104 | 90–95 | 97–103 | 6 |
+| 0.8% | 74–79 | 63–71 | 69–77 | 8 |
+| 1.2% | 24–30 (attached) | 0.5–0.7 (detached, front 30–34 m) | 8.3 / 0.6 | 10–12 |
+Up-scan (0.05_0.02): 0.9% 54 eV, 1.0% 1.0 eV. Old (stale-map) 1.2% was "all detached, fronts 58–60 m" in every
+geometry; post-fix the no-baffle 1.2% case stays attached. So the stale map mattered for detachment, not just 10%.
+
+**But the 0.05_0.02 geometry is unphysical (CONFIRMED):** make-baffle.py measured the plate gap to tube 0 only, so
+the far-SOL plate cuts tubes 6–11 (1.6–5.5 mm) 62–85 m above the target; the plasma streamed through solid metal
+and the coupling silently snapped the 8–27 tube cells inside it to open cells. s_both_0.1_0.1 is clear. All
+detached-branch results (pilot2 0.05_0.02 1.2%, hyst/hyst2, restart r1–r4) are in that geometry -> VOID.
+Fixed: make-baffle measures the sol plate to the OUTERMOST tube (base12.json from new scripts/exhaust/fan-envelope.ts)
+and refuses plates that cut any tube; arc-sol2d throws if any tube path enters a baffle. Corrected tight geometry
+f_both_0.05_0.02 (far-SOL wall-to-fan 0.13 m, old plate reached ~7 cm into the fan).
+
+**Neutral projection was never on in the coupled ARC runs (CONFIRMED).** Leg1D's (B/B_pol)^2 neutralDiffusionFactor
+(added 2026-11-12, logged then as "a first-order effect": 75 vs 15 eV at 1.2% Ar) was not passed by arc-transport or
+arc-sol2d, so in-fan neutrals diffused along B 1e2–1e4x too slowly in the leg. Now on by default (PROJ=1).
+
+Other confirmed defects, fixed in StoneLab (uncommitted at time of writing):
+- Target/side recycling R = 0.99 was an unreported sink: (1-R) x target flux = 43–81% of the external fuelling in
+  attached states (0–15% detached). External fuelling comparisons across branches were confounded. Now RECYC=1
+  default (pump is the only exhaust, SOLPS convention) and the driver prints/saves the full particle balance.
+  Recomputed balance of every converged pilot2 json closes to +0.3..0.95%; the residual is Sol2D's equal-binormal
+  assumption (2πR B_p/B varies 0.3% across the fan) — not yet fixed.
+- Sol2D matching coordinate phi (single poloidal normalisation) paired cells 0.5–9.6 m apart along B near the
+  X-point and in the leg (tubes' OMP->target poloidal lengths differ ~10%). Now piecewise: shared phi at each tube's
+  primary X-point pass (PHIX=1).
+- Sol2D shared regrid equidistributed a per-unit-s monitor over phi, giving X-point/leg fronts ~B_pol/B too few
+  cells (tube 0's X-point cell was 23.8 m long). Now converted to per-unit-phi.
+- Far decay boundary used the cell-centre density; now the band edge (x exp(-w/2λ), ~25% less far loss at w 1.1 mm).
+- Restarts silently dropped GEOM/PUMPALB/PUMPZ (pa0.5 restart -> pa0.9, no baffles); now inherited. ckpt env fixed.
+- Driver gained CELLS (refine the start state x k, conservative) and REGRID knobs for sensitivity checks.
+Open (decisions/not fixed): PFR side of tube 0 closed (no PFR spreading); far-boundary plasma loss recycled as 3 eV
+atoms at the separatrix-adjacent 2-D cell -> ~2/3 of the core leak (leak ~ external fuel, so fuelling is
+underestimated); no molecules in exchange mode; H rate table clamps n_e at 2e21 (target cells reach 2–7e21:
+three-body recombination underestimated up to ~3x); wall BC (1-a) n v/4 vs Marshak; single temperature (twoT false
+in every coupled run); residual normalisation diluted by interior tubes (actual per-tube residuals fine).
+
+**Literature (audit-lit/refs.md).** Key: Eich, Body et al., "Power and particle exhaust for the ARC fusion power
+plant", J. Plasma Phys. 92 (2026) E66 (extended Lengyel; P_sep 120 MW, 0.5 per outer divertor; λq 0.72 mm with
+broadening): Ar onset 0.9% at 12 MA (p_div 21 Pa), 0.65% at 11 MA, 0.32% at 10 MA. **p_div there is a D2
+pressure inferred from the peak target-normal ion flux** (Γ⊥/1.52e23 at 300 K, or /8.8e22 at their ~900 K) — not
+comparable with our 3 eV atom pressures. Driver now prints that definition. No published SOLPS of ARC exists yet.
+Hysteresis: Krasheninnikov/Kukushkin/Pshenov 2017 report impurity radiation alone does NOT bifurcate in 2-D SOLPS;
+UEDGE fixed-fraction runs (Wigram 2019 old ARC, Ballinger 2021 SPARC) do show bistability. Treat our seeding
+hysteresis as a model feature to be tested, not validated physics.
