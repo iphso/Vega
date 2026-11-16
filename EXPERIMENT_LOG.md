@@ -4005,3 +4005,36 @@ All on the fixed code (StoneLab 1647a1a), 0.8% Ar, no baffle, floor pump a=0.9, 
   at equal flux) vs 20 Pa. Since p_div is the primary detachment control (Kallenbach), this is first-order.
 Running: LEG_SHEATH=consistent at 120/2cm, 240/5mm, 240/1mm (does the Hermes-style BC converge on ARC?); FUELMIN 1e19
 (controller off); FUELMIN 1e21/1e22/1e23 with far-SOL screening at 240/5mm (can the floor pump reach CFS throughput?).
+
+### 2026-11-15 late night — AUDIT part 4: sheath BC on ARC, controller off, throughput ceiling (runs/audit2)
+
+Same setup as part 3 (0.8% Ar, no baffle, floor pump a=0.9 below Z -4). Tube depths 0.1 0.3 0.5 0.7 0.9 1.2 1.6 2 2.6 3.4 4.4 5.5 mm.
+| case | sheath | sep T_t | 0.3/0.5/0.7/0.9 mm T_t | fronts 1.2–5.5 mm (m) | gain | CFS-def p_div 900 K |
+| 120, 2 cm | ghost | 70 | 62 / 47 / 11 / 1.0 | 4.5–42 | 1.0 | 44 |
+| 240, 5 mm | ghost | 220 | 191 / 137 / 13 / 0.8 | 7.9–46 | 1.0 | 33 |
+| 240, 1 mm | ghost | 242 | 208 / 156 / 49 / 0.9 | 4.6–46 | 2.3 | 17 |
+| 360, 1 mm (converged, it 1044) | ghost | 301 | 260 / 208 / 117 / 1.0 | 3.5–46 | 1.6 | — |
+| 120, 2 cm | consistent | 346 | 301 / 253 / 185 / 45 | 3.4–43 | 1.0 | 11 |
+| 240, 5 mm (it 176, resid 1e-8) | consistent | 324 | 290 / 244 / 172 / 5.2 | 3.1–45 | 1.0 | — |
+| 240, 1 mm (it 146, resid 3e-8) | consistent | 343 | 298 / 245 / 159 / 1.9 | 4.1–45 | 2.1 | — |
+- **The consistent (Hermes-style limitFree) sheath BC is grid-converged on ARC to ~±4% at the separatrix** (346/324/343)
+  while ghost walks 70 -> 220 -> 242 -> 301 upward toward it. Inner 0.3–0.7 mm tubes agree to ±8%. The ghost scheme
+  is under-resolving the recycling layer; consistent is the converged limit. Decision: consistent becomes the production BC.
+- Remaining grid-sensitive item: the 0.9 mm tube is marginal (45 / 5 / 2 eV) = the detachment boundary itself sits here.
+- Target-cell Mach (cell centre, consistent): +0.06..+0.2 attached, no reversal except 0.9 mm tube at 120 cells (-0.16).
+  So the test-leg flow reversal reappears only on the coarsest grid. Ghost detached tubes show cell Mach up to 7 at
+  0.2 eV (T at the floor; cs tiny) — artifact of the T floor/single-T, flagged, not a flow result.
+- **Controller off (FUELMIN 1e19) is bit-identical to FUELMIN 1e21 at 240/5mm** (gain never left 1.0, fuel 1.04e21
+  set by n_sep + pump). So "FUELMIN sets throughput" (part 3) is WRONG for that case: at gain 1 throughput = pump
+  albedo x pump-face flux. The controller only acted in 240/1mm (2.3), 360/1mm (1.6), consistent 240/1mm (2.1).
+  Gain 1 -> 10 moved sep T_t 204 -> 223 eV (≈10%): a modest confound.
+- **Throughput ceiling: a fully black floor below Z -4 (gain 10, saturated) pumps only 2.3e21/s.** FUELMIN 1e22 and
+  1e23 are bit-identical (both saturated). The floor pump cannot reach CFS's ~1e23/s at any strength.
+- **Correction to part 3:** the divertor is NOT 2–3 orders below CFS's pressure. Target-cell atom pressure 10–55 Pa,
+  and the CFS-definition flux-inferred p_div is 33 Pa (900 K) at ghost 240/5mm, vs CFS's 21 Pa at detachment onset.
+  Only the pump face (0.015–0.05 Pa) is low. The gap is pump placement/conductance: neutrals are ionised or re-recycled
+  in the fan before reaching Z < -4. A pump in the private flux region / near the strike point (as in ARC's design) is
+  required to make throughput an input; the far floor pump cannot.
+- Far-SOL screening at 240/5mm: core leak 7.6e21 -> 5.4e21, sep T_t 220 -> 204 (more recycling in the far SOL).
+Next (not launched): switch production to LEG_SHEATH=consistent at 240/5mm; place a PFR/strike-point pump from the CFS
+geometry and drive throughput (or S_pump ~30 m³/s) as the input; then rerun the Ar scan + hysteresis.
