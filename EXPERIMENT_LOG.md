@@ -3924,3 +3924,54 @@ comparable with our 3 eV atom pressures. Driver now prints that definition. No p
 Hysteresis: Krasheninnikov/Kukushkin/Pshenov 2017 report impurity radiation alone does NOT bifurcate in 2-D SOLPS;
 UEDGE fixed-fraction runs (Wigram 2019 old ARC, Ballinger 2021 SPARC) do show bistability. Treat our seeding
 hysteresis as a model feature to be tested, not validated physics.
+
+### 2026-11-15 night — AUDIT part 2 (Leg1D, sheath resolution, fixes; StoneLab 18140b2, then leg1d/coupling commits up to 1647a1a)
+
+**Leg1D target boundary is grid-dependent (CONFIRMED, HIGH).** The recycling/ionisation layer (1–5 mm) sits inside one
+cell under the 2 cm monitor floor; the ghost-cell Rusanov momentum flux is then inconsistent with Γ (last cell
+M ≈ 0.3, total pressure 30% above upstream although all momentum sources are sinks). 120 m test leg, 1 GW/m²,
+n_u 3e19 (solveAdaptive; ml = monitorLength floor):
+| scheme | ml / N | T_t eV | n_t | Γ_t | M_last | converged |
+| ghost (default) | 0.02 / 80 | 88 | 9.2e19 | 8.5e24 | 0.30 | yes |
+| ghost | 0.02 / 320 | 170 | 3.2e19 | 4.1e24 | 0.52 | yes |
+| ghost | 0.005 / 240 | 215 | 2.1e19 | 3.0e24 | 0.70 | no (budget) |
+| ghost | 0.0005 / 320 | 245 | 1.6e19 | — | 0.89 | no |
+| consistent (Hermes-style face extrapolation) | 0.02 / 80 | 223 | 2.6e19 | 3.8e24 | **-0.29** | yes |
+| consistent | 0.02 / 320 | 265 | 1.9e19 | 3.0e24 | 0.09 | no |
+| consistent | 0.005 / 240 | 265 | 1.8e19 | 2.9e24 | 0.21 | no |
+Onset case (Hermes bench tube, 1.2% Ar): T_t 6.1 eV (default) vs 11.5 eV (ml 2 mm). This likely explains much of the
+logged attached-regime gap vs Hermes-3 (Leg1D T_t low, n_t high, detaches early) and biases our detachment
+threshold toward LOW Ar. The "consistent" BC is kept as LEG_SHEATH=consistent (experimental: flow reverses in the
+last cell on coarse grids; 4 Leg1D unit tests fail with it). Default stays ghost; ARC needs a finer target grid
+(arc-sol2d MONLEN). ARC grid study submitted (runs/audit2 g_*: CELLS 120/240/360 x MONLEN 0.02/0.005/0.001, plus
+REGRID 25 and PHYS_DT 1e-3 controls, all 0.8% Ar no baffle).
+Also fixed: recombination energy no longer clamped at 0 (3-body heating below ~1 eV at ≥1e20; Hermes does not clamp);
+CX rate at T_i (two-T); diagnostics use the same face values as the solver. Open: T_n,eff = min(3 eV, T_i)
+(no neutral energy equation; zero CX energy exchange in the detached region); ADAS CCD 35–50% below AMJUEL 3.1.8
+(swap: T_t +8%, fronts <1%); D table clamps T ≥ 0.2 eV, n ≤ 2e21 (detached ARC targets reach both); κ not linked to
+Z_eff (−8% T_u at 1.5% Ar); γ convention (2.5 vs Hermes 3.5 incl. kinetic) — T_t ∝ γ^-2 at onset.
+
+**Hermes-3 2-D slab code-to-code (finished, 13 outputs, last drift 1.6e-3/output):** Sol2D 20 tubes vs Hermes
+n_u 3–6% low, T_e,u/T_i,u within 2%, n_t within 0.3%, Γ_t within 3%, decay lengths n_u 8.28 vs 8.53 mm, T_e,u 24.9 vs
+25.8 mm, Γ_t 37.8 vs 33.5 mm; T_e,t 8.9 vs 10.9 eV (Hermes reports the sheath face; same face/cell issue as above).
+=> the cross-field transport operator is confirmed against Hermes-3; the remaining gap is the target boundary.
+
+**Sol2D audit, "checked and correct":** side area/distance metric vs exact R² B_p dl/dψ; flux forms vs Hermes
+anomalous_diffusion; conservation (probe); core-source normalisation exact incl. after regrid; density constraint sign;
+coloured Jacobian = dense FD Jacobian bit for bit. **2-D neutrals:** FV operator, D = (T/m)/(n(σv_cx+σv_iz)) consistent
+across Leg1D/Sol2D/2-D; exchange coupling conservative to 2e-6; fixed point = coupled solution; core-leak region and
+units; restarts exact.
+
+**Far-SOL recycling now re-enters at the wall** (coupling sideRecycleAt "wall", default): wall cells 7–8 cm outward of
+the outer tube, none inside the separatrix. The core leak did NOT fall (8.6 -> 10.3e21/s in a one-iteration check):
+the 2-D field has no ionisation outside the 5.5 mm fan except the core, so main-chamber wall neutrals reach the core
+unscreened. Missing far-SOL screening = open model gap; the core leak (~external fuelling) is uncertain by ~x3, which
+mainly affects the external-fuelling numbers, not the target state (n_sep is constrained).
+
+**p_div comparison with CFS:** the driver now prints CFS's definition (Γ∥,t sin 2.5° / 8.8e22 at 900 K). Note our
+coarse V3A wall gives field-line incidence of only 0.1–0.5°, far more grazing than CFS's assumed 2.5° — to check.
+
+**Neutral projection runtime:** first coupled iteration 99 plasma steps vs 35 without; workable.
+
+Status: all prior ARC detachment numbers (pilot, pilot2, hyst, hyst2) predate these fixes and are superseded. Fresh
+baselines (cz 0, three geometries incl. corrected tight baffle f_both_0.05_0.02) running in runs/audit2.
