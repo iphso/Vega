@@ -4210,3 +4210,96 @@ inside the flux tubes near the strike points. Pump-face D2 is 7.8e17 m^-3, so th
 (4e19 D/s) against CFS ~1e23. Cold molecules raise the chamber gas ~10x over atoms alone (0.05 Pa x 3 eV atoms ->
 D2 7.8e17), still ~3 orders short. The plasma still screens the chamber at this (attached inner-tube) state. Fixed
 runs relaunched; see next entry for the converged numbers.
+
+### 2026-11-16 late — Two-T re-score of every row; MAST-U rings on Sol2D
+
+**Two-temperature (TWOT=1, kinetic sheath, ion heat share FI 0.5, consistent sheath) across all rows**
+(StoneLab-exhaust: TWOT/FI env added to tcv-neutrals.ts, mastu-neutrals.ts, scorecard-physics.ts; runner
+stonelab-runs/exhaust-scorecard/sc1116/run_twot.sh, outputs sc1116/twot_fi0.5/). Stopped by a host memory reap
+before the density ramp and the FI 0.3 set ran.
+
+| row | single T | two-T (FI 0.5) | target |
+|---|---|---|---|
+| AUG c_N at 3.3e19 | 4.08% | 2.33% | 2.0 ± 0.5% |
+| AUG c_N exponent vs n_u | -2.2 | -2.95 | -2.77 (Henderson 2021 regression) |
+| TCV-X21 mean d | 2.00 | 2.63 | lower is better |
+| MAST-U SXD d / CD d | 5.1 / 0.70 | 11.8 / 0.63 | — |
+| MAST-U CD/SXD ratio | 0.5 | 0.1 | 3.6 |
+| grid T_t (50-1600 cells) | 48-50 eV flat | 22-25 eV flat | converged |
+
+- Two-T fixes AUG (level and density exponent) but worsens TCV (density and jsat d up on both fields) and makes
+  MAST-U Super-X fronts ~6x more mobile. Not adopted as the default. The single-T rows are not "right" either;
+  the two models fail on different machines. Open question: is the two-T loss on TCV/MAST-U from the ion heat
+  share (FI unconstrained) or from upstream T_i (MATCH pins T_e only)?
+
+**MAST-U rings on Sol2D** (scripts/exhaust/mastu-sol2d.ts, outputs stonelab-runs/exhaust-scorecard/fix-mastu-sol2d/):
+same rings 21-27, c_C 3%, 2-D neutrals and density scan as mastu-neutrals; rings matched on poloidal distance
+normalised at the X-point; far-side loss recycles at the wall.
+- A/B: D=0 chi=0 FAR=closed reproduces mastu-neutrals CD point for point.
+- Far-side loss is only 11-15 kW/m. ED was not rerun (scorer uses the single-T ED, so the ratio is valid, ED d is not).
+
+| D / chi (m^2/s), far decay | CD/SXD ratio | SXD d | CD d |
+|---|---|---|---|
+| independent rings | 0.5 | 5.1 | 0.70 |
+| 0.3 / 1, 5 mm | 0.6 | 6.0 | 0.57 |
+| 1 / 3, 5 mm | 0.5 | 8.0 | 0.60 |
+| 1 / 3, 2 mm | 0.4 | 7.7 | 0.76 |
+
+- Diffusive cross-field transport and a far decay do not stabilise the SXD front; SXD gets slightly worse. Umansky's
+  mechanism as plain diffusion into a decay-length boundary is ruled out here. What is still missing vs Umansky:
+  a wall at a finite distance in the leg (the baffle sidewall as an actual sink with its own sheath), rather than an
+  exponential decay at the outer ring. Closed-far-side SXD case was killed (CD done) — rerun when memory allows.
+
+## 2026-11-16 night — Why two-T "lost" on TCV and MAST-U; two-T (FI 0.3) becomes the scorecard default
+
+User call: keep two-T (higher fidelity) and find what in TCV/MAST-U works against it. Both losses were harness artifacts, not two-T physics.
+
+**MAST-U: scorer bug + scan too narrow.** `mastu_score.py front_at` returned 0 (front at target) for every density below the scan's first point, even when the curve was already detached there (SXD front 24 cm single-T, 56 cm two-T at 8e18). Two-T detaches ~30% lower in n_u (hot ion channel raises upstream pressure at fixed n_u), so its calibration put 13/21 SXD points below the scan start, all scored as 0 against measured 0.34-0.42 m → the "SXD d 11.8, ratio 0.1" in the earlier entry was this artifact. Fix: below n[0] return nan unless the curve is attached at n[0]. Also the scan now starts at 4e18 with factor 1.08 (mastu-neutrals/mastu-sol2d defaults).
+
+| MAST-U (fixed scorer) | SXD d | ED d | CD d | CD/SXD ratio (exp 3.6) |
+|---|---|---|---|---|
+| single-T (old scan, 20/21 SXD pts) | 4.79 | 5.29 | 0.70 | 0.5 |
+| two-T FI 0.5, scan from 4e18 (all pts) | 4.81 | 4.37 | 0.69 | 0.6 |
+
+**TCV: T_e-only power calibration.** MATCH (and the closed tcv-x21 fit) choose q so upstream T_e matches FHRP. With FI of the power in the poorly conducting ion channel, hitting T_e needs ~1/(1-FI) the power: q_sep 2.35 → 3.90 MW/m2 at FI 0.5 → target q_par 1.45x IR, jsat 1.28x. TCV-X21 has no T_i, so FI is unconstrained by the data. Second effect: LP "density" is inferred from jsat with T_i = T_e; two-T true target n is higher at equal flux (cold target ions, lower c_s). Scored with a probe-style synthetic density n = jsat/(e sqrt(2 T_e/m_i)) (identical to n_t for single-T):
+
+| TCV mean d (8 obs, synthetic LP density) | |
+|---|---|
+| single-T | 2.00 |
+| two-T FI 0.5 | 2.69 |
+| two-T FI 0.3 | 2.32 |
+| two-T FI 0.1 | 2.32 (density/jsat best; q_par low, T_t worse) |
+| GRILLIX / GBS | 2.90 / 6.01 |
+
+Target T_e is 1.34-1.46x measured in EVERY variant incl. single-T: a shared bias, the main remaining TCV error. FI trades jsat/density against q_par; the remaining gap to single-T is that trade, not a two-T defect.
+
+**AUG robustness:** FI 0.3 gives c_N 2.47% at 3.3e19 (meas 2.0±0.5) and exponent -2.72 (regression -2.77); FI 0.5 gave 2.33% / -2.95. The AUG fix is two-T itself, not the FI choice.
+
+**Decision:** scorecard scripts (aug-39520, mastu-neutrals, mastu-sol2d, scorecard-physics, tcv-x21, tcv-neutrals) now default to two-T, kinetic sheath, FI 0.3; TWOT=0 gives single-T. Leg1D's library default is unchanged (other sessions' ARC runs use it). Runs: sc1116/twot_fix (diagnosis), sc1116/twot_default (MAST-U + physics at the new default). TCV synthetic-density scoring is done ad hoc in the scratchpad; scorer not yet changed.
+
+**Default run (two-T, FI 0.3; sc1116/twot_default):**
+- MAST-U (scan 4e18 ×1.08): SXD d 4.83 (21/21), ED 4.39 (19/19), CD 0.72, CD/SXD ratio 0.6 (exp 3.6). Same as single-T on SXD/CD, better on ED (5.29); ratio unchanged → still needs the baffle-sidewall mechanism.
+- Physics: TPM slope 0.271/0.274/0.276 at L = 15/30/60 m (expect 2/7 = 0.286). Grid T_t 30.2-32.6 eV over 50-1600 cells (±4%, all converged). Density ramp monotone, flux rollover at ~2e20. Unconverged TPM points: 5 at q ≥ 5e8 (single-T: 4; the extra one is L 30 m, q 5e8).
+- TCV scorer: LP density is now a synthetic probe density jsat/(e c_s(T_e, T_i=T_e)) for every model (single-T mean d unchanged at 2.00; two-T FI 0.3 = 2.32).
+
+| Row, two-T FI 0.3 default vs single-T | single-T | two-T default |
+|---|---|---|
+| AUG c_N @3.3e19 (2.0±0.5%) | 4.08% | 2.47% |
+| AUG exponent (−2.77) | −2.2 | −2.72 |
+| TCV mean d (GRILLIX 2.90) | 2.00 | 2.32 |
+| MAST-U SXD / ED / CD d | 4.79 / 5.29 / 0.70 | 4.83 / 4.39 / 0.72 |
+| MAST-U CD/SXD ratio (3.6) | 0.5 | 0.6 |
+
+### 2026-11-17 — molecule runs after the start-up fix: not converging
+
+After 18 h (~1 h per outer iteration, vs ~20 s without molecules):
+
+- **m_S30 (FMOL 1)** reached it 18, then broke. From it 16, n_u0 sat at 0.623 and T_t was frozen at 1019/876/… eV on the inner tubes. Sol2D stopped after 14 steps with its residual growing (6.4e3 → 2.5e4). The plasma no longer updates. Killed (PID 912387).
+- **m_S30_f05 (FMOL 0.5)** reached it 6 and is still running, but it swings between states:
+  - fuel bang-bangs between the 1e17 floor and 4.6e22/s;
+  - inner T_t moves 0.6 ↔ 500 eV;
+  - resid hit 19.5 at it 6.
+- **Common to every state, attached or detached:** pumped is 1e19–6e19 D/s against CFS's ~1e23 D/s, and edge in/out is ~0.6. That gap is what returns as D2 to be burnt in the tubes. The molecules make pumping *worse* than atoms-only (~1e21 D/s), because WREC=1 turns every wall atom into D2 that the strike-point plasma destroys before it reaches the floor.
+- **Suspected instabilities:**
+  - the n_sep fuel controller against a now very stiff recycling loop (core puff vs a ~1e23/s molecular source that lags one solve);
+  - Sol2D step-size collapse once n_u0 leaves 1.
