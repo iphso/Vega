@@ -4303,3 +4303,19 @@ After 18 h (~1 h per outer iteration, vs ~20 s without molecules):
 - **Suspected instabilities:**
   - the n_sep fuel controller against a now very stiff recycling loop (core puff vs a ~1e23/s molecular source that lags one solve);
   - Sol2D step-size collapse once n_u0 leaves 1.
+
+## 2026-11-17 — BASELINE (tags `exhaust-baseline-2026-11-17` in StoneLab-exhaust 648da6f and Vega-exhaust)
+
+The scorecard (https://claude.ai/artifact/HWDdqXZqoJwj9HMx2xQ1sV) was rebuilt on the two-T default. Builder: exhaust/scorecard/build_baseline.py, which writes to stonelab-runs/exhaust-scorecard/sc1116/datasets_baseline.
+- The page now compares two-T (default) with single-T; the old/new-sheath comparison is gone (the consistent sheath is settled).
+- It gains a "0 · Where it stands" status table (the `status` dataset).
+
+| Area | State | Result |
+|---|---|---|
+| AUG | ok | 2.47% (two-T) vs measured 2.0 ± 0.5% |
+| TCV-X21 | ok | mean d 2.32; 2PM 2.25, GRILLIX 2.97 |
+| MAST-U Super-X/ED mobility | bad | main validation miss |
+| Hermes-3 fronts | ok | 0.4 m mean error, ~2 min vs ~116 CPU-h |
+| Physics checks | ok | |
+| ARC plasma side | partial | flux-inferred 34 Pa; argon scans need rerunning on the audited model |
+| ARC gas/pumping/molecules | bad | ~3 orders short; D2 coupling not converged |

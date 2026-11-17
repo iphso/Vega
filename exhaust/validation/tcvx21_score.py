@@ -71,7 +71,7 @@ if __name__ == "__main__":
 E, MI = 1.602e-19, 2 * 1.6726e-27
 KAPPA = 2390.0 / (0.672 + 0.076 * np.sqrt(1.5) + 0.252 * 1.5)  # Spitzer-Harm with Z_eff 1.5, as Leg1D
 GAMMA = 7.0
-SCR = "/tmp/claude-1001/-home-sl8rv/16fedb09-2597-4f4a-b43b-861bb9701422/scratchpad/v2"
+SCR = os.environ.get("TCV_SCR", "/tmp/claude-1001/-home-sl8rv/16fedb09-2597-4f4a-b43b-861bb9701422/scratchpad/v2")
 
 
 def two_point(nu, Tu, L, fmom=0.0, fpow=0.0):
@@ -124,6 +124,11 @@ def model_profiles(field):
                 out[name] = {k: np.array([x[k] for x in lw]) for k in ["Tt", "nt", "jsat", "qt"]}
     tp = [two_point(x["nu"], x["Tu"], x["L"]) for x in leg]
     out["2PM"] = {k: np.array([t[k] for t in tp]) for k in ["Tt", "nt", "jsat", "qt"]}
+    # Synthetic Langmuir-probe density: the LP n_e is inferred from j_sat and T_e assuming T_i = T_e, so the
+    # models are compared the same way (identical to n_t for single-T models; for two-T it differs because
+    # cold target ions lower c_s). Added 2026-11-16 when two-T became the default.
+    for prof in out.values():
+        prof["nt"] = prof["jsat"] / (E * np.sqrt(2 * E * np.maximum(prof["Tt"], 1e-3) / MI))
     return r, out
 
 

@@ -17,7 +17,10 @@ def curve(k):
     i = int(np.argmax(n)); return n[: i + 1], f[: i + 1]   # rising branch (front runs away beyond max n)
 def front_at(k, nn):
     n, f = curve(k)
-    if nn <= n[0]: return 0.0
+    # Below the scan's first density the front is only known if the curve is still attached there
+    # (front can only retreat toward the target as n_u falls). Before 2026-11-16 this returned 0
+    # even for curves already detached at n[0], scoring unscanned points as "front at target".
+    if nn <= n[0]: return 0.0 if f[0] < 0.02 else float("nan")
     if nn >= n[-1]: return float("nan")  # beyond the turning point: no stable front below the X-point
     return float(np.interp(nn, np.maximum.accumulate(n), f))
 nCD, fCD = curve("CD"); n_on = float(np.interp(0.02, fCD, nCD)); kcal = n_on / 40.0
