@@ -4337,3 +4337,21 @@ All at S30 start, MOL=1 FMOL=1, pumps 30. Logs in ~/Projects/stonelab-runs/exhau
 - ms_S30 (uncapped steps) is still in molecule warm-up after 2.6 h.
 - Unity job 1933332 (5 variants) is still running.
 - Reading: the instability is not the time step or the source scaling. It is a real bifurcation in the inner tubes at this upstream density. Next: hold n_sep by gas puff instead of the bang-bang fuel controller, or start from a molecule-converged detached state.
+
+## 2026-11-17 — 3-D view of the converged ARC run (for the CFS update)
+
+- **Data.** arc-sol2d.ts now dumps per-tube profiles (StoneLab-exhaust 21292f9). I re-ran S30 for one iteration (START=S30.json PUMPS=30 ITER=1) to viz_S30.json in stonelab-runs/exhaust-mol/pump. It is converged: resid 1.5e-4, flux-inferred pressure 33.8 Pa (900 K), pumped 4.2e18 /s.
+- **App.** StoneLab worktree ~/Projects/StoneLab-exhaust3d, branch exhaust-3d (off blanket-app, for render/engineering), apps/exhaust-3d, commit 0840338.
+  - Bake: scripts/bake.py RUN GEQDSK OUT. The separatrix is the psi_N 0.995 contour of the CFS V3A geqdsk.
+  - Layers: wall shell, core glow, SOL fan (lower half simulated, upper mirrored), vessel gas (caps only).
+  - Te, P_rad and n_e are rasterised in the page at 2.5 mm. The neutral map is the 2-D grid.
+  - The validation-status colours match the doc's physics map.
+- **Build.** `npm run build` produces the single page dist/exhaust-3d.html (525 KB).
+  - Published as https://claude.ai/artifact/LwrgtMCC9HRhi7wmB9UDpy (private).
+  - Dev server on :5317. :5310 is taken by Loom-worldfacts.
+- **Picture.**
+  - Tubes 0-2 (0.1-0.5 mm) reach the target at 130-190 eV.
+  - Tube 3 reaches it at 11 eV.
+  - Tubes 4-11 detach below 1 eV. Their cold zone is only ~10-20 cm poloidally from the target, though up to 45 m along B.
+  - The chamber gas below the strike point is ~1e17 m^-3.
+- **Doc fix.** The CFS status doc said inner tubes detach and outer tubes stay hot. That is reversed for S30, and I corrected it.
