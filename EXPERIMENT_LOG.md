@@ -4319,3 +4319,21 @@ The scorecard (https://claude.ai/artifact/HWDdqXZqoJwj9HMx2xQ1sV) was rebuilt on
 | Physics checks | ok | |
 | ARC plasma side | partial | flux-inferred 34 Pa; argon scans need rerunning on the audited model |
 | ARC gas/pumping/molecules | bad | ~3 orders short; D2 coupling not converged |
+
+## 2026-11-17 — molecule runs, 5 iterations: lockstep does not fix it
+
+All at S30 start, MOL=1 FMOL=1, pumps 30. Logs in ~/Projects/stonelab-runs/exhaust-mol/pump.
+
+| run | it5 resid | inner tubes T_t (eV) | fuel /s | pumped /s |
+|---|---|---|---|---|
+| ml_S30_dt1e-3 (lockstep PHYS_DT=1e-3, MOLSCALE) | 1.5 | 2.3 107 303 297 203 | 3.9e20 | 1.9e20 |
+| ms_S30_s300 (steady, MOLSCALE, 300 steps) | 0.64 | 2.1 84 309 304 205 | 1.2e20 | 2.1e20 |
+| m0_S30_s300 (steady, no rescale) | 0.12 | 11 336 412 384 333 178 | 1.7e21 | 2.2e19 |
+
+- Lockstep makes no difference. Iterations 2-4 flip the inner tubes between detached and attached, with residual ~1-8.
+- Every arm drifts the same way: the inner tubes reattach, the fronts pull back toward the target, and the fuel controller swings between 1e17 and 1.7e21.
+- The no-rescale arm drifts smoothest, so MOLSCALE is not helping. Its clamp (x2-5) is active the whole time.
+- The pumping finding holds: 2e19-2e20 pumped against the ~1e23 needed.
+- ms_S30 (uncapped steps) is still in molecule warm-up after 2.6 h.
+- Unity job 1933332 (5 variants) is still running.
+- Reading: the instability is not the time step or the source scaling. It is a real bifurcation in the inner tubes at this upstream density. Next: hold n_sep by gas puff instead of the bang-bang fuel controller, or start from a molecule-converged detached state.
