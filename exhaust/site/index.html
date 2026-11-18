@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>ARC Exhaust Model</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="site.css">
+<style>
+/* Layout: one reading column with full-width figures; the three ways in (simulator, 3-D, validation) up top. */
+.hero { display: grid; gap: 14px; padding: 18px 0 8px; }
+.hero h1 { font: 800 clamp(28px, 4.4vw, 44px)/1.08 var(--display); margin: 0; letter-spacing: 0.005em; text-wrap: balance; }
+.hero .lede { font-size: 17px; color: #c6ccd5; max-width: 66ch; margin: 0; }
+.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+.way { display: grid; gap: 4px; text-decoration: none; color: var(--ink); background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; }
+.way:hover { border-color: var(--muted); color: var(--ink); }
+.way b { font: 600 15px var(--display); } .way span { font-size: 13px; color: var(--muted); }
+.way.main { border-color: var(--accent); } .way.main b { color: var(--accent); }
+section { margin-top: 52px; display: grid; gap: 12px; }
+h2 { font: 800 23px/1.2 var(--display); margin: 0; text-wrap: balance; }
+h3 { font: 600 15px/1.3 var(--body); margin: 8px 0 0; }
+p { margin: 0; max-width: 72ch; color: #c6ccd5; }
+p b, li b { color: var(--ink); font-weight: 600; }
+.kick { font: 500 11.5px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+figure { margin: 6px 0 0; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 14px; }
+figure svg { width: 100%; height: auto; display: block; }
+figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; max-width: 80ch; }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.step { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; display: grid; gap: 4px; align-content: start; }
+.step .n { font: 500 11.5px var(--mono); color: var(--accent); }
+.step b { font: 600 14.5px var(--body); } .step span { font-size: 13.5px; color: #b9c0ca; }
+.tw { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 620px; }
+th { text-align: left; font: 500 11.5px var(--mono); color: var(--muted); padding: 9px 12px; border-bottom: 1px solid var(--rule); background: var(--panel); }
+td { padding: 9px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; color: #c6ccd5; }
+td:first-child { color: var(--ink); font-weight: 500; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.tile { background: var(--panel); border: 1px solid var(--rule); border-left: 3px solid var(--good); border-radius: 8px; padding: 12px 14px; display: grid; gap: 3px; align-content: start; }
+.tile.miss { border-left-color: var(--bad); }
+.tile .k { font: 500 11px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.tile .v { font: 600 24px/1.15 var(--display); font-variant-numeric: tabular-nums; }
+.tile .s { font-size: 13px; color: #b9c0ca; }
+ul.plain { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; max-width: 76ch; color: #c6ccd5; }
+.note { font-size: 13px; color: var(--muted); }
+.callout { background: rgba(255,158,94,0.07); border: 1px solid rgba(255,158,94,0.4); border-radius: 8px; padding: 14px 16px; display: grid; gap: 8px; }
+footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="site"><div class="in"><b>ARC exhaust</b><nav>{{NAV}}</nav></div></header>
+<main class="page">
+
+<div class="hero">
+  <span class="kick">Divertor heat exhaust · built from CFS's published ARC data</span>
+  <h1>A divertor model you can run, check and question</h1>
+  <p class="lede">We built a reduced 2-D model of the scrape-off layer and divertor from CFS's published ARC V3A equilibrium and wall. It resolves what the extended Lengyel model compresses into fitted factors: the plasma along each flux tube, where the cold front sits, and what reaches the target. A full ARC case runs in minutes on one CPU core, and its 1-D plasma model runs in your browser.</p>
+  <div class="ways">
+    <a class="way main" href="sim/"><b>Run the simulator →</b><span>Set the power, density and argon; the model solves eight ARC flux tubes live in this browser.</span></a>
+    <a class="way" href="3d/"><b>See it in 3-D →</b><span>The converged, fully coupled ARC run, revolved, with temperature, radiation and gas views.</span></a>
+    <a class="way" href="validation.html"><b>Check the validation →</b><span>Every comparison against experiments and Hermes-3, with the data.</span></a>
+  </div>
+</div>
+
+<section id="how">
+  <span class="kick">How it works</span>
+  <h2>Thin flux tubes for the plasma, one 2-D field for the gas</h2>
+  <p>The model splits the edge the way the physics does. Heat and particles stream fast along the magnetic field and slowly across it, so the plasma is solved as a set of 1-D flux tubes. Neutral gas moves freely in 2-D, so it gets one field on the poloidal plane inside the wall that couples all the tubes together.</p>
+  <div class="steps">
+    <div class="step"><span class="n">1 · Geometry</span><b>Traced from CFS's equilibrium</b><span>Flux tubes 0.1–5.5 mm outside the separatrix are traced field line by field line from the V3A gEQDSK, past both X-points to the target. Our tracer matches CFS's own field-line script to 0.03 %.</span></div>
+    <div class="step"><span class="n">2 · Plasma</span><b>1-D along each tube</b><span>Density, parallel flow, and separate electron and ion temperatures, with a kinetic sheath at the target, recycling, and hydrogen and argon radiation from ADAS rates, on an adaptive grid.</span></div>
+    <div class="step"><span class="n">3 · Gas</span><b>2-D neutrals inside the wall</b><span>Recycled atoms diffuse on the poloidal plane, are re-ionised in the tubes, reflect off the wall and are removed by the pump. This is what links the target to the divertor pressure and the pumps.</span></div>
+    <div class="step"><span class="n">4 · Inputs</span><b>What you set</b><span>Power across the separatrix, separatrix density, the heat-flux width λ<sub>q</sub>, cross-field diffusivities and the argon fraction. Turbulence is not computed; its effect enters through λ<sub>q</sub> and the diffusivities.</span></div>
+  </div>
+  <figure>
+    <svg viewBox="0 0 760 632" role="img" aria-label="Physics map: strong along field lines, weak where gas meets walls and pumps" font-family="IBM Plex Sans, system-ui, sans-serif" font-size="13">
+<defs><marker id="xf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffcf6e"/></marker></defs>
+<text x="24" y="30" font-size="16" font-weight="600" fill="#e3e8ee">Strong along field lines, weak where gas meets walls and pumps</text>
+<text x="24" y="50" font-size="12" fill="#8b95a3">Idealised lower single-null divertor. Colour shows how well each process is validated.</text>
+<rect x="24" y="64" width="14" height="14" rx="3" fill="#7ee0a8" fill-opacity="0.25" stroke="#7ee0a8" stroke-width="1.5"/><text x="44" y="75" font-size="12" fill="#e3e8ee">Validated</text>
+<rect x="132" y="64" width="14" height="14" rx="3" fill="#ffcf6e" fill-opacity="0.25" stroke="#ffcf6e" stroke-width="1.5"/><text x="152" y="75" font-size="12" fill="#e3e8ee">Partial: set by inputs</text>
+<rect x="296" y="64" width="14" height="14" rx="3" fill="#ff7a7a" fill-opacity="0.25" stroke="#ff7a7a" stroke-width="1.5"/><text x="316" y="75" font-size="12" fill="#e3e8ee">Weak or open</text>
+<rect x="424" y="64" width="14" height="14" rx="3" fill="none" fill-opacity="0.25" stroke="#5a6472" stroke-width="1.5" stroke-dasharray="3 2"/><text x="444" y="75" font-size="12" fill="#e3e8ee">Out of scope</text>
+<g transform="translate(0,24)">
+<path d="M289 418 L364 322 C262 300 236 186 284 122 C330 62 430 62 476 122 C524 186 498 300 396 322 L481 428" fill="none" stroke="#7ee0a8" stroke-width="2.5"/>
+<path d="M380 330 C280 310 255 190 300 135 C340 85 420 85 460 135 C505 190 480 310 380 330 Z" fill="#1c2128" stroke="#5a6472" stroke-width="1.25" stroke-dasharray="4 3"/>
+<path d="M380 330 L305 430 M380 330 L465 440" fill="none" stroke="#5a6472" stroke-width="1.25"/>
+<text x="380" y="205" text-anchor="middle" font-size="12" fill="#8b95a3">Core</text>
+<path d="M290 195 L250 190" stroke="#ffcf6e" stroke-width="2" marker-end="url(#xf)"/><path d="M470 198 L510 194" stroke="#ffcf6e" stroke-width="2" marker-end="url(#xf)"/>
+<ellipse cx="300" cy="405" rx="30" ry="16" fill="#ff7a7a" fill-opacity="0.15" stroke="#ff7a7a" stroke-width="1.25" stroke-dasharray="3 2"/>
+<ellipse cx="466" cy="432" rx="30" ry="16" fill="#ff7a7a" fill-opacity="0.15" stroke="#ff7a7a" stroke-width="1.25" stroke-dasharray="3 2"/>
+<circle cx="422" cy="385" r="8" fill="#7ee0a8" fill-opacity="0.5" stroke="#7ee0a8" stroke-width="1.5"/>
+<line x1="285" y1="415" x2="255" y2="345" stroke="#ff7a7a" stroke-width="3" stroke-linecap="round"/><line x1="485" y1="425" x2="520" y2="352" stroke="#ff7a7a" stroke-width="3" stroke-linecap="round"/>
+<path d="M325 445 L340 470 M445 455 L420 470" fill="none" stroke="#5a6472" stroke-width="1.25"/>
+<line x1="285" y1="415" x2="325" y2="445" stroke="#7ee0a8" stroke-width="4" stroke-linecap="round"/><line x1="445" y1="455" x2="485" y2="425" stroke="#7ee0a8" stroke-width="4" stroke-linecap="round"/>
+<rect x="340" y="470" width="80" height="30" rx="6" fill="#ff7a7a" fill-opacity="0.12" stroke="#ff7a7a" stroke-width="1.5"/><text x="380" y="489" text-anchor="middle" font-size="12" fill="#e3e8ee">Pump</text>
+<line x1="214" y1="116" x2="330" y2="160" stroke="#5a6472" stroke-width="1"/><circle cx="330" cy="160" r="2.5" fill="#5a6472"/>
+<line x1="214" y1="196" x2="254" y2="191" stroke="#5a6472" stroke-width="1"/><circle cx="254" cy="191" r="2.5" fill="#5a6472"/>
+<line x1="214" y1="284" x2="268" y2="377" stroke="#5a6472" stroke-width="1"/><circle cx="268" cy="377" r="2.5" fill="#5a6472"/>
+<line x1="214" y1="380" x2="270" y2="403" stroke="#5a6472" stroke-width="1"/><circle cx="270" cy="403" r="2.5" fill="#5a6472"/>
+<line x1="214" y1="468" x2="298" y2="421" stroke="#5a6472" stroke-width="1"/><circle cx="298" cy="421" r="2.5" fill="#5a6472"/>
+<line x1="546" y1="124" x2="497" y2="165" stroke="#5a6472" stroke-width="1"/><circle cx="497" cy="165" r="2.5" fill="#5a6472"/>
+<line x1="546" y1="220" x2="430" y2="385" stroke="#5a6472" stroke-width="1"/><circle cx="430" cy="385" r="2.5" fill="#5a6472"/>
+<line x1="546" y1="332" x2="485" y2="425" stroke="#5a6472" stroke-width="1"/><circle cx="485" cy="425" r="2.5" fill="#5a6472"/>
+<line x1="546" y1="446" x2="420" y2="485" stroke="#5a6472" stroke-width="1"/><circle cx="420" cy="485" r="2.5" fill="#5a6472"/>
+<rect x="24" y="88" width="190" height="56" rx="8" fill="none" stroke="#5a6472" stroke-width="1.25" stroke-dasharray="4 3"/>
+<text x="36" y="112" font-weight="600" fill="#e3e8ee">Core plasma</text>
+<text x="36" y="128" font-size="12" fill="#8b95a3">Not modelled; P_sep is an input</text>
+<rect x="24" y="168" width="190" height="56" rx="8" fill="#ffcf6e" fill-opacity="0.12" stroke="#ffcf6e" stroke-width="1.5"/>
+<text x="36" y="192" font-weight="600" fill="#e3e8ee">Cross-field transport</text>
+<text x="36" y="208" font-size="12" fill="#8b95a3">Prescribed (λq, D⊥, χ⊥)</text>
+<rect x="24" y="248" width="190" height="72" rx="8" fill="#ff7a7a" fill-opacity="0.12" stroke="#ff7a7a" stroke-width="1.5"/>
+<text x="36" y="272" font-weight="600" fill="#e3e8ee">Baffles and sidewalls</text>
+<text x="36" y="288" font-size="12" fill="#8b95a3">Missing: MAST-U Super-X</text>
+<text x="36" y="304" font-size="12" fill="#8b95a3">fronts move ~3x too far</text>
+<rect x="24" y="344" width="190" height="72" rx="8" fill="#ff7a7a" fill-opacity="0.12" stroke="#ff7a7a" stroke-width="1.5"/>
+<text x="36" y="368" font-weight="600" fill="#e3e8ee">Divertor neutral gas</text>
+<text x="36" y="384" font-size="12" fill="#8b95a3">2-D diffusive; fails the</text>
+<text x="36" y="400" font-size="12" fill="#8b95a3">Kallenbach pressure link</text>
+<rect x="24" y="440" width="190" height="56" rx="8" fill="#ff7a7a" fill-opacity="0.12" stroke="#ff7a7a" stroke-width="1.5"/>
+<text x="36" y="464" font-weight="600" fill="#e3e8ee">D₂ molecules</text>
+<text x="36" y="480" font-size="12" fill="#8b95a3">Coupled runs not converged</text>
+<rect x="546" y="88" width="190" height="72" rx="8" fill="#7ee0a8" fill-opacity="0.12" stroke="#7ee0a8" stroke-width="1.5"/>
+<text x="558" y="112" font-weight="600" fill="#e3e8ee">Parallel transport</text>
+<text x="558" y="128" font-size="12" fill="#8b95a3">Two-T conduction and flow;</text>
+<text x="558" y="144" font-size="12" fill="#8b95a3">AUG, TCV, Hermes-3</text>
+<rect x="546" y="184" width="190" height="72" rx="8" fill="#7ee0a8" fill-opacity="0.12" stroke="#7ee0a8" stroke-width="1.5"/>
+<text x="558" y="208" font-weight="600" fill="#e3e8ee">Radiation and fronts</text>
+<text x="558" y="224" font-size="12" fill="#8b95a3">AUG nitrogen within error;</text>
+<text x="558" y="240" font-size="12" fill="#8b95a3">Hermes-3 fronts to 0.4 m</text>
+<rect x="546" y="296" width="190" height="72" rx="8" fill="#7ee0a8" fill-opacity="0.12" stroke="#7ee0a8" stroke-width="1.5"/>
+<text x="558" y="320" font-weight="600" fill="#e3e8ee">Sheath and target</text>
+<text x="558" y="336" font-size="12" fill="#8b95a3">TCV-X21 profiles pass;</text>
+<text x="558" y="352" font-size="12" fill="#8b95a3">T_e runs 1.3–1.5x high</text>
+<rect x="546" y="410" width="190" height="72" rx="8" fill="#ff7a7a" fill-opacity="0.12" stroke="#ff7a7a" stroke-width="1.5"/>
+<text x="558" y="434" font-weight="600" fill="#e3e8ee">Pumping, chamber gas</text>
+<text x="558" y="450" font-size="12" fill="#8b95a3">~10⁴x below the ~10²³ D/s</text>
+<text x="558" y="466" font-size="12" fill="#8b95a3">CFS's design needs</text>
+<rect x="24" y="520" width="712" height="72" rx="8" fill="none" stroke="#5a6472" stroke-width="1.25" stroke-dasharray="4 3"/>
+<text x="36" y="544" font-weight="600" fill="#e3e8ee">Not in scope yet</text>
+<text x="36" y="562" font-size="12" fill="#8b95a3">Core transport and turbulence (cross-field transport is prescribed), drifts, ELMs and other transients,</text>
+<text x="36" y="578" font-size="12" fill="#8b95a3">impurity transport (argon is a fixed fraction), kinetic (Monte Carlo) neutrals, erosion and 3-D effects.</text>
+</g></svg>
+    <figcaption>Where the physics is solid and where it isn't. Transport along field lines, radiation fronts and the target sheath are checked against experiments and Hermes-3. Everything involving neutral gas, from baffles to chamber pressure and pumping, is the weak side. That is what a comparison against SOLPS on SPARC would test.</figcaption>
+  </figure>
+</section>
+
+<section id="lengyel">
+  <span class="kick">Compared with extended Lengyel</span>
+  <h2>Lengyel gives a threshold; this gives the divertor state</h2>
+  <p>CFS's extended Lengyel model (Body et al.) is the right tool for scanning the design space: it is instant and well calibrated for detachment onset. This model is a step up in resolution, not a replacement, and it is weaker than Lengyel exactly where Lengyel leans on measured relations.</p>
+  <div class="tw"><table>
+    <thead><tr><th></th><th>Extended Lengyel</th><th>This model</th></tr></thead>
+    <tbody>
+      <tr><td>Resolution</td><td>0-D: one integral along one field line</td><td>Many flux tubes along the real legs, plus 2-D neutral gas</td></tr>
+      <tr><td>Main output</td><td>Impurity fraction for detachment onset</td><td>Profiles along every tube, front position, target temperature and heat flux</td></tr>
+      <tr><td>Losses on the way to the target</td><td>Correction factors fitted to SOLPS</td><td>Computed: ionisation, charge exchange, radiation, the sheath</td></tr>
+      <tr><td>Geometry</td><td>Flux expansion and lengths as inputs</td><td>Traced from the equilibrium for each tube</td></tr>
+      <tr><td>Divertor pressure and pumping</td><td>From the measured flux-to-pressure relation (Kallenbach) and an assumed pump speed</td><td>Computed from the 2-D gas, and currently far too low: the main open problem</td></tr>
+      <tr><td>AUG #39520 nitrogen at onset</td><td>3.8 % (measured 2.0 ± 0.5 %)</td><td>2.47 % with two temperatures</td></tr>
+      <tr><td>Speed</td><td>Microseconds per point; the simulator maps 6,900 points on your GPU</td><td>Seconds to minutes per flux tube; about 2 minutes for a full front scan</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="validation">
+  <span class="kick">How well it works</span>
+  <h2>Validated along the field lines, not yet on the gas</h2>
+  <p>All comparisons use the same baseline model (17 November 2026) and the same inputs as the reference. The <a href="validation.html">validation page</a> has every chart and the data behind it.</p>
+  <div class="tiles">
+    <div class="tile"><span class="k">AUG #39520 · nitrogen to detach</span><span class="v">2.47 %</span><span class="s">Measured 2.0 ± 0.5 %. Extended Lengyel needs 3.8 %, our single-temperature model 4.1 %. The density scaling matches the measured one.</span></div>
+    <div class="tile"><span class="k">TCV-X21 · target profiles</span><span class="v">d = 2.32</span><span class="s">Mean distance over eight profiles (lower is better). GRILLIX 2.97, GBS 6.0, two-point model 2.25, our single-temperature model 2.00. Target T<sub>e</sub> runs 1.3–1.5× high.</span></div>
+    <div class="tile"><span class="k">Hermes-3 · argon front</span><span class="v">0.42 m</span><span class="s">Mean front error on a 30 m tube, from one 2-minute trace against Hermes-3 runs totalling about 116 hours.</span></div>
+    <div class="tile miss"><span class="k">MAST-U · front vs density</span><span class="v">~3× too mobile</span><span class="s">The conventional divertor matches; Super-X and elongated fronts move about three times too easily. This points at missing baffle and sidewall neutral physics.</span></div>
+  </div>
+</section>
+
+<section id="arc">
+  <span class="kick">What it says about ARC</span>
+  <h2>The target side looks like CFS's design point; the gas side does not</h2>
+  <p>Fully coupled run on V3A: P<sub>sep</sub> 120 MW (60 MW to each outer divertor), separatrix density 1.0×10²⁰ m⁻³, 0.8 % argon, pump speed 30 m³/s. Twelve flux tubes from 0.1 to 5.5 mm outside the separatrix. This run is single-temperature with atomic neutrals only; the two-temperature version is next.</p>
+  <ul class="plain">
+    <li><b>Detachment across the fan.</b> The three tubes nearest the separatrix reach the target at 130–190 eV. The fourth arrives at 11 eV, and the eight further out detach below 1 eV, with their cold fronts up to 45 m from the target along the field.</li>
+    <li><b>Divertor pressure.</b> Inferred from the peak target flux the way CFS defines it (2.5° incidence, 900 K D₂), 34 Pa, against CFS's 21 Pa.</li>
+    <li><b>Pumping.</b> The pumps remove 4×10¹⁸ D/s, against the ~10²³ D/s that CFS's 20 Pa and 30 m³/s imply. Recycled atoms are re-ionised in the plasma fan before they reach the chamber, which sits near 10¹⁷ m⁻³. Experiments tie divertor pressure to target flux (the Kallenbach relation), and our gas model misses that link by orders of magnitude. This is the model's main open problem.</li>
+    <li><b>Argon thresholds.</b> Our earlier argon scans predate a numerical audit on 15 November and are not quoted until they are rerun.</li>
+  </ul>
+  <p><a href="3d/">Explore this run in 3-D →</a></p>
+</section>
+
+<section id="gaps">
+  <span class="kick">Known gaps</span>
+  <h2>What we would not trust yet</h2>
+  <ul class="plain">
+    <li><b>Neutral gas, pressure and pumping</b>, for the reasons above. The diffusive gas has no molecules in the converged runs, no kinetic reflection and no 900 K population.</li>
+    <li><b>D₂ molecules.</b> The reaction set is in, but coupled runs with molecules do not settle yet: the tubes nearest the separatrix switch between attached and detached.</li>
+    <li><b>Baffled fronts.</b> The MAST-U Super-X miss suggests the same missing sidewall physics.</li>
+    <li><b>Prescribed inputs.</b> λ<sub>q</sub>, cross-field transport and the argon distribution are set, not predicted. Argon is a fixed fraction of the electron density everywhere.</li>
+  </ul>
+</section>
+
+<section id="next">
+  <span class="kick">Proposal</span>
+  <h2>Next: benchmark on SPARC against CFS's SOLPS runs</h2>
+  <div class="callout">
+    <p>SPARC is the better next test. Its design is fixed, it has more data, and it has published edge modelling: SOLPS pumping studies (Park 2024, Lore 2024) and UEDGE detachment studies (Ballinger 2021). CFS's own SOLPS runs would give a full 2-D reference for exactly the part this model gets wrong. Park 2024 reports about 1 Pa on SPARC's pump side, where our ARC chamber sits near 0.05 Pa, so the same shortfall would show up and could be traced. Moving the model to SPARC is mostly a change of inputs.</p>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>We would compare</th><th>Because it tests</th></tr></thead>
+    <tbody>
+      <tr><td>Target T<sub>e</sub>, n<sub>e</sub> and heat-flux profiles</td><td>The plasma side, scored like TCV-X21</td></tr>
+      <tr><td>Divertor neutral pressure and pumped throughput</td><td>The gas and pumping, our largest gap</td></tr>
+      <tr><td>Detachment onset vs gas puff and seeding</td><td>Thresholds and any hysteresis</td></tr>
+      <tr><td>Front position along the leg</td><td>Front control, compared like Hermes-3</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>What would help most from CFS</b>, in any format (raw SOLPS output is fine): the SPARC equilibrium with wall, baffle and pump geometry; the boundary conditions (P<sub>sep</sub>, upstream density or puff rate, transport coefficients, recycling and pump settings, impurities); and the outputs (target profiles, neutral density and pressure maps, pumped flux, and detachment scans if they exist).</p>
+</section>
+
+<footer>
+  Baseline of 17 November 2026. Inputs from CFS's published ARC V3A equilibrium (Zenodo 19498373), its 33-point wall outline (which CFS describes as not final) and Eich, Body et al., J. Plasma Phys. 2026. Model: StoneLab exhaust code. Experimental data: TCV-X21, MAST-U (Verhaegh et al. 2025), AUG #39520.
+</footer>
+</main>
+</body>
+</html>

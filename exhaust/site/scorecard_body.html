@@ -1,0 +1,378 @@
+<meta name="dash-one-writer">
+<style>
+  .sc { display: grid; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); }
+  .sc h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+  .sc h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; text-wrap: balance; }
+  .sc h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .sc p { margin: 0; max-width: 72ch; line-height: 1.5; }
+  .sc .muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .sc .lede { color: var(--color-fg-muted); }
+  .sc-section { display: grid; gap: var(--cds-gap-lg); }
+  .sc-section > header { display: grid; gap: var(--cds-gap-xs); border-top: 1px solid var(--color-border-line); padding-top: var(--cds-pad-lg); }
+  .sc-kicker { font-size: var(--cds-font-size-caption); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-fg-muted); }
+  .sc-grid { display: grid; gap: var(--cds-gap-lg); grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); }
+  .sc-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: grid; gap: var(--cds-gap-sm); min-width: 0; align-content: start; }
+  .sc-chart { position: relative; min-height: 260px; min-width: 0; }
+  .sc-chart.tall { min-height: 320px; }
+  .sc-chart svg { display: block; width: 100%; overflow: visible; }
+  .sc-chart .axis text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .sc-chart .axis path, .sc-chart .axis line { stroke: var(--cds-chart-axis); }
+  .sc-chart .grid line { stroke: var(--cds-chart-grid); }
+  .sc-chart .grid path { display: none; }
+  .sc-chart .lab { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+  .sc-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; font-variant-numeric: tabular-nums; }
+  .sc-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); min-height: 1.2em; }
+  .sc-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sc-legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+  .sc-legend i.dot { width: 8px; height: 8px; border-radius: 50%; }
+  .sc-tablewrap { overflow-x: auto; }
+  .sc table { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-caption); width: 100%; }
+  .sc th, .sc td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .sc th:first-child, .sc td:first-child { text-align: left; }
+  .sc thead th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+  .sc td.best { color: var(--color-ok); font-weight: var(--cds-font-weight-medium); }
+  .sc td.worst { color: var(--color-bad); }
+  .sc-row { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
+  .sc-verdict { display: inline-block; font-size: var(--cds-font-size-caption); padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; }
+  .sc-verdict.ok { color: var(--color-ok); } .sc-verdict.warn { color: var(--color-warn); } .sc-verdict.bad { color: var(--color-bad); }
+  .sc details summary { cursor: pointer; color: var(--color-fg-muted); }
+</style>
+
+<div class="sc">
+  <header id="top" style="display:grid;gap:var(--cds-gap-sm)">
+    <h1>Exhaust model scorecard</h1>
+    <p class="lede">Where our divertor model stands against experiments, against other codes and their run times, and against physics it must obey. Baseline of 17 Nov 2026: every model run uses the current default, a two-temperature model (separate ion energy equation, kinetic sheath, 30 % of the SOL power in the ions) with the Hermes-style sheath. The single-temperature model is shown beside it where both were run.</p>
+  </header>
+
+  <section class="sc-section" id="status">
+    <header>
+      <span class="sc-kicker">0 · Where it stands</span>
+      <h2>Baseline, 17 Nov 2026</h2>
+    </header>
+    <div class="sc-card">
+      <div class="sc-tablewrap"><table id="status-table" data-source="status" data-row-key="order"><thead><tr><th data-field="area">Area</th><th data-field="status">State</th><th data-field="summary">Summary</th></tr></thead><tbody data-draw="statustable"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="sc-section" id="experiments">
+    <header>
+      <span class="sc-kicker">1 · Matching experiments</span>
+      <h2>Against measurements, next to the reduced models and turbulence codes</h2>
+    </header>
+
+    <div class="sc-card" id="tcv">
+      <div class="sc-row"><h3>TCV-X21 outer-target profiles (L-mode, both field directions)</h3><span class="sc-verdict ok">ahead of turbulence codes, level with two-point</span></div>
+      <p class="muted">TCV-X21 distance d per observable, r = 0.2–3 cm. Lower is better; about 1 means within the measurement error. Our runs use the 2-D neutral model in the real TCV wall.</p>
+      <div class="sc-tablewrap"><table id="tcv-table" data-source="tcv_distance"><thead><tr><th>Observable</th><th>Field</th><th>Ours (two-T, default)</th><th>Ours (single-T)</th><th>Two-point model</th><th>GRILLIX</th><th>GBS</th><th>TOKAM3X</th></tr></thead><tbody data-draw="tcvtable"></tbody></table></div>
+      <div class="sc-row">
+        <label class="muted" for="tcv-pick">Profile</label>
+        <select class="dash-select" id="tcv-pick" aria-label="TCV profile to plot">
+          <option value="forward/density">Forward field · target density</option>
+          <option value="forward/electron_temp">Forward field · target T_e</option>
+          <option value="forward/jsat">Forward field · ion saturation current</option>
+          <option value="forward/q_parallel">Forward field · parallel heat flux</option>
+          <option value="reversed/density">Reversed field · target density</option>
+          <option value="reversed/electron_temp">Reversed field · target T_e</option>
+          <option value="reversed/jsat">Reversed field · ion saturation current</option>
+          <option value="reversed/q_parallel">Reversed field · parallel heat flux</option>
+        </select>
+      </div>
+      <div class="sc-legend" data-draw="tcvlegend"></div>
+      <div class="sc-chart" data-draw="tcvchart" data-source="tcv_profiles" id="tcv-chart"></div>
+    </div>
+
+    <div class="sc-grid">
+      <div class="sc-card" id="aug">
+        <div class="sc-row"><h3>Nitrogen needed for detachment, AUG #39520</h3><span class="sc-verdict ok">within error with two-T</span></div>
+        <p class="muted">Seed concentration at which the outer target reaches 2 eV, vs upstream density, with this shot's inputs (N:Ar 20:1). The dashed line is AUG's multi-shot regression at this shot's power and current.</p>
+        <div class="sc-legend" data-draw="auglegend"></div>
+        <div class="sc-chart" data-draw="augchart" data-source="aug_onset" id="aug-chart"></div>
+        <p class="muted">Density exponent of our curve: <b data-draw="augexp" data-source="aug_exponent">—</b> (two-T default). AUG measured −2.77 ± 0.36; extended Lengyel with turbulent broadening −2.6.</p>
+      </div>
+
+      <div class="sc-card" id="mastu">
+        <div class="sc-row"><h3>MAST-U detachment front vs density, three divertor shapes</h3><span class="sc-verdict bad">Super-X too mobile</span></div>
+        <p class="muted">Poloidal front distance from the target vs Greenwald fraction. One calibration: our conventional-divertor onset is placed at the measured 40 %. The Super-X and elongated curves are predictions.</p>
+        <div class="sc-legend" data-draw="mastulegend"></div>
+        <div class="sc-chart tall" data-draw="mastuchart" data-source="mastu_front" id="mastu-chart"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sc-section" id="codes">
+    <header>
+      <span class="sc-kicker">2 · Agreement with other codes, and run time</span>
+      <h2>Same problem, same inputs, against Hermes-3</h2>
+    </header>
+    <div class="sc-grid">
+      <div class="sc-card" id="argon">
+        <h3>Argon detachment front vs argon fraction</h3>
+        <p class="muted">30 m tube, 50 MW/m², n_u 1.5×10¹⁹. Front = distance of the 5 eV point from the target. Hermes points are separate steady-state runs; ours is one continuation trace.</p>
+        <div class="sc-legend" data-draw="argonlegend"></div>
+        <div class="sc-chart" data-draw="argonchart" data-source="argon_front" id="argon-chart"></div>
+      </div>
+      <div class="sc-card" id="runtime">
+        <h3>Run time for the same comparison</h3>
+        <p class="muted">Wall clock, log scale. Hermes ran single-threaded with 13 cases at once on a shared 32-core box, so its times are upper bounds.</p>
+        <div class="sc-chart" data-draw="runtimechart" data-source="runtime" id="runtime-chart"></div>
+        <div class="sc-tablewrap"><table data-source="runtime"><thead><tr><th>Case</th><th>Code</th><th>Wall time</th><th>Points</th><th>Mean front error</th></tr></thead><tbody data-draw="runtimetable"></tbody></table></div>
+      </div>
+    </div>
+    <div class="sc-card" id="slab">
+      <h3>2-D slab transport profiles (20 flux tubes, D⊥ 0.2, χ⊥ 0.5)</h3>
+      <p class="muted">Upstream and target values across the radial width. Dots are Hermes-3, lines are ours.</p>
+      <div class="sc-legend" data-draw="slablegend"></div>
+      <div class="sc-grid" data-draw="slabcharts" data-source="slab" id="slab-charts" style="min-height:260px"></div>
+    </div>
+  </section>
+
+  <section class="sc-section" id="physics">
+    <header>
+      <span class="sc-kicker">3 · Physics it must obey</span>
+      <h2>Trends that have to come out right regardless of data</h2>
+    </header>
+    <div class="sc-grid">
+      <div class="sc-card" id="grid">
+        <h3>Grid convergence of target temperature</h3>
+        <p class="muted">Same attached case at increasing resolution. A converged boundary gives a flat line.</p>
+        <div class="sc-legend" data-draw="gridlegend"></div>
+        <div class="sc-chart" data-draw="gridchart" data-source="physics" id="grid-chart"></div>
+      </div>
+      <div class="sc-card" id="ramp">
+        <h3>Density ramp: high recycling, then rollover</h3>
+        <p class="muted">Target ion flux vs upstream density, deuterium only. The two-point model expects flux ∝ n_u² in high recycling (dashed slope), then a rollover as the target cools below ~1 eV.</p>
+        <div class="sc-legend" data-draw="ramplegend"></div>
+        <div class="sc-chart" data-draw="rampchart" data-source="physics" id="ramp-chart"></div>
+      </div>
+      <div class="sc-card" id="tpm">
+        <h3>Conduction integral: upstream T from target T</h3>
+        <p class="muted">T_u from Leg1D vs T_u from T_u^3.5 = T_t^3.5 + 3.5 q L / κ₀ using Leg1D's own T_t, for L = 15, 30, 60 m. Points should sit on the line.</p>
+        <div class="sc-chart" data-draw="tpmchart" data-source="physics" id="tpm-chart"></div>
+      </div>
+    </div>
+  </section>
+
+  <details>
+    <summary>How these were run</summary>
+    <p class="muted">All model runs: StoneLab branch <code>exhaust</code>, LEG_SHEATH=consistent everywhere; the default is TWOT=1 FI=0.3 (TWOT=0 for the single-T rows), otherwise identical inputs to the earlier logged runs. The Hermes-3 comparisons ran two-T on both sides. Hermes-3 results are the runs from 11–15 Nov. Sources lists every dataset with the script that built it.</p>
+  </details>
+</div>
+
+<script>
+// Shared chart helper: series of lines and dots on linear or log axes, with a tooltip.
+window.scChart = function (el, o) {
+  el.replaceChildren();
+  const W = Math.max(280, el.clientWidth || 280), H = o.height || 260;
+  const all = o.series.flatMap((s) => s.points);
+  if (!all.length) { el.textContent = '—'; return; }
+  const ext = (k, log) => { const v = all.map((p) => p[k]).filter((x) => x != null && (!log || x > 0)); let [a, b] = d3.extent(v); if (o[k + 'domain']) [a, b] = o[k + 'domain']; if (a === b) { a = a * 0.9; b = b * 1.1 || 1; } return [a, b]; };
+  const xs = (o.xlog ? d3.scaleLog() : d3.scaleLinear()).domain(ext('x', o.xlog));
+  const ys = (o.ylog ? d3.scaleLog() : d3.scaleLinear()).domain(ext('y', o.ylog));
+  if (!o.xlog) xs.nice(); if (!o.ylog) ys.nice();
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', o.aria || '');
+  const fmt = (s, log) => log ? s.tickFormat(4, '~g') : s.tickFormat(5, '~g');
+  const big = (v) => (Math.abs(v) >= 1e4 || (v !== 0 && Math.abs(v) < 1e-3)) ? d3.format('.1e')(v).replace('e+', 'e') : d3.format('~g')(v);
+  const yAxis = () => d3.axisLeft(ys).ticks(o.ylog ? 4 : 5).tickFormat(o.ylog ? ys.tickFormat(4, big) : big);
+  const gy = svg.append('g').attr('class', 'axis'); gy.call(yAxis());
+  const left = Math.ceil(d3.max(gy.selectAll('text').nodes(), (n) => n.getComputedTextLength()) || 20) + 22;
+  const m = { l: left, r: 10, t: 8, b: 38 };
+  xs.range([m.l, W - m.r]); ys.range([H - m.b, m.t]);
+  gy.attr('transform', `translate(${m.l},0)`).call(yAxis());
+  svg.insert('g', ':first-child').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(ys).ticks(o.ylog ? 4 : 5).tickSize(-(W - m.l - m.r)).tickFormat(''));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(xs).ticks(Math.max(2, Math.floor((W - m.l) / 80))).tickFormat(o.xlog ? xs.tickFormat(Math.max(2, Math.floor((W - m.l) / 80)), big) : big));
+  svg.append('text').attr('class', 'lab').attr('x', W - m.r).attr('y', H - 4).attr('text-anchor', 'end').text(o.xlabel || '');
+  svg.append('text').attr('class', 'lab').attr('x', 2).attr('y', m.t - 0).attr('dy', '-0.2em').text(o.ylabel || '');
+  (o.refs || []).forEach((r) => {
+    svg.append('path').attr('d', d3.line().x((p) => xs(p[0])).y((p) => ys(p[1]))(r.points)).attr('fill', 'none').style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 3').attr('stroke-width', 1.2);
+  });
+  const tip = d3.select(el).append('div').attr('class', 'sc-tip').style('display', 'none');
+  const show = (ev, s, p) => { const [px, py] = d3.pointer(ev, el); tip.style('display', null).text(`${s.name}: ${o.tip ? o.tip(p) : `${d3.format('.3~g')(p.x)}, ${d3.format('.3~g')(p.y)}`}`); const tw = tip.node().offsetWidth; tip.style('left', Math.min(Math.max(0, px + 10), el.clientWidth - tw) + 'px').style('top', Math.max(0, py - 30) + 'px'); };
+  o.series.forEach((s) => {
+    const pts = s.points.filter((p) => p.x != null && p.y != null && (!o.xlog || p.x > 0) && (!o.ylog || p.y > 0));
+    if (s.line) svg.append('path').attr('d', d3.line().x((p) => xs(p.x)).y((p) => ys(p.y))(pts)).attr('fill', 'none').style('stroke', s.color).attr('stroke-width', s.width || 2).attr('stroke-dasharray', s.dash || null);
+    if (s.err) pts.filter((p) => p.lo != null).forEach((p) => svg.append('line').attr('x1', xs(p.x)).attr('x2', xs(p.x)).attr('y1', ys(p.lo)).attr('y2', ys(p.hi)).style('stroke', s.color).attr('stroke-width', 1).attr('opacity', 0.6));
+    const dots = svg.append('g').selectAll('circle').data(pts).join('circle').attr('cx', (p) => xs(p.x)).attr('cy', (p) => ys(p.y)).attr('r', s.dot ? (s.r || 3.5) : 6).style('fill', s.dot ? s.color : 'transparent').style('stroke', s.dot && s.hollow ? s.color : 'none').style('fill-opacity', s.hollow ? 0 : 1);
+    dots.on('pointerenter pointermove', (ev, p) => show(ev, s, p)).on('pointerleave', () => tip.style('display', 'none'));
+  });
+};
+window.scLegend = function (el, items) {
+  el.replaceChildren(...items.map((it) => { const s = document.createElement('span'); const i = document.createElement('i'); if (it.dot) i.className = 'dot'; i.style.background = it.color; if (it.dash) { i.style.background = 'none'; i.style.borderTop = `2px dashed ${it.color}`; i.style.height = '0'; } s.append(i, document.createTextNode(it.name)); return s; }));
+};
+window.scColors = () => ({ ours: dash.colors[0], old: 'var(--cds-chart-muted)', meas: 'var(--color-fg)', c1: dash.colors[1], c2: dash.colors[2], c3: dash.colors[3], c4: dash.colors[4] });
+</script>
+
+<script>
+// 0 · Status
+dash.draw('statustable', (tb) => {
+  const d = dash.data('status');
+  tb.replaceChildren();
+  if (d.status !== 'ok') return;
+  const word = { ok: 'Good', warn: 'Partial', bad: 'Open problem' };
+  [...d.data].sort((x, y) => x.order - y.order).forEach((r) => {
+    const tr = tb.insertRow(); tr.dataset.key = String(r.order);
+    tr.insertCell().textContent = r.area;
+    const c = tr.insertCell(); const v = document.createElement('span'); v.className = 'sc-verdict ' + (word[r.status] ? r.status : 'warn'); v.textContent = word[r.status] || r.status; c.appendChild(v);
+    tr.insertCell().textContent = r.summary;
+  });
+});
+</script>
+
+<script>
+// 1 · TCV-X21
+dash.draw('tcvtable', (tb) => {
+  const d = dash.data('tcv_distance');
+  tb.replaceChildren();
+  if (d.status !== 'ok') { const tr = tb.insertRow(); tr.insertCell().textContent = '—'; return; }
+  const cols = ['ours (two-T, default)', 'ours (single-T)', 'Two-point model', 'GRILLIX', 'GBS', 'TOKAM3X'];
+  const obsName = { density: 'Target density', electron_temp: 'Target T_e', jsat: 'Ion sat. current', q_parallel: 'Parallel heat flux' };
+  const keys = [...new Set(d.data.map((r) => r.field + '/' + r.obs))];
+  const add = (label, field, vals) => {
+    const tr = tb.insertRow(); tr.insertCell().textContent = label; tr.insertCell().textContent = field;
+    const fin = vals.filter((v) => v != null); const lo = d3.min(fin), hi = d3.max(fin);
+    vals.forEach((v) => { const c = tr.insertCell(); c.textContent = v == null ? '' : d3.format('.2f')(v); if (v != null && v === lo) c.className = 'best'; else if (v != null && v === hi && fin.length > 2) c.className = 'worst'; });
+    return tr;
+  };
+  keys.forEach((k) => { const [field, obs] = k.split('/'); add(obsName[obs] || obs, field, cols.map((c) => { const r = d.data.find((x) => x.field === field && x.obs === obs && x.code === c); return r ? r.d : null; })); });
+  const mean = cols.map((c) => { const v = d.data.filter((x) => x.code === c && x.d != null).map((x) => x.d); return c === 'TOKAM3X' || v.length < 8 ? null : d3.mean(v); });
+  const tr = add('Mean of 8', 'both', mean); tr.style.fontWeight = 'var(--cds-font-weight-medium)';
+});
+dash.draw('tcvlegend', (el) => { const C = scColors(); scLegend(el, [{ name: 'TCV measured', color: C.meas, dot: true }, { name: 'Ours (two-T, default)', color: C.ours }, { name: 'Two-point model', color: C.c1, dash: true }, { name: 'GRILLIX', color: C.c2 }, { name: 'GBS', color: C.c3 }, { name: 'TOKAM3X', color: C.c4 }]); });
+dash.draw('tcvchart', (el) => {
+  const d = dash.data('tcv_profiles'); const C = scColors();
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Failed to load' : '—'; return; }
+  const sel = document.getElementById('tcv-pick'); const [field, obs] = (sel ? sel.value : 'forward/density').split('/');
+  if (sel && !sel.dataset.bound) { sel.dataset.bound = '1'; sel.addEventListener('change', () => dash.draw('tcvchart')); }
+  const rows = d.data.filter((r) => r.field === field && r.obs === obs);
+  const S = (code, o) => ({ name: code, points: rows.filter((r) => r.code === code && r.r_cm >= 0 && r.r_cm <= 4).map((r) => ({ x: r.r_cm, y: r.value, lo: r.err != null ? r.value - r.err : null, hi: r.err != null ? r.value + r.err : null })).sort((a, b) => a.x - b.x), ...o });
+  const unit = { density: 'n_t (m⁻³)', electron_temp: 'T_e (eV)', jsat: 'j_sat (A/m²)', q_parallel: 'q∥ (W/m²)' }[obs];
+  scChart(el, { aria: `TCV-X21 ${field} ${obs} vs radius`, xlabel: 'r − r_sep at midplane (cm)', ylabel: unit, xdomain: [0, 3.2],
+    series: [S('GRILLIX', { color: C.c2, line: true, width: 1.5 }), S('GBS', { color: C.c3, line: true, width: 1.5 }), S('TOKAM3X', { color: C.c4, line: true, width: 1.5 }), S('Two-point model', { color: C.c1, line: true, dash: '5 3' }), S('ours (two-T, default)', { color: C.ours, line: true, width: 2.5 }), S('TCV measured', { color: C.meas, dot: true, err: true, r: 2.8 })] });
+});
+
+// AUG
+dash.calc('aug_exponent', { inputs: ['aug_onset'], title: 'Density exponent of our AUG onset curve', description: 'Least-squares slope of ln c_N vs ln n_u for our two-T default runs.',
+  fn: (aug) => { const r = aug.filter((x) => x.model === 'ours (two-T, default)'); if (r.length < 2) return null; const X = r.map((x) => Math.log(x.n_u)), Y = r.map((x) => Math.log(x.c_N)); const mx = d3.mean(X), my = d3.mean(Y); return d3.sum(X.map((x, i) => (x - mx) * (Y[i] - my))) / d3.sum(X.map((x) => (x - mx) ** 2)); } });
+dash.draw('augexp', (el) => { const v = dash.data('aug_exponent'); el.textContent = v.status === 'ok' && v.data != null ? d3.format('.2f')(v.data).replace('-', '−') : '—'; });
+dash.draw('auglegend', (el) => { const C = scColors(); scLegend(el, [{ name: 'Measured (±0.5 %)', color: C.meas, dot: true }, { name: 'Ours (two-T, default)', color: C.ours }, { name: 'Ours (single-T)', color: C.old }, { name: 'AUG regression', color: C.c1, dash: true }, { name: 'Extended Lengyel', color: C.c2, dot: true }]); });
+dash.draw('augchart', (el) => {
+  const d = dash.data('aug_onset'); const C = scColors();
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Failed to load' : '—'; return; }
+  const S = (m, o) => ({ name: m, points: d.data.filter((r) => r.model === m).map((r) => ({ x: r.n_u, y: r.c_N, lo: r.c_lo, hi: r.c_hi })).sort((a, b) => a.x - b.x), ...o });
+  scChart(el, { aria: 'Nitrogen concentration at detachment vs upstream density, AUG 39520', xlabel: 'n_u (10¹⁹ m⁻³)', ylabel: 'c_N at 2 eV target (%)', xlog: true, ylog: true,
+    tip: (p) => `n_u ${d3.format('.2f')(p.x)}, c_N ${d3.format('.2f')(p.y)} %`,
+    series: [S('AUG regression (Henderson 2021 eq. 4)', { color: C.c1, line: true, dash: '5 3', width: 1.5 }), S('ours (single-T)', { color: C.old, line: true, dot: true, r: 2.5 }), S('ours (two-T, default)', { color: C.ours, line: true, dot: true }), S('Extended Lengyel (Body 2025)', { color: C.c2, dot: true, r: 5 }), S('Measured #39520', { color: C.meas, dot: true, err: true, r: 5 })] });
+});
+
+// MAST-U
+dash.draw('mastulegend', (el) => { const C = scColors(); scLegend(el, [{ name: 'Measured', color: C.meas, dot: true }, { name: 'Ours (two-T, default)', color: C.ours }, { name: 'Ours (single-T)', color: C.old }]); });
+dash.draw('mastuchart', (el) => {
+  const d = dash.data('mastu_front'); const C = scColors();
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Failed to load' : '—'; return; }
+  el.replaceChildren();
+  const wrap = document.createElement('div'); wrap.style.display = 'grid'; wrap.style.gap = 'var(--cds-gap-md)'; wrap.style.gridTemplateColumns = 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))'; el.append(wrap);
+  const nm = { SXD: 'Super-X', ED: 'Elongated', CD: 'Conventional' };
+  const xmax = d3.max(d.data.filter((r) => r.code === 'MAST-U measured'), (r) => r.f_GW) + 4;
+  ['CD', 'ED', 'SXD'].forEach((k) => {
+    const box = document.createElement('div'); box.style.minWidth = '0';
+    const h = document.createElement('div'); h.className = 'muted'; h.textContent = nm[k]; box.append(h);
+    const c = document.createElement('div'); c.className = 'sc-chart'; c.style.minHeight = '220px'; box.append(c); wrap.append(box);
+    const S = (code, o) => ({ name: code, points: d.data.filter((r) => r.shape === k && r.code === code && r.f_GW <= xmax).map((r) => ({ x: r.f_GW, y: r.front_pol_m })).sort((a, b) => a.x - b.x), ...o });
+    scChart(c, { height: 220, aria: `MAST-U ${nm[k]} front vs Greenwald fraction`, xlabel: 'f_GW (%)', ylabel: 'front (m, poloidal)', ydomain: [0, 1.0],
+      tip: (p) => `f_GW ${d3.format('.1f')(p.x)} %, front ${d3.format('.2f')(p.y)} m`,
+      series: [S('ours (single-T)', { color: C.old, line: true }), S('ours (two-T, default)', { color: C.ours, line: true, dot: true, r: 2.5 }), S('MAST-U measured', { color: C.meas, dot: true, r: 2.5 })] });
+  });
+});
+</script>
+
+<script>
+// 2 · code-to-code
+dash.draw('argonlegend', (el) => { const C = scColors(); scLegend(el, [{ name: 'Hermes-3 (each point a run)', color: C.meas, dot: true }, { name: 'Ours', color: C.ours }]); });
+dash.draw('argonchart', (el) => {
+  const d = dash.data('argon_front'); const C = scColors();
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Failed to load' : '—'; return; }
+  const S = (code, o) => ({ name: code, points: d.data.filter((r) => r.code === code && r.cz <= 6.5 && !r.aborted).map((r) => ({ x: r.cz, y: r.front })).sort((a, b) => a.x - b.x), ...o });
+  scChart(el, { aria: 'Front position vs argon fraction, Hermes-3 vs ours', xlabel: 'argon fraction (%)', ylabel: 'front (m from target)', xdomain: [0, 6.5],
+    tip: (p) => `${d3.format('.2f')(p.x)} % Ar, front ${d3.format('.2f')(p.y)} m`,
+    series: [S('ours', { color: C.ours, line: true }), S('Hermes-3', { color: C.meas, dot: true, r: 4.5 })] });
+});
+const fmtT = (s) => s == null ? '' : s < 120 ? `${d3.format('.0f')(s)} s` : s < 7200 ? `${d3.format('.0f')(s / 60)} min` : `${d3.format('.1f')(s / 3600)} h`;
+dash.draw('runtimechart', (el) => {
+  const d = dash.data('runtime'); const C = scColors();
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Failed to load' : '—'; return; }
+  el.replaceChildren();
+  const W = Math.max(280, el.clientWidth), rowH = 26, cases = [...new Set(d.data.map((r) => r.case))];
+  const rows = cases.flatMap((c) => d.data.filter((r) => r.case === c && r.wall_s));
+  const H = rows.length * rowH + cases.length * 22 + 30;
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Wall-clock time per code, log scale');
+  const lab = 130, x = d3.scaleLog().domain([10, d3.max(rows, (r) => r.wall_s) * 1.5]).range([lab, W - 60]);
+  let y = 0;
+  cases.forEach((c) => {
+    svg.append('text').attr('class', 'lab').attr('x', 0).attr('y', y + 14).text(c); y += 22;
+    d.data.filter((r) => r.case === c && r.wall_s).forEach((r) => {
+      const col = r.code === 'Hermes-3' ? C.meas : r.code.includes('new') ? C.ours : C.old;
+      svg.append('text').attr('class', 'lab').attr('x', 8).attr('y', y + 16).text(r.code);
+      svg.append('rect').attr('x', lab).attr('y', y + 5).attr('height', rowH - 10).attr('width', Math.max(2, x(r.wall_s) - lab)).style('fill', col).attr('rx', 2);
+      svg.append('text').attr('class', 'lab').attr('x', x(r.wall_s) + 6).attr('y', y + 16).text(fmtT(r.wall_s));
+      y += rowH;
+    });
+  });
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${y + 4})`).call(d3.axisBottom(x).tickValues([10, 60, 600, 3600, 36000, 360000].filter((t) => t <= x.domain()[1])).tickFormat(fmtT));
+});
+dash.draw('runtimetable', (tb) => {
+  const d = dash.data('runtime'); tb.replaceChildren();
+  if (d.status !== 'ok') { tb.insertRow().insertCell().textContent = '—'; return; }
+  d.data.forEach((r) => { const tr = tb.insertRow(); [r.case, r.code, fmtT(r.wall_s), r.points, r.mean_abs_front_err_m == null ? '' : r.code === 'Hermes-3' ? 'reference' : `${d3.format('.2f')(r.mean_abs_front_err_m)} m (max ${d3.format('.2f')(r.max_abs_front_err_m)})`].forEach((v) => { tr.insertCell().textContent = v; }); });
+});
+dash.draw('slablegend', (el) => { const C = scColors(); scLegend(el, [{ name: 'Hermes-3', color: C.meas, dot: true }, { name: 'Ours', color: C.ours }]); });
+dash.draw('slabcharts', (el) => {
+  const d = dash.data('slab'); const C = scColors();
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Failed to load' : '—'; return; }
+  el.replaceChildren();
+  const lab = { n_u: 'Upstream n (10¹⁹ m⁻³)', Te_u: 'Upstream T_e (eV)', Ti_u: 'Upstream T_i (eV)', n_t: 'Target n (10¹⁹ m⁻³)', Te_t: 'Target T_e (eV)', Gamma_t: 'Target flux (10²³ m⁻² s⁻¹)' };
+  Object.keys(lab).forEach((q) => {
+    const box = document.createElement('div'); box.style.minWidth = '0';
+    const h = document.createElement('div'); h.className = 'muted'; h.textContent = lab[q]; box.append(h);
+    const c = document.createElement('div'); c.className = 'sc-chart'; c.style.minHeight = '180px'; box.append(c); el.append(box);
+    const S = (code, o) => ({ name: code, points: d.data.filter((r) => r.quantity === q && r.code === code).map((r) => ({ x: r.r_mm, y: r.value })), ...o });
+    const v = d.data.filter((r) => r.quantity === q).map((r) => r.value);
+    scChart(c, { height: 180, aria: `Slab ${lab[q]} vs radius`, xlabel: 'r (mm)', ylabel: '', ydomain: [0, d3.max(v) * 1.1],
+      series: [S('ours', { color: C.ours, line: true }), S('Hermes-3', { color: C.meas, dot: true, r: 2.5 })] });
+  });
+});
+</script>
+
+<script>
+// 3 · physics checks
+dash.draw('gridlegend', (el) => { const C = scColors(); scLegend(el, [{ name: 'Two-T (default)', color: C.ours }, { name: 'Single-T', color: C.old }]); });
+dash.draw('gridchart', (el) => {
+  const d = dash.data('physics'); const C = scColors();
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Failed to load' : '—'; return; }
+  const S = (code, o) => ({ name: code, points: d.data.filter((r) => r.check === 'grid' && r.code === code).map((r) => ({ x: r.cells, y: r.Tt })), ...o });
+  scChart(el, { aria: 'Target temperature vs number of cells', xlabel: 'cells along the tube', ylabel: 'T_t (eV)', xlog: true, ydomain: [0, 60],
+    tip: (p) => `${p.x} cells, T_t ${d3.format('.1f')(p.y)} eV`,
+    series: [S('ours (single-T)', { color: C.old, line: true, dot: true }), S('ours (two-T, default)', { color: C.ours, line: true, dot: true })] });
+});
+dash.draw('ramplegend', (el) => { const C = scColors(); scLegend(el, [{ name: 'Two-T (default)', color: C.ours }, { name: 'Single-T', color: C.old }, { name: '∝ n_u² (reference)', color: 'var(--cds-chart-reference)', dash: true }]); });
+dash.draw('rampchart', (el) => {
+  const d = dash.data('physics'); const C = scColors();
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Failed to load' : '—'; return; }
+  const S = (code, o) => ({ name: code, points: d.data.filter((r) => r.check === 'ramp' && r.code === code).map((r) => ({ x: r.n_u, y: r.flux, Tt: r.Tt })), ...o });
+  const a = d.data.find((r) => r.check === 'ramp' && r.code === 'ours (two-T, default)' && Math.abs(r.n_u - 4e19) < 1e18);
+  const refs = a ? [{ points: [[2.5e19, a.flux * (2.5 / 4) ** 2], [1.6e20, a.flux * (16 / 4) ** 2]] }] : [];
+  scChart(el, { aria: 'Target ion flux vs upstream density', xlabel: 'n_u (m⁻³)', ylabel: 'Γ_t (m⁻² s⁻¹)', xlog: true, ylog: true, refs,
+    tip: (p) => `n_u ${d3.format('.2~e')(p.x)}, Γ_t ${d3.format('.2~e')(p.y)}, T_t ${d3.format('.2f')(p.Tt)} eV`,
+    series: [S('ours (single-T)', { color: C.old, line: true, dot: true, r: 2.5 }), S('ours (two-T, default)', { color: C.ours, line: true, dot: true })] });
+});
+dash.draw('tpmchart', (el) => {
+  const d = dash.data('physics'); const C = scColors();
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Failed to load' : '—'; return; }
+  const r = d.data.filter((x) => x.check === 'tpm' && x.code === 'ours (two-T, default)' && x.converged);
+  if (!r.length) { el.textContent = '—'; return; }
+  const mx = d3.max(r, (x) => Math.max(x.Tu, x.Tu_conduction)) * 1.05;
+  const S = (L, col) => ({ name: `L = ${L} m`, points: r.filter((x) => x.L === L).map((x) => ({ x: x.Tu_conduction, y: x.Tu, Tt: x.Tt, q: x.q })), color: col, dot: true, r: 4 });
+  scChart(el, { aria: 'Upstream temperature from Leg1D vs conduction integral', xlabel: 'T_u from conduction integral (eV)', ylabel: 'T_u from Leg1D (eV)', xdomain: [0, mx], ydomain: [0, mx], refs: [{ points: [[0, 0], [mx, mx]] }],
+    tip: (p) => `q ${d3.format('.0e')(p.q)} W/m², T_t ${d3.format('.1f')(p.Tt)}, T_u ${d3.format('.1f')(p.y)} vs ${d3.format('.1f')(p.x)} eV`,
+    series: [S(15, C.c1), S(30, C.ours), S(60, C.c2)] });
+});
+</script>
+

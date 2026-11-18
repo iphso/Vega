@@ -1,0 +1,32 @@
+/* iph.so/exhaust shared look: the simulator's instrument palette (single dark theme so the
+   heat colour maps read the same on every page). Also maps the scorecard's design tokens. */
+:root {
+  --bg: #0f1216; --panel: #161a20; --panel2: #1c2128; --rule: #2a313b; --ink: #e3e8ee; --muted: #8b95a3;
+  --accent: #ff9e5e; --field: #8fb3ff; --live: #5ef2c7; --warn: #ffcf6e; --bad: #ff7a7a; --good: #7ee0a8; --core: #b98cff;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+  /* scorecard tokens */
+  --font-anthropic-sans: var(--body); --font-anthropic-serif: var(--display);
+  --color-fg: var(--ink); --color-fg-muted: var(--muted); --color-border-line: var(--rule); --color-panel: var(--panel);
+  --color-ok: var(--good); --color-warn: var(--warn); --color-bad: var(--bad);
+  --cds-text-secondary: var(--muted); --cds-border: var(--rule); --cds-radius: 8px;
+  --cds-chart-axis: #4a5361; --cds-chart-grid: #232a33; --cds-chart-muted: #6f7886; --cds-chart-reference: #8b95a3;
+  --cds-surface-popover: #222831; --cds-shadow-popover: 0 4px 16px rgba(0,0,0,0.45);
+  --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 16px; --cds-gap-xl: 40px;
+  --cds-pad-xs: 4px; --cds-pad-sm: 8px; --cds-pad-lg: 16px;
+  --cds-font-size-caption: 12.5px; --cds-font-size-body: 14px; --cds-font-size-heading: 19px; --cds-font-size-title: 30px;
+  --cds-font-weight-medium: 600;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--body); }
+a { color: var(--field); } a:hover { color: var(--ink); }
+:focus-visible { outline: 2px solid var(--live); outline-offset: 2px; }
+header.site { position: sticky; top: 0; z-index: 10; background: rgba(15,18,22,0.94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--rule); }
+header.site .in { max-width: 1080px; margin: 0 auto; padding: 10px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: baseline; }
+header.site b { font: 800 15px/1.2 var(--display); letter-spacing: 0.01em; }
+header.site nav { display: flex; flex-wrap: wrap; gap: 4px 18px; font: 500 12.5px var(--mono); }
+header.site nav a { text-decoration: none; color: var(--muted); } header.site nav a[aria-current] { color: var(--ink); } header.site nav a:hover { color: var(--ink); }
+main.page { max-width: 1080px; margin: 0 auto; padding: 28px max(16px, env(safe-area-inset-left, 0px)) 80px; }
+code { font: 13px var(--mono); }
