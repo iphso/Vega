@@ -27,5 +27,9 @@ stonelab-runs/exhaust-scorecard/sc1116/datasets_baseline). Every page must quote
 - Lengyel: 0-D, gives the impurity fraction for detachment onset from P_sep, lambda_q, n_sep; losses from SOLPS-fitted factors; p_div from the Kallenbach relation (assumed); instant.
 - Ours: resolves profiles, front position, target conditions, geometry; computes the losses; tries to compute the gas (fails today); minutes per case.
 
+## Measurement noise (how to describe it)
+- AUG threshold +/-0.5 on 2.0 (+/-25 %). TCV-X21 distance is already normalised by the experimental uncertainties; 2.00 / 2.25 / 2.32 are a tie. Only large systematic misses count (Super-X 3x, target T_e 1.3-1.5x, ARC gas).
+
 ## Proposal
+- Public SPARC inputs: github.com/cfs-energy/SPARCPublic (PRD double-null and LSN freegs equilibria, L-mode LSN geqdsks, EQlibrary, IMAS device description with an approximate wall/limiter contour that CFS says is not an accurate SPARC geometry). Not yet run.
 - Next validation target SPARC, against CFS's SOLPS runs (Park 2024, Lore 2024 published SPARC SOLPS; Ballinger 2021 UEDGE). Then back to ARC.

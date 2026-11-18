@@ -45,6 +45,9 @@ tr:last-child td { border-bottom: 0; }
 ul.plain { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; max-width: 76ch; color: #c6ccd5; }
 .note { font-size: 13px; color: var(--muted); }
 .callout { background: rgba(255,158,94,0.07); border: 1px solid rgba(255,158,94,0.4); border-radius: 8px; padding: 14px 16px; display: grid; gap: 8px; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.col { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; align-content: start; }
+.col h3 { margin: 0; }
 footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--muted); }
 </style>
 </head>
@@ -54,8 +57,8 @@ footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--rule);
 
 <div class="hero">
   <span class="kick">Divertor heat exhaust · built from CFS's published ARC data</span>
-  <h1>A divertor model you can run, check and question</h1>
-  <p class="lede">We built a reduced 2-D model of the scrape-off layer and divertor from CFS's published ARC V3A equilibrium and wall. It resolves what the extended Lengyel model compresses into fitted factors: the plasma along each flux tube, where the cold front sits, and what reaches the target. A full ARC case runs in minutes on one CPU core, and its 1-D plasma model runs in your browser.</p>
+  <h1>Where our divertor model stands on ARC, and why SPARC is next</h1>
+  <p class="lede">We built a reduced 2-D model of the scrape-off layer and divertor from CFS's published ARC V3A equilibrium and wall. It resolves what the extended Lengyel model compresses into fitted factors: the plasma along each flux tube, where the cold front sits, and what reaches the target. This page sets out what it says about ARC, which parts of ARC and which physics it does not yet capture, and why SPARC is the better place to close those gaps.</p>
   <div class="ways">
     <a class="way main" href="sim/"><b>Run the simulator →</b><span>Set the power, density and argon; the model solves eight ARC flux tubes live in this browser.</span></a>
     <a class="way" href="3d/"><b>See it in 3-D →</b><span>The converged, fully coupled ARC run, revolved, with temperature, radiation and gas views.</span></a>
@@ -75,8 +78,60 @@ footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--rule);
   </div>
   <figure>
     {{SVG}}
-    <figcaption>Where the physics is solid and where it isn't. Transport along field lines, radiation fronts and the target sheath are checked against experiments and Hermes-3. Everything involving neutral gas, from baffles to chamber pressure and pumping, is the weak side. That is what a comparison against SOLPS on SPARC would test.</figcaption>
+    <figcaption>Where the physics is solid and where it isn't. Transport along field lines, radiation fronts and the target sheath are checked against experiments and Hermes-3. Everything involving neutral gas, from baffles to chamber pressure and pumping, is the weak side.</figcaption>
   </figure>
+</section>
+
+<section id="arc">
+  <span class="kick">Where we've got to on ARC</span>
+  <h2>The target side looks like CFS's design point; the gas side does not</h2>
+  <p>Fully coupled run on V3A: P<sub>sep</sub> 120 MW (60 MW to each outer divertor), separatrix density 1.0×10²⁰ m⁻³, 0.8 % argon, pump speed 30 m³/s. Twelve flux tubes from 0.1 to 5.5 mm outside the separatrix. This run is single-temperature with atomic neutrals only.</p>
+  <ul class="plain">
+    <li><b>Detachment across most of the fan.</b> The three tubes nearest the separatrix reach the target at 130–190 eV. The fourth arrives at 11 eV, and the eight further out detach below 1 eV, with their cold fronts up to 45 m from the target along the field.</li>
+    <li><b>Divertor pressure.</b> Inferred from the peak target flux the way CFS defines it (2.5° incidence, 900 K D₂), 34 Pa, against CFS's 21 Pa.</li>
+    <li><b>Pumping.</b> The pumps remove 4×10¹⁸ D/s, against the ~10²³ D/s that CFS's 20 Pa and 30 m³/s imply. Recycled atoms are re-ionised in the plasma fan before they reach the chamber, which sits near 10¹⁷ m⁻³. Experiments tie divertor pressure to target flux (the Kallenbach relation), and our gas model misses that link by orders of magnitude.</li>
+    <li><b>Argon thresholds.</b> Our earlier argon scans predate a numerical audit on 15 November and are not quoted until they are rerun.</li>
+  </ul>
+  <p><a href="3d/">Explore this run in 3-D →</a></p>
+</section>
+
+<section id="missing">
+  <span class="kick">What's missing</span>
+  <h2>Parts of ARC we can't model well, and physics the model leaves out</h2>
+  <div class="cols">
+    <div class="col">
+      <h3>Parts of ARC</h3>
+      <ul class="plain">
+        <li><b>The divertor chamber, baffles and pumps.</b> We have CFS's 33-point wall outline, which CFS describes as not final, and no baffle or pump-duct detail. With diffusive gas on that outline, the pressure and pumped flux above are far off.</li>
+        <li><b>The upper divertor.</b> Only the lower outer divertor is simulated; the upper one is a mirror image, so up-down asymmetry is not captured.</li>
+        <li><b>Long, baffled legs.</b> On MAST-U the model gets the conventional divertor right but lets Super-X fronts move about three times too easily. ARC's long legs are closer to the Super-X case.</li>
+        <li><b>Detachment thresholds.</b> No argon threshold for ARC is quoted until the scans are rerun, and the run above is single-temperature.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>Physics not accounted for</h3>
+      <ul class="plain">
+        <li><b>Neutral gas beyond diffusion.</b> No kinetic (Monte Carlo) neutrals, no kinetic wall reflection, and D₂ molecules are in the code but coupled runs with them do not settle yet.</li>
+        <li><b>Turbulence and cross-field transport.</b> λ<sub>q</sub> and the cross-field diffusivities are set, not predicted.</li>
+        <li><b>Drifts.</b> No E×B or diamagnetic drifts, so no in-out or up-down asymmetries from them.</li>
+        <li><b>Impurity transport.</b> Argon is a fixed fraction of the electron density everywhere; it does not leak, accumulate or get pumped.</li>
+        <li><b>Transients and 3-D effects.</b> No ELMs, no erosion, no toroidal asymmetry; the core plasma is a boundary condition.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="validation">
+  <span class="kick">How much to trust it</span>
+  <h2>Validated along the field lines, not yet on the gas</h2>
+  <p>All comparisons use the same baseline model (17 November 2026) and the same inputs as the reference. The <a href="validation.html">validation page</a> has every chart and the data behind it.</p>
+  <div class="tiles">
+    <div class="tile"><span class="k">AUG #39520 · nitrogen to detach</span><span class="v">2.47 %</span><span class="s">Measured 2.0 ± 0.5 %. Extended Lengyel needs 3.8 %, our single-temperature model 4.1 %. The density scaling matches the measured one.</span></div>
+    <div class="tile"><span class="k">TCV-X21 · target profiles</span><span class="v">d = 2.32</span><span class="s">Mean distance over eight profiles (lower is better). GRILLIX 2.97, GBS 6.0, two-point model 2.25, our single-temperature model 2.00. Target T<sub>e</sub> runs 1.3–1.5× high.</span></div>
+    <div class="tile"><span class="k">Hermes-3 · argon front</span><span class="v">0.42 m</span><span class="s">Mean front error on a 30 m tube, from one 2-minute trace against Hermes-3 runs totalling about 116 hours.</span></div>
+    <div class="tile miss"><span class="k">MAST-U · front vs density</span><span class="v">~3× too mobile</span><span class="s">The conventional divertor matches; Super-X and elongated fronts move about three times too easily. This points at missing baffle and sidewall neutral physics.</span></div>
+  </div>
+  <p><b>Read the experimental numbers as ranges, not targets.</b> Divertor measurements are noisy: the AUG threshold is uncertain by ±25 %, and the TCV-X21 profiles carry wide error bars, which the distance score already divides by. Scores of 2.00, 2.25 and 2.32 are effectively a tie, and getting closer to a measured value than another code is not, by itself, evidence of better physics. What the data does show reliably is the large, systematic misses: the Super-X front mobility, the target temperature running high, and the gas pressure on ARC. Those are what we are working on.</p>
 </section>
 
 <section id="lengyel">
@@ -90,57 +145,25 @@ footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--rule);
       <tr><td>Main output</td><td>Impurity fraction for detachment onset</td><td>Profiles along every tube, front position, target temperature and heat flux</td></tr>
       <tr><td>Losses on the way to the target</td><td>Correction factors fitted to SOLPS</td><td>Computed: ionisation, charge exchange, radiation, the sheath</td></tr>
       <tr><td>Geometry</td><td>Flux expansion and lengths as inputs</td><td>Traced from the equilibrium for each tube</td></tr>
-      <tr><td>Divertor pressure and pumping</td><td>From the measured flux-to-pressure relation (Kallenbach) and an assumed pump speed</td><td>Computed from the 2-D gas, and currently far too low: the main open problem</td></tr>
-      <tr><td>AUG #39520 nitrogen at onset</td><td>3.8 % (measured 2.0 ± 0.5 %)</td><td>2.47 % with two temperatures</td></tr>
+      <tr><td>Divertor pressure and pumping</td><td>From the measured flux-to-pressure relation (Kallenbach) and an assumed pump speed</td><td>Computed from the 2-D gas, and currently far too low</td></tr>
       <tr><td>Speed</td><td>Microseconds per point; the simulator maps 6,900 points on your GPU</td><td>Seconds to minutes per flux tube; about 2 minutes for a full front scan</td></tr>
     </tbody>
   </table></div>
 </section>
 
-<section id="validation">
-  <span class="kick">How well it works</span>
-  <h2>Validated along the field lines, not yet on the gas</h2>
-  <p>All comparisons use the same baseline model (17 November 2026) and the same inputs as the reference. The <a href="validation.html">validation page</a> has every chart and the data behind it.</p>
-  <div class="tiles">
-    <div class="tile"><span class="k">AUG #39520 · nitrogen to detach</span><span class="v">2.47 %</span><span class="s">Measured 2.0 ± 0.5 %. Extended Lengyel needs 3.8 %, our single-temperature model 4.1 %. The density scaling matches the measured one.</span></div>
-    <div class="tile"><span class="k">TCV-X21 · target profiles</span><span class="v">d = 2.32</span><span class="s">Mean distance over eight profiles (lower is better). GRILLIX 2.97, GBS 6.0, two-point model 2.25, our single-temperature model 2.00. Target T<sub>e</sub> runs 1.3–1.5× high.</span></div>
-    <div class="tile"><span class="k">Hermes-3 · argon front</span><span class="v">0.42 m</span><span class="s">Mean front error on a 30 m tube, from one 2-minute trace against Hermes-3 runs totalling about 116 hours.</span></div>
-    <div class="tile miss"><span class="k">MAST-U · front vs density</span><span class="v">~3× too mobile</span><span class="s">The conventional divertor matches; Super-X and elongated fronts move about three times too easily. This points at missing baffle and sidewall neutral physics.</span></div>
-  </div>
-</section>
-
-<section id="arc">
-  <span class="kick">What it says about ARC</span>
-  <h2>The target side looks like CFS's design point; the gas side does not</h2>
-  <p>Fully coupled run on V3A: P<sub>sep</sub> 120 MW (60 MW to each outer divertor), separatrix density 1.0×10²⁰ m⁻³, 0.8 % argon, pump speed 30 m³/s. Twelve flux tubes from 0.1 to 5.5 mm outside the separatrix. This run is single-temperature with atomic neutrals only; the two-temperature version is next.</p>
+<section id="sparc">
+  <span class="kick">Next</span>
+  <h2>Why we want to move to SPARC</h2>
+  <p>Most of what is missing on ARC comes down to geometry and gas we do not have, on a machine nobody has measured. SPARC is a simpler place to fix that:</p>
   <ul class="plain">
-    <li><b>Detachment across the fan.</b> The three tubes nearest the separatrix reach the target at 130–190 eV. The fourth arrives at 11 eV, and the eight further out detach below 1 eV, with their cold fronts up to 45 m from the target along the field.</li>
-    <li><b>Divertor pressure.</b> Inferred from the peak target flux the way CFS defines it (2.5° incidence, 900 K D₂), 34 Pa, against CFS's 21 Pa.</li>
-    <li><b>Pumping.</b> The pumps remove 4×10¹⁸ D/s, against the ~10²³ D/s that CFS's 20 Pa and 30 m³/s imply. Recycled atoms are re-ionised in the plasma fan before they reach the chamber, which sits near 10¹⁷ m⁻³. Experiments tie divertor pressure to target flux (the Kallenbach relation), and our gas model misses that link by orders of magnitude. This is the model's main open problem.</li>
-    <li><b>Argon thresholds.</b> Our earlier argon scans predate a numerical audit on 15 November and are not quoted until they are rerun.</li>
+    <li><b>A fixed design that will be measured.</b> SPARC's design is fixed and the machine is being built, so there is one geometry to get right, and its diagnostics will give data to check against rather than a design target.</li>
+    <li><b>A reference for the gas.</b> SPARC already has published 2-D edge modelling: SOLPS pumping studies (Park 2024, Lore 2024) and UEDGE detachment studies (Ballinger 2021). SOLPS computes exactly the neutral gas, pressure and pumping this model gets wrong on ARC. Park 2024 reports about 1 Pa on SPARC's pump side, where our ARC chamber sits near 0.05 Pa, so the same shortfall should show up and can be traced to its cause.</li>
+    <li><b>Simpler magnetic geometry to start from.</b> CFS's public SPARC equilibria include lower single-null cases, which have a single X-point, unlike ARC's double-null with long legs that pass two X-points.</li>
+    <li><b>Inputs are already public.</b> CFS's SPARCPublic repository has the reference-discharge equilibria and an approximate wall contour (CFS flags it as not exact), so the model can be traced and run on SPARC without new data.</li>
   </ul>
-  <p><a href="3d/">Explore this run in 3-D →</a></p>
-</section>
-
-<section id="gaps">
-  <span class="kick">Known gaps</span>
-  <h2>What we would not trust yet</h2>
-  <ul class="plain">
-    <li><b>Neutral gas, pressure and pumping</b>, for the reasons above. The diffusive gas has no molecules in the converged runs, no kinetic reflection and no 900 K population.</li>
-    <li><b>D₂ molecules.</b> The reaction set is in, but coupled runs with molecules do not settle yet: the tubes nearest the separatrix switch between attached and detached.</li>
-    <li><b>Baffled fronts.</b> The MAST-U Super-X miss suggests the same missing sidewall physics.</li>
-    <li><b>Prescribed inputs.</b> λ<sub>q</sub>, cross-field transport and the argon distribution are set, not predicted. Argon is a fixed fraction of the electron density everywhere.</li>
-  </ul>
-</section>
-
-<section id="next">
-  <span class="kick">Proposal</span>
-  <h2>Next: benchmark on SPARC against CFS's SOLPS runs</h2>
-  <div class="callout">
-    <p>SPARC is the better next test. Its design is fixed, it has more data, and it has published edge modelling: SOLPS pumping studies (Park 2024, Lore 2024) and UEDGE detachment studies (Ballinger 2021). CFS's own SOLPS runs would give a full 2-D reference for exactly the part this model gets wrong. Park 2024 reports about 1 Pa on SPARC's pump side, where our ARC chamber sits near 0.05 Pa, so the same shortfall would show up and could be traced. Moving the model to SPARC is mostly a change of inputs.</p>
-  </div>
+  <p>Comparing against SOLPS on SPARC, on the same quantities we already score:</p>
   <div class="tw"><table>
-    <thead><tr><th>We would compare</th><th>Because it tests</th></tr></thead>
+    <thead><tr><th>Quantity</th><th>What it tests</th></tr></thead>
     <tbody>
       <tr><td>Target T<sub>e</sub>, n<sub>e</sub> and heat-flux profiles</td><td>The plasma side, scored like TCV-X21</td></tr>
       <tr><td>Divertor neutral pressure and pumped throughput</td><td>The gas and pumping, our largest gap</td></tr>
@@ -148,7 +171,7 @@ footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--rule);
       <tr><td>Front position along the leg</td><td>Front control, compared like Hermes-3</td></tr>
     </tbody>
   </table></div>
-  <p><b>What would help most from CFS</b>, in any format (raw SOLPS output is fine): the SPARC equilibrium with wall, baffle and pump geometry; the boundary conditions (P<sub>sep</sub>, upstream density or puff rate, transport coefficients, recycling and pump settings, impurities); and the outputs (target profiles, neutral density and pressure maps, pumped flux, and detachment scans if they exist).</p>
+  <p>Once the gas side agrees with SOLPS on SPARC, the same model goes back to ARC with that physics fixed. SOLPS is a model too, so a disagreement is something to trace, not an automatic verdict against either code.</p>
 </section>
 
 <footer>
