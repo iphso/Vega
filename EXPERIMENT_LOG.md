@@ -4355,3 +4355,8 @@ All at S30 start, MOL=1 FMOL=1, pumps 30. Logs in ~/Projects/stonelab-runs/exhau
   - Tubes 4-11 detach below 1 eV. Their cold zone is only ~10-20 cm poloidally from the target, though up to 45 m along B.
   - The chamber gas below the strike point is ~1e17 m^-3.
 - **Doc fix.** The CFS status doc said inner tubes detach and outer tubes stay hot. That is reversed for S30, and I corrected it.
+
+### Exhaust site, 2026-11-18: overview trimmed, physics map redrawn, offline handout
+- ARC section cut to one short paragraph (plasma side near CFS's design point, gas far too thin for the pumps); the measurement-noise paragraph cut to one sentence.
+- `exhaust/site/physics_map.py` redrawn: flux surfaces are contours of a real flux function (12-wire distributed plasma current + a divertor coil below the targets), clipped to a closed-divertor wall with baffles, dome and pump duct; gas clouds near the targets; callouts grouped (left: gas and walls, right: along the field) with leaders snapped onto drawn tubes. The "not in scope" box is gone (the What's missing section covers it).
+- Offline copies for CFS in case of access problems: `StoneLab-exhaust3d apps/exhaust-3d/scripts/handout.mjs` prints the overview as a single continuous-page PDF and records a 61 s MP4 (3-D view in each mode, fly-in to the divertor, a live simulator Solve at 10x). Headless Chrome on this box now falls back to SwiftShader and the 3-D view fails there, so the video is captured in a headful window parked off-screen.

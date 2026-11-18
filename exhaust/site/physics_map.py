@@ -1,49 +1,123 @@
-"""The physics-map figure (idealised divertor, processes coloured by validation status) as plain SVG,
-same layout as the 17 Nov 2026 status-update diagram. Prints the <svg> to stdout."""
-G, W, B, AX, INK, MU = "#7ee0a8", "#ffcf6e", "#ff7a7a", "#5a6472", "#e3e8ee", "#8b95a3"
+"""The physics-map figure: an idealised lower single-null divertor, each process coloured by how well it is
+validated. The flux surfaces are contours of a real flux function (a distributed plasma current plus a divertor
+coil below the targets), so the separatrix, X-point and legs are geometrically consistent. Prints the <svg> to stdout."""
+import numpy as np
+import contourpy
+from matplotlib.path import Path
+
+G, A, R, AX, INK, MU, BG = "#7ee0a8", "#ffcf6e", "#ff7a7a", "#5a6472", "#e3e8ee", "#8b95a3", "#161b22"
+CX, CY = 380.0, 195.0
+
+# ---------------------------------------------------------------- flux function
+wires = [(CX + 46 * np.cos(t), CY + 68 * np.sin(t), 1 / 12) for t in np.linspace(0, 2 * np.pi, 12, endpoint=False)]
+YC, IC = 640.0, 1.3  # divertor coil, below the targets and outside the vessel
+
+
+def psi(x, y):
+    p = sum(I * np.log(np.hypot(x - a, y - b) + 1e-9) for a, b, I in wires)
+    return p + IC * np.log(np.hypot(x - CX, y - YC) + 1e-9)
+
+
+ys = np.linspace(CY + 80, YC - 20, 20001)
+yx = ys[np.argmin(np.abs(np.gradient(psi(CX, ys), ys)))]
+PX = psi(CX, yx)
+
+# ---------------------------------------------------------------- wall (vessel + closed divertor), symmetric about CX
+half = [(CX, 82), (445, 90), (490, 118), (508, 165), (512, 230), (502, 300), (486, 345),  # outer wall
+        (470, 392), (488, 452),                                                          # outer baffle
+        (510, 470), (446, 512),                                                          # outer target plate
+        (CX + 16, 512), (CX + 16, 534)]                                                  # duct to the pump
+wall = half + [(2 * CX - x0, y0) for x0, y0 in reversed(half[1:])]
+dome = [(CX, 438), (412, 458), (420, 504), (340, 504), (348, 458)]
+wpath, dpath = Path(wall + [wall[0]], closed=True), Path(dome + [dome[0]], closed=True)
+
+x = np.linspace(200, 560, 721)
+y = np.linspace(70, 540, 941)
+X, Y = np.meshgrid(x, y)
+P = psi(X, Y)
+pts = np.c_[X.ravel(), Y.ravel()]
+inside = wpath.contains_points(pts).reshape(X.shape) & ~dpath.contains_points(pts).reshape(X.shape)
+gen = contourpy.contour_generator(x, y, np.ma.masked_array(P, ~inside))
+
+
+def d(line):
+    return "M" + "L".join(f"{p:.1f} {q:.1f}" for p, q in line[:: max(1, len(line) // 160)]) + f"L{line[-1][0]:.1f} {line[-1][1]:.1f}"
+
+
+def poly(p):
+    return "M" + "L".join(f"{u:.0f} {v:.0f}" for u, v in p) + "Z"
+
+
+def on_tube(dl, near):
+    """The point of the flux tube PX + dl closest to `near`, so leader lines end on a drawn line."""
+    l = max(gen.lines(PX + dl), key=len)
+    k = np.argmin(np.hypot(l[:, 0] - near[0], l[:, 1] - near[1]))
+    return l[k]
+
+
 o = []
 a = o.append
-a('<svg viewBox="0 0 760 632" role="img" aria-label="Physics map: strong along field lines, weak where gas meets walls and pumps" font-family="IBM Plex Sans, system-ui, sans-serif" font-size="13">')
-a(f'<defs><marker id="xf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="{W}"/></marker></defs>')
-a(f'<text x="24" y="30" font-size="16" font-weight="600" fill="{INK}">Strong along field lines, weak where gas meets walls and pumps</text>')
-a(f'<text x="24" y="50" font-size="12" fill="{MU}">Idealised lower single-null divertor. Colour shows how well each process is validated.</text>')
-for x, c, t, dash in [(24, G, "Validated", None), (132, W, "Partial: set by inputs", None), (296, B, "Weak or open", None), (424, AX, "Out of scope", "3 2")]:
-    fill = "none" if dash else c
-    a(f'<rect x="{x}" y="64" width="14" height="14" rx="3" fill="{fill}" fill-opacity="0.25" stroke="{c}" stroke-width="1.5"{f" stroke-dasharray={chr(34)}{dash}{chr(34)}" if dash else ""}/><text x="{x+20}" y="75" font-size="12" fill="{INK}">{t}</text>')
-a('<g transform="translate(0,24)">')
-a(f'<path d="M289 418 L364 322 C262 300 236 186 284 122 C330 62 430 62 476 122 C524 186 498 300 396 322 L481 428" fill="none" stroke="{G}" stroke-width="2.5"/>')
-a(f'<path d="M380 330 C280 310 255 190 300 135 C340 85 420 85 460 135 C505 190 480 310 380 330 Z" fill="#1c2128" stroke="{AX}" stroke-width="1.25" stroke-dasharray="4 3"/>')
-a(f'<path d="M380 330 L305 430 M380 330 L465 440" fill="none" stroke="{AX}" stroke-width="1.25"/>')
-a(f'<text x="380" y="205" text-anchor="middle" font-size="12" fill="{MU}">Core</text>')
-a(f'<path d="M290 195 L250 190" stroke="{W}" stroke-width="2" marker-end="url(#xf)"/><path d="M470 198 L510 194" stroke="{W}" stroke-width="2" marker-end="url(#xf)"/>')
-for cx, cy in [(300, 405), (466, 432)]:
-    a(f'<ellipse cx="{cx}" cy="{cy}" rx="30" ry="16" fill="{B}" fill-opacity="0.15" stroke="{B}" stroke-width="1.25" stroke-dasharray="3 2"/>')
-a(f'<circle cx="422" cy="385" r="8" fill="{G}" fill-opacity="0.5" stroke="{G}" stroke-width="1.5"/>')
-a(f'<line x1="285" y1="415" x2="255" y2="345" stroke="{B}" stroke-width="3" stroke-linecap="round"/><line x1="485" y1="425" x2="520" y2="352" stroke="{B}" stroke-width="3" stroke-linecap="round"/>')
-a(f'<path d="M325 445 L340 470 M445 455 L420 470" fill="none" stroke="{AX}" stroke-width="1.25"/>')
-a(f'<line x1="285" y1="415" x2="325" y2="445" stroke="{G}" stroke-width="4" stroke-linecap="round"/><line x1="445" y1="455" x2="485" y2="425" stroke="{G}" stroke-width="4" stroke-linecap="round"/>')
-a(f'<rect x="340" y="470" width="80" height="30" rx="6" fill="{B}" fill-opacity="0.12" stroke="{B}" stroke-width="1.5"/><text x="380" y="489" text-anchor="middle" font-size="12" fill="{INK}">Pump</text>')
-for x1, y1, x2, y2 in [(214,116,330,160),(214,196,254,191),(214,284,268,377),(214,380,270,403),(214,468,298,421),(546,124,497,165),(546,220,430,385),(546,332,485,425),(546,446,420,485)]:
-    a(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{AX}" stroke-width="1"/><circle cx="{x2}" cy="{y2}" r="2.5" fill="{AX}"/>')
-boxes = [
-    (24, 88, 56, None, "Core plasma", ["Not modelled; P_sep is an input"]),
-    (24, 168, 56, W, "Cross-field transport", ["Prescribed (λq, D⊥, χ⊥)"]),
-    (24, 248, 72, B, "Baffles and sidewalls", ["Missing: MAST-U Super-X", "fronts move ~3x too far"]),
-    (24, 344, 72, B, "Divertor neutral gas", ["2-D diffusive; fails the", "Kallenbach pressure link"]),
-    (24, 440, 56, B, "D₂ molecules", ["Coupled runs not converged"]),
-    (546, 88, 72, G, "Parallel transport", ["Two-T conduction and flow;", "AUG, TCV, Hermes-3"]),
-    (546, 184, 72, G, "Radiation and fronts", ["AUG nitrogen within error;", "Hermes-3 fronts to 0.4 m"]),
-    (546, 296, 72, G, "Sheath and target", ["TCV-X21 profiles pass;", "T_e runs 1.3–1.5x high"]),
-    (546, 410, 72, B, "Pumping, chamber gas", ["~10⁴x below the ~10²³ D/s", "CFS's design needs"]),
-]
-for x, y, h, c, name, lines in boxes:
-    if c: a(f'<rect x="{x}" y="{y}" width="190" height="{h}" rx="8" fill="{c}" fill-opacity="0.12" stroke="{c}" stroke-width="1.5"/>')
-    else: a(f'<rect x="{x}" y="{y}" width="190" height="{h}" rx="8" fill="none" stroke="{AX}" stroke-width="1.25" stroke-dasharray="4 3"/>')
-    a(f'<text x="{x+12}" y="{y+24}" font-weight="600" fill="{INK}">{name}</text>')
-    for k, l in enumerate(lines): a(f'<text x="{x+12}" y="{y+40+16*k}" font-size="12" fill="{MU}">{l}</text>')
-a(f'<rect x="24" y="520" width="712" height="72" rx="8" fill="none" stroke="{AX}" stroke-width="1.25" stroke-dasharray="4 3"/>')
-a(f'<text x="36" y="544" font-weight="600" fill="{INK}">Not in scope yet</text>')
-a(f'<text x="36" y="562" font-size="12" fill="{MU}">Core transport and turbulence (cross-field transport is prescribed), drifts, ELMs and other transients,</text>')
-a(f'<text x="36" y="578" font-size="12" fill="{MU}">impurity transport (argon is a fixed fraction), kinetic (Monte Carlo) neutrals, erosion and 3-D effects.</text>')
-a('</g></svg>')
+a('<svg viewBox="0 0 760 570" role="img" aria-label="Physics map: strong along field lines, weak where gas meets walls and pumps" '
+  'font-family="IBM Plex Sans, system-ui, sans-serif" font-size="13">')
+a(f'<defs><marker id="xf" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="{A}"/></marker>'
+  f'<radialGradient id="gas"><stop offset="0" stop-color="{R}" stop-opacity="0.34"/><stop offset="1" stop-color="{R}" stop-opacity="0"/></radialGradient>'
+  f'<radialGradient id="front"><stop offset="0" stop-color="{G}" stop-opacity="0.95"/><stop offset="1" stop-color="{G}" stop-opacity="0"/></radialGradient>'
+  f'<clipPath id="vessel"><path d="{poly(wall)}"/></clipPath></defs>')
+a(f'<text x="20" y="28" font-size="16" font-weight="600" fill="{INK}">Strong along field lines, weak where gas meets walls and pumps</text>')
+a(f'<text x="20" y="48" font-size="12" fill="{MU}">Idealised lower single-null divertor. Colour shows how well each part of the model is validated.</text>')
+lx = 20
+for c, t, dash in [(G, "Validated", False), (A, "Set by inputs", False), (R, "Weak or open", False), (AX, "Not modelled", True)]:
+    a(f'<rect x="{lx}" y="60" width="13" height="13" rx="3" fill="{"none" if dash else c}" fill-opacity="0.25" stroke="{c}" stroke-width="1.5"'
+      f'{" stroke-dasharray=" + chr(34) + "3 2" + chr(34) if dash else ""}/><text x="{lx + 19}" y="71" font-size="12" fill="{INK}">{t}</text>')
+    lx += 19 + 6.6 * len(t) + 20
+
+# vessel, divertor gas (clipped to the vessel), dome
+a(f'<path d="{poly(wall)}" fill="{BG}" stroke="#3a424d" stroke-width="5" stroke-linejoin="round"/>')
+a('<g clip-path="url(#vessel)">')
+for cx, cy, rx, ry in [(296, 492, 58, 40), (464, 492, 58, 40), (CX, 522, 46, 26)]:
+    a(f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="url(#gas)"/>')
+a('</g>')
+a(f'<path d="{poly(dome)}" fill="#2a313b" stroke="#3a424d" stroke-width="3" stroke-linejoin="round"/>')
+# core (not modelled)
+for k, dl in enumerate([-0.20, -0.12, -0.05]):
+    for l in gen.lines(PX + dl):
+        if l[:, 1].max() < yx:
+            a(f'<path d="{d(l)}Z" fill="{"#1f252d" if k == 0 else "none"}" stroke="{AX}" stroke-width="1" stroke-dasharray="3 3"/>')
+a(f'<text x="{CX:.0f}" y="{CY + 4:.0f}" text-anchor="middle" font-size="12" fill="{MU}">core</text>')
+# scrape-off layer flux tubes (validated along the field), then the separatrix and X-point
+for dl, op in [(0.10, 0.35), (0.065, 0.5), (0.035, 0.7), (0.012, 0.9)]:
+    for l in gen.lines(PX + dl):
+        if len(l) > 40:
+            a(f'<path d="{d(l)}" fill="none" stroke="{G}" stroke-opacity="{op}" stroke-width="1.6"/>')
+for l in gen.lines(PX + 1e-4):
+    a(f'<path d="{d(l)}" fill="none" stroke="{INK}" stroke-width="1.6"/>')
+a(f'<circle cx="{CX:.0f}" cy="{yx:.1f}" r="3" fill="{INK}"/>')
+fx, fy = on_tube(0.035, (470, 452))
+a(f'<ellipse cx="{fx:.0f}" cy="{fy:.0f}" rx="15" ry="11" fill="url(#front)"/>')
+for x0, x1 in [(CX + 66, CX + 108), (CX - 66, CX - 108)]:
+    a(f'<path d="M{x0:.0f} {CY:.0f}L{x1:.0f} {CY:.0f}" stroke="{A}" stroke-width="2.5" marker-end="url(#xf)"/>')
+a(f'<text x="{CX:.0f}" y="552" text-anchor="middle" font-size="11" fill="{R}">pump</text>')
+
+
+# ---------------------------------------------------------------- callouts: left = gas and walls, right = along the field
+def callout(side, y, c, name, line, tx, ty):
+    bx, bw = (20, 214) if side == "L" else (526, 214)
+    a(f'<rect x="{bx}" y="{y}" width="{bw}" height="48" rx="7" fill="{c if c else "none"}" fill-opacity="0.10" stroke="{c or AX}" stroke-width="1.4"'
+      f'{"" if c else " stroke-dasharray=" + chr(34) + "4 3" + chr(34)}/>')
+    a(f'<text x="{bx + 11}" y="{y + 20}" font-weight="600" fill="{INK}">{name}</text><text x="{bx + 11}" y="{y + 37}" font-size="11" fill="{MU}">{line}</text>')
+    ex = bx + bw if side == "L" else bx
+    kx = ex + (14 if side == "L" else -14)
+    a(f'<path d="M{ex} {y + 24}L{kx} {y + 24}L{tx:.0f} {ty:.0f}" fill="none" stroke="{AX}" stroke-width="1"/><circle cx="{tx:.0f}" cy="{ty:.0f}" r="2.5" fill="{c or AX}"/>')
+
+
+callout("L", 96, None, "Core plasma", "Not modelled; P_sep is an input", CX - 20, CY - 50)
+callout("L", 160, A, "Cross-field transport", "Prescribed: λq, D⊥, χ⊥", CX - 100, CY)
+callout("L", 300, R, "Baffles and sidewalls", "Super-X fronts ~3x too mobile", 278, 420)
+callout("L", 362, R, "Divertor neutral gas", "2-D diffusion; misses Kallenbach link", 300, 494)
+callout("L", 424, R, "D₂ molecules", "Coupled runs not converged", 352, 514)
+callout("L", 486, R, "Pumping", "~10⁴x below CFS's ~10²³ D/s", CX - 10, 540)
+callout("R", 96, G, "Parallel transport", "Two-T flow: AUG, TCV, Hermes-3", *on_tube(0.035, (470, CY - 60)))
+callout("R", 362, G, "Radiating front", "AUG nitrogen within error bars", *on_tube(0.035, (470, 452)))
+callout("R", 424, G, "Sheath and target", "TCV-X21 passes; T_e 1.3–1.5x high", *on_tube(0.035, (488, 488)))
+a('</svg>')
 print("\n".join(o))

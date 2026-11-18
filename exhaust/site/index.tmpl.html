@@ -84,15 +84,8 @@ footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--rule);
 
 <section id="arc">
   <span class="kick">Where we've got to on ARC</span>
-  <h2>The target side looks like CFS's design point; the gas side does not</h2>
-  <p>Fully coupled run on V3A: P<sub>sep</sub> 120 MW (60 MW to each outer divertor), separatrix density 1.0×10²⁰ m⁻³, 0.8 % argon, pump speed 30 m³/s. Twelve flux tubes from 0.1 to 5.5 mm outside the separatrix. This run is single-temperature with atomic neutrals only.</p>
-  <ul class="plain">
-    <li><b>Detachment across most of the fan.</b> The three tubes nearest the separatrix reach the target at 130–190 eV. The fourth arrives at 11 eV, and the eight further out detach below 1 eV, with their cold fronts up to 45 m from the target along the field.</li>
-    <li><b>Divertor pressure.</b> Inferred from the peak target flux the way CFS defines it (2.5° incidence, 900 K D₂), 34 Pa, against CFS's 21 Pa.</li>
-    <li><b>Pumping.</b> The pumps remove 4×10¹⁸ D/s, against the ~10²³ D/s that CFS's 20 Pa and 30 m³/s imply. Recycled atoms are re-ionised in the plasma fan before they reach the chamber, which sits near 10¹⁷ m⁻³. Experiments tie divertor pressure to target flux (the Kallenbach relation), and our gas model misses that link by orders of magnitude.</li>
-    <li><b>Argon thresholds.</b> Our earlier argon scans predate a numerical audit on 15 November and are not quoted until they are rerun.</li>
-  </ul>
-  <p><a href="3d/">Explore this run in 3-D →</a></p>
+  <h2>The plasma side looks like CFS's design point; the gas side does not</h2>
+  <p>At CFS's operating point the outer flux tubes detach before the target, though the three nearest the separatrix still arrive hot. But the gas it predicts in the divertor chamber is far too thin for the pumps to work, and that is where most of the open questions below sit. <a href="3d/">Explore the run in 3-D →</a></p>
 </section>
 
 <section id="missing">
@@ -131,7 +124,7 @@ footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--rule);
     <div class="tile"><span class="k">Hermes-3 · argon front</span><span class="v">0.42 m</span><span class="s">Mean front error on a 30 m tube, from one 2-minute trace against Hermes-3 runs totalling about 116 hours.</span></div>
     <div class="tile miss"><span class="k">MAST-U · front vs density</span><span class="v">~3× too mobile</span><span class="s">The conventional divertor matches; Super-X and elongated fronts move about three times too easily. This points at missing baffle and sidewall neutral physics.</span></div>
   </div>
-  <p><b>Read the experimental numbers as ranges, not targets.</b> Divertor measurements are noisy: the AUG threshold is uncertain by ±25 %, and the TCV-X21 profiles carry wide error bars, which the distance score already divides by. Scores of 2.00, 2.25 and 2.32 are effectively a tie, and getting closer to a measured value than another code is not, by itself, evidence of better physics. What the data does show reliably is the large, systematic misses: the Super-X front mobility, the target temperature running high, and the gas pressure on ARC. Those are what we are working on.</p>
+  <p>The measurements carry wide error bars (the AUG threshold alone is ±25 %), so small differences between scores are a tie; only the large, consistent misses tell us much.</p>
 </section>
 
 <section id="lengyel">
