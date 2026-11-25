@@ -5,9 +5,15 @@ an HDR pipeline (bloom, ACES tone mapping, vignette, grain), camera moves on tim
 captions, and callouts that follow 3D points or moving particles. Every frame is a pure function of the
 timeline time `t`, so `?t=12.5&paused=1` always renders the same frame, which is useful for screenshots and tests.
 
-- `cinema.js` is the engine (ES module, no build step). The page needs an import map that resolves `"three"`.
-- `player.html?script=<file>.js` plays any script full-window. Add `&t=…&paused=1` for one frame, `&bare=1` for the stage alone.
-- `watercap_script.js` (with `watercap_physics.js` and `watercap_scene.json`) is the watercap film, embedded in `../validation.html`.
+- `cinema.js` is the player (ES module, no build step): the three.js scene, layers, post and UI. The page needs an import map that resolves `"three"`.
+- The timeline, the overlay (title cards, captions, callouts) and the MP4 export are StoneLab's shared film tools,
+  `@stonelab/render/cinema`, vendored here as `stonelab-cinema.js` and `stonelab-cinema-mp4.js` (the MP4 part loads only
+  when a video is saved). StoneLab's WebGPU apps render films from the same shot format (`npm run film` in `apps/fire`).
+  To update: `npm run build:cinema -w @stonelab/render` in StoneLab, then copy `packages/render/dist/stonelab-cinema*.js` here.
+- This folder is the one copy. `watercap_web/cinema/` and `blanket_web/cinema/` link to these files and hold only their
+  scripts and data; their `build.py` copies the linked files into the staged site.
+- `watercap_web/cinema/player.html?script=<file>.js` plays any script in that folder full-window. Add `&t=…&paused=1` for one frame, `&bare=1` for the stage alone.
+- `watercap_web/cinema/watercap_script.js` (with `watercap_physics.js` and `watercap_scene.json`) is the watercap film, embedded in `watercap_web/validation.html`.
 
 ```js
 import { createCinema } from "./cinema/cinema.js";
@@ -76,5 +82,7 @@ Headless frames:
 google-chrome --headless=new --no-sandbox --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader \
   --window-size=1600,987 --virtual-time-budget=20000 --screenshot=f.png 'http://localhost:8000/cinema/player.html?bare=1&t=20&paused=1'
 ```
-Serve over HTTP, because ES modules don't load from `file://`. "Save video" re-renders the WebGL canvas and the overlay at 1920×1080,
-plays from 0 in real time and downloads a WebM through MediaRecorder (VP9 where the browser supports it).
+Serve over HTTP, because ES modules don't load from `file://`. "Save video" renders every frame at its exact time
+(t = i / fps, `script.recordFps`, default 60) at 1920×1080, canvas and overlay together, and encodes an MP4 through
+WebCodecs, so the file never drops or repeats a frame however slow the scene is. Browsers without WebCodecs fall back
+to recording the canvas in real time to WebM through MediaRecorder.
