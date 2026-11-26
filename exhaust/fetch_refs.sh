@@ -13,3 +13,5 @@ if [ ! -f cfs/main.py ]; then
   cp -r /tmp/arc_exhaust_analysis/analysis_for_ARC_divertor_physics_basis/. cfs/
 fi
 [ -f refs/eich_arc_exhaust.pdf ] || curl -sL -o refs/eich_arc_exhaust.pdf "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/EE21BB8586540AACDA3B624D9058EFF3"
+# SPARC public inputs (MIT): PRD/XPT freegs equilibria, EQlibrary, approximate IMAS wall. Not the V2y PFCs Lore 2024 used.
+[ -d refs/sparc_public/repo ] || git clone -q --depth 1 https://github.com/cfs-energy/SPARCPublic.git refs/sparc_public/repo

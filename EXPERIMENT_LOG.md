@@ -4360,3 +4360,173 @@ All at S30 start, MOL=1 FMOL=1, pumps 30. Logs in ~/Projects/stonelab-runs/exhau
 - ARC section cut to one short paragraph (plasma side near CFS's design point, gas far too thin for the pumps); the measurement-noise paragraph cut to one sentence.
 - `exhaust/site/physics_map.py` redrawn: flux surfaces are contours of a real flux function (12-wire distributed plasma current + a divertor coil below the targets), clipped to a closed-divertor wall with baffles, dome and pump duct; gas clouds near the targets; callouts grouped (left: gas and walls, right: along the field) with leaders snapped onto drawn tubes. The "not in scope" box is gone (the What's missing section covers it).
 - Offline copies for CFS in case of access problems: `StoneLab-exhaust3d apps/exhaust-3d/scripts/handout.mjs` prints the overview as a single continuous-page PDF and records a 61 s MP4 (3-D view in each mode, fly-in to the divertor, a live simulator Solve at 10x). Headless Chrome on this box now falls back to SwiftShader and the 3-D view fails there, so the video is captured in a headful window parked off-screen.
+
+## 2026-11-18 — SPARC first runs vs Lore 2024 SOLPS (StoneLab-exhaust 6b24077 + comparator fixes)
+
+**Inputs.**
+- cfs-energy/SPARCPublic (MIT), now fetched by exhaust/fetch_refs.sh. Used: PrimaryReferenceDischarge LSN freegs geqdsk + the public (approximate) limiter.
+- Lore et al. 2024 NF 64 126054 (SOLPS-ITER, no drifts, unseeded, biased LSN dRsep -2 cm, V2y PFCs not public), Tables 1-2.
+- Geometry: separatrix 7.5 mm from the outboard limiter (midplaneR fixed). Outer 1 mm L_par 28 m (ARC 183 m). The public wall traces 0.75 deg outer incidence, the same as Lore's SOLPS.
+
+**Model.**
+- arc-transport.ts with GEQDSK/DIR=1/AMU=2. Sol2D, 11-12 tubes, two-T, consistent sheath, n_sep 1e20 held by solved core fuelling.
+- Lore's D = 10 chi. FAR decay 15 mm. f_div (outer share of P_SOL) 0.67 (unknown; SOLPS at 1e20 is current-driven HOCI).
+- Tube neutrals are 1-D, per tube (Leg1D, R 0.99). No 2-D neutrals.
+- Comparator: scripts/exhaust/sparc-lore-compare.ts. Ours "sep" = innermost tube. q_perp = q_par,t sin 0.75 deg. Gamma_perp = n_t c_s.
+
+**Solver fixes on the way.**
+- The runaway T cap rejected tubes cooling from a hot start (dt -> 1e-15). Now admissible if the cell rises <1%/step and stays <4x the cap.
+- Starts use the machine's own R_sep, pitch and Lore's lambda_q (LQ0). Unconverged finite starts are accepted.
+
+**Results (outer target, sep/max; Lore in brackets).**
+| P MW | chi | lambda_q mm | T_e,t eV | n_e,t 1e21 | q_perp MW/m2 | to target MW | far wall MW | fuelling /s |
+| 10 | 0.01 | 0.22 (0.15) | 207/207 (63/65) | 0.21/0.55 (0.1/4.0) | 91/91 (22/31) | 4.9 | 0.0 | 1.7e22 |
+| 10 | 0.02 | 0.53 (0.20) | 137/137 (79/82) | 0.30/0.77 (0.2/3.5) | 74/74 (28/33) | 4.6 | 0.0 | 2.5e22 |
+| 10 | 0.04 | 0.61 (0.30) | 77/77 (44/46) | 0.50/1.06 (0.2/2.3) | 58/58 (15/18) | 4.0 | 0.0 | 3.7e22 |
+| 10 | 0.08 | 0.76 (0.45) | 42/42 (10/12) | 0.57/1.13 (0.5/1.6) | 22/22 (3.6/6.7) | 3.6 | 2.2 | 6.1e22 |
+| 10 | 0.10 | 0.69 (0.55) | 30/30 (4.9/6.3) | 0.75/1.24 (0.8/1.8) | 19/19 (1.8/4.6) | 3.0 | 2.8 | 7.6e22 |
+| 29 | 0.01* | - (0.15) | 681/681 (177/267) | 0.10/1.09 (0.1/5.9) | 261/261 (121/185) | 15.0 | 0.2 | 9.5e21 |
+| 29 | 0.02* | - (0.20) | 480/480 (90/134) | 0.13/1.15 (0.2/5.0) | 212/212 (72/116) | 15.4 | 0.65 | 1.8e22 |
+| 29 | 0.04 | 0.56 (0.30) | 316/316 (114/128) | 0.21/0.64 (0.2/3.4) | 186/186 (84/105) | 15.3 | 1.8 | 3.3e22 |
+| 29 | 0.08 | 0.78 (0.45) | 210/210 (78/86) | 0.19/1.11 (0.3/1.7) | 80/80 (46/59) | 14.6 | 3.0 | 5.8e22 |
+| 29 | 0.10 | 0.79 (0.55) | 173/173 (67/74) | 0.23/0.94 (0.3/1.3) | 75/75 (35/47) | 13.9 | 4.0 | 7.2e22 |
+*near-steady: 20000 steps at dt 1e12, steadiness 3e-5 (tol 1e-6), tube residuals 1e-14, energy closes; .fail.json. All ten done (compare.json in the run dir). X-point lambda_q 29 MW chi .02 = 0.39 mm (Lore 0.20), fuelling 1.8e22/s. The 29 MW chi 0.01/0.02 runs sit at dt 1e12 without meeting the steadiness/constraint tolerance.
+
+**Reading.**
+- Every converged case is hotter than SOLPS: T_e,t is 1.7-6x high.
+- Peak q_perp is close in the hot 29 MW cases (1.35-1.6x). It is 3-5x high in the colder 10 MW cases. The gap is largest where SOLPS is most dissipative.
+- The likely cause is missing volumetric losses: per-tube 1-D neutrals remove only ~1-2.6 MW. SPARC's closed divertor runs at 15-18 Pa (Park 2024), which EIRENE captures.
+- f_div 0.67 and the far-wall sink are the other suspects.
+- Target densities are of the right magnitude.
+- lambda_q at the X-point (Lore's definition: q_par conduction+convection at the outer X-point, near-SOL tubes <=1.5 mm), comparator xpointLambda:
+  10 MW chi .01/.02/.04/.08/.10 -> 0.43/0.49/0.48/0.58/0.52 mm (Lore 0.15/0.20/0.30/0.45/0.55); 29 MW chi .01/.04/.08/.10 -> 0.32/0.44/0.58/0.57 (0.15/0.30/0.45/0.55).
+  Near-flat in chi. Hypothesis: the far-wall sink + R=0.99 need 3-8e22/s core fuelling (Lore's pump ~4e21/s from 12 m3/s at ~1.4 Pa);
+  that particle flux leaves tube 0 with D=10chi and convects heat, so the width tracks fuelling, not chi. The one low-fuelling case
+  (29 MW chi .01, 9.5e21/s) is the narrowest (0.32). Test: FAR=closed with RECYC=0.999 / 1.0 (pb_t10_chi0.04_R*);
+  R=1.0 + closed fails at step 14 (no particle sink: the n_sep fuelling constraint is degenerate).
+- Fuelling is ~1e23/s against SOLPS' all-R=1-but-pump balance (far boundary is a pure sink here).
+
+**Next.**
+- Upstream lambda_q at the X-point (comparable metric).
+- 2-D neutrals (arc-sol2d machinery) on the public SPARC wall with a sub-divertor pump.
+- f_div bracket.
+- Peak q_perp ours/Lore. 10 MW, chi .01-.10: 3.0, 2.2, 3.3, 3.2, 4.2. 29 MW: 1.4, 1.8, 1.8, 1.35, 1.6.
+  Peak T_e,t ours/Lore. 10 MW: 3.2, 1.7, 1.7, 3.4, 4.8. 29 MW: 2.6, 3.6, 2.5, 2.4, 2.3.
+  Trends with chi run the same way as Lore's (T_t and q_perp fall as chi rises). The offset is ~2x at 29 MW and ~3-4x at 10 MW.
+- Independent-tube bound (sparc-lore.ts, no cross-field transport, f_div 0.67, q_par set from Lore's lambda_q; indep_*.json).
+  Peak q_perp at lambda_q .15/.20/.30/.45/.55 mm:
+  - 10 MW: 134/105/74/52/43 MW/m2.
+  - 29 MW: 369/290/203/141/118 MW/m2.
+  Many hot near-separatrix tubes are unconverged (3-4 of 12 at 10 MW, 7 at 29 MW). It is an upper bound only.
+  - The coupled runs sit between this bound and SOLPS at 10 MW.
+  - At 29 MW they sit within ~1.5-2x of SOLPS.
+
+### 2026-11-18 (late) — particle-balance test: hypothesis NOT confirmed
+Run: `pb_t10_chi0.04_R0.999` (10 MW, χ⊥ 0.04, D⊥ 0.4, FAR closed, recycling 0.999, otherwise as the scan). Converged (steadiness 3.9e-7, 3120 steps, 2.4 h).
+| | scan χ 0.04 (FAR 15, R 0.99) | R 0.999, FAR closed | Lore |
+|---|---|---|---|
+| core fuelling | 3.7e22 /s | 1.3e22 /s | ~4e21 /s (pump) |
+| λq X-point / target fit (mm) | 0.48 / – | 0.63 / 0.65 | 0.30 |
+| T_e,t sep (eV) | – | 133 | 44 |
+| q⊥ peak (MW/m²) | ~3.3× Lore | 51 (2.9×) | 15–18 |
+| P to targets / in (MW) | | 4.9 / 6.7 (1.7 rad+ion) | |
+- Fuelling fell only 3× (the 0.1 % target absorption on ~1e25 /s of flux is itself a 1e22 /s sink), and λq got **wider**, not narrower. The divertor went sheath-limited (T_t 133 eV, upstream λ_Tu 1.6 mm), so the regime changed together with the fuelling: the test is confounded, but it gives no support to "excess fuelling flattens λq vs χ".
+- R = 1.0 with FAR closed fails at step 14 (no sink, n_sep constraint degenerate), as expected.
+- Open causes for the flat λq(χ): radial-exchange implementation (how χ⊥ enters between tubes vs SOLPS's 2-D grid), D⊥ = 10χ convecting heat, upstream boundary (core power all into tube 0). Next cheap check: a χ-only scan at fixed D⊥ (and D⊥ → small) to see whether λq follows χ at all in Sol2D.
+- **Launched 2026-11-18 21:05:** χ-only scan `dfix_t10_chi{0.01..0.10}` (stonelab-runs/exhaust-sparc/dfix.sh): 10 MW, D⊥ fixed at 0.05 m²/s, all else as the Lore scan (FAR 15, R 0.99, same depth sets, LQ0 = Lore λ). If λq(χ) still stays flat, the χ⊥ coupling in Sol2D is the suspect; if it now tracks χ, D⊥ = 10χ convection was setting the width.
+
+### 2026-11-19 — χ-only scan at fixed D⊥ 0.05: λq follows χ; D⊥ = 10χ was what flattened it
+All 5 converged (steadiness < 1e-6). X-point λq via sparc-lore-compare xpointLambda (fit r ≤ 1.5 mm); target fit from the run log.
+| χ⊥ | 0.01 | 0.02 | 0.04 | 0.08 | 0.10 |
+|---|---|---|---|---|---|
+| Lore λq (mm) | 0.15 | 0.20 | 0.30 | 0.45 | 0.55 |
+| fixed D 0.05: X-pt / target λq | 0.39 / 0.21 | 0.47 / 0.42 | 0.57 / 0.54 | 0.82 / 0.85 | 0.89 / 0.93 |
+| D = 10χ (scan): X-pt / target λq | 0.43 / 0.22 | 0.49 / 0.53 | 0.48 / 0.61 | 0.58 / 0.76 | 0.52 / 0.69 |
+| fixed D: T_e,t sep (eV) (Lore) | 240 (63) | 202 (79) | 167 (44) | 126 (10) | 115 (5) |
+| D = 10χ: T_e,t sep (eV) | 207 | 137 | 78 | 42 | 30 |
+| fixed D: q⊥ peak MW/m² (Lore max) | 92 (31) | 73 (33) | 54 (18) | 26 (6.7) | 24 (4.6) |
+- With D fixed, X-point λq rises 2.3× over the χ range (Lore 3.7×), and the target fit rises 4.5×. So the χ⊥ coupling between tubes works; in our model, growing D⊥ with χ cancels the widening.
+- The cost: without the large D⊥ the divertor is sheath-limited and far too hot (T_t 115–240 eV vs Lore 5–80), and P_t is about 5 MW at every χ. In our model D⊥ is what builds divertor density and cooling; in SOLPS, D⊥ = 10χ cools the divertor without narrowing λq. Candidate cause of the difference: our 1-D in-tube neutrals (recycled particles re-ionise in their own tube, so the D-driven density stays in the near-SOL tubes and in the heat channel), where SOLPS's 2-D neutrals spread ionisation across the fan. The X-point λq also has an offset at low χ (0.39 vs 0.15 at χ 0.01), not yet explained (fit range, tube resolution, or the fixed D still larger than χ).
+- Next: the 2-D neutrals on the public wall (arc-sol2d machinery) is the direct test; the cheaper step is spreading recycled ionisation across neighbouring tubes in Sol2D.
+- **Launched 2026-11-19:** `neut_t10_chi{0.01..0.10}` (exhaust-sparc/neut.sh): the Lore-scan settings (D⊥ = 10χ) plus Sol2D's existing cross-field neutral exchange (`neutrals: true`, collisional D_n with a thermal-flux limit), never enabled in the SPARC runs before. New env NEUT=1 in arc-transport.ts, recorded in the output env. Question: does spreading recycled neutrals across tubes keep the D⊥-driven divertor cooling while letting λq follow χ?
+
+### 2026-11-19 → 11-22 — runs not logged at the time (status only)
+- `neut_t10_chi{0.01..0.10}` (exhaust-sparc/neut.sh, launched 11-19, arc-transport + NEUT=1): χ 0.04 / 0.08 / 0.10 wrote .json, χ 0.01 / 0.02 .fail.json. `trunc_n{0,1}_t10_chi{0.01,0.04}` and the first SPARC 2-D runs (exhaust-sparc/2d: a_/b_ atoms, m_/n_/o_ molecules, 11-22) followed.
+- All of these ran on the code the 11-23 audit found faulty: interface volume leak, the 4.8 mm tube in the χ 0.08 / 0.10 depth set, the diluted residual. Their numbers are **not reported**; they are kept only as start states.
+
+## 2026-11-23/24 — AUDIT of the 2-D coupled edge model; restructure into EdgeSimulation (catch-up entry; StoneLab-exhaust `exhaust` @ b3a4302 + uncommitted)
+User direction (11-23): "slow down, audit, get the 2d multiphysics super robust and clean architecturally". On 11-24: watch for further internal-consistency checks; a strong harness and baseline are needed before any neural approximations.
+
+**Bugs found and fixed. Each made results look better than they were.**
+1. **Sol2D interface leak.** Tube-to-tube exchange (particles, energy, momentum, cross-field neutrals) was conservative per unit binormal length, not in real volume. Tubes at different R_omp·B_p/B created or destroyed plasma at every interface. On SPARC χ 0.10 that was 4.4e19 /s, the whole 9 % fuel-vs-pumped gap. Fix: `Sol2DTube.volumeFactor`; fluxes scale by the mean factor and are shared out by each tube's own. New test: the old code fails it (1.7 % imbalance).
+2. **SPARC's outermost tube was not in the divertor.** The 4.8 mm tube strikes at (1.646, −1.179), 33 cm from the outer target, a step 50× the median strike-to-strike step. It ends on another surface yet was solved as a neighbour of the target tubes. Every SPARC χ 0.08 / 0.10 run included it. New `fanProblems()` check: TubeFan throws unless ALLOW_FAN=1. ARC's largest step is 5×.
+3. **"Converged" was about 10× too lenient.** The atom fixed-point residual averaged over all tubes. With implicit neighbours only the two edge tubes touch the 2-D gas; interior tubes add exactly 0 and diluted the residual about 10× on SPARC. It now averages over the tubes with 2-D contact only.
+4. **Two tube-volume definitions** on the tube side and the gas side (3e-5 apart). Both now use one helper.
+5. **Molecules were outside the convergence test.** The lagged D₂ wall source and the tubes' relaxed D₂ density were never checked. D₂ recirculates ~45× the pumped flux, so a 0.05 % lag is a 2 % particle error. Restarts also dropped the molecule state: without it a restart was 65 % off in fuelling.
+
+**Restructure (uncommitted, StoneLab-exhaust packages/physics).**
+- `src/edge/fan.ts` (TubeFan): one geometry for every component (band areas, real volumes, matching coordinate, the strike check). Four unit systems became one: full torus, /s and W.
+- `src/neutrals/gas.ts` (GasDomain): grid, plena, baffles, pumps. Atom and D₂ temperatures are now set in one place; before, they were hard-coded in five. Each species' pump speed comes from the pump's capture probability. Note: atoms at 3 eV pump 186 m³/s on SPARC's plenum, D₂ at 0.1 eV 24 m³/s; Park/Lore quote ~12 m³/s of 300 K D₂. Atoms-only runs therefore over-pump nuclei ~8×.
+- `src/edge/edge-simulation.ts` (EdgeSimulation) now holds the physics that lived in the 400-line driver: core leak, far-SOL screening, pump controller, full v2 checkpoints. It also adds:
+  - **`ledger()`**:
+    - handoff rows: identities that must hold to round-off at any state;
+    - lag rows: must vanish at the fixed point;
+    - balance rows: close at steady state.
+  - **`converged()`**: requires all of them, not just the atom residual.
+- `scripts/exhaust/edge-sol2d.ts` (renamed from arc-sol2d.ts; arc-sol2d.ts is now a 3-line ARC entry) is configuration and printing only. It stops if any hand-off fails.
+- The removed lagged "neighbours" coupling mode was test-only.
+- Drivers are now typechecked (tsconfig.scripts.json).
+- New tests: hand-offs on a small complete ARC case with molecules, pump, far SOL and core leak; exact restart; one geometry across components; analytic pump speed; 2-D solver reciprocity.
+
+**What the ledger showed on real runs (exhaust-sparc/2d-v2, 11-24).**
+- **SPARC atoms χ 0.04** (restart of 2d/b): converged in 6 iterations, nuclei closure −2.5e-3. The old run "b" was marked converged, but its closure on restart was −22 %. Plasma moved ~1 %.
+- **SPARC + D₂ χ 0.04** (restart of 2d/n): fuel-vs-pumped gap −46 % → −7.4 % over 60 iterations, about −1 %/iteration. Not converged.
+- **ARC S30** (restart of exhaust-mol/pump/S30): gap −98.7 % after 60 iterations (fuel 3.5e20 /s, pumped 4.7e18 /s). The atom lag passed its own tolerance (8e-4 of 4.2e23 /s recirculation), yet that lag was 3.5e20 /s, the whole fuelling. **Lags judged against their own size cannot see non-convergence when the gas recirculates 1e5× the throughput.** The old drivers marked both runs as done.
+- Open at the end of 11-24: judge the lags against the throughput, and add a global particle-balance step to the outer iteration (below).
+
+## 2026-11-25 — Global particle balance in the outer iteration; ledger completed; ARC and SPARC ledgers close (StoneLab-exhaust b3a4302 + uncommitted; runs in stonelab-runs/exhaust-sparc/2d-v3)
+**Diagnosis (from 11-24).** With n_sep held by the external fuelling against a frozen gas, fuel = pumped is the small difference of large recirculating fluxes. ARC S30 recirculates 4.2e23 /s of atoms, pumps 4.7e18 /s, and leaks 3.6e21 /s into the core. The gas inventory is a mode that Picard (and Anderson) barely damps: after 60 iterations the fuel was still wandering between 1e19 and 2e21 /s.
+
+**Changes (library).**
+- **`EdgeCouplingConfig.nsepControl`.** `"gas"` is the new default with gas; `"fuel"` is the old behaviour (env NSEPCTL).
+  - In `"gas"`, the external fuel is set each iteration to what the gas just solved removes: pumped + (1−R) × (target + far wall) + floor sink.
+  - The plasma solve holds n_sep by one factor on the neutral level, a scalar Newton unknown (Sol2D densityConstraint). The factor multiplies the tubes' 2-D backgrounds, their D₂, the lagged D₂ wall source, the core leak and the far-SOL ions (`TubeNeutralCoupling.scaleNeutralLevel`; the Anderson history is shifted to match).
+  - The fixed point is unchanged: the factor is 1 there. It settles to 1 ± 1e-4 within a few iterations.
+- **Lag rows are now judged against the confined plasma's particle input** (external fuel + core leak), not their own size. The "external fuel | sinks" row is judged against the external fuel alone.
+- **New ledger rows:**
+  - **nuclei identity** (tol 1e-6): fuel − sinks = Σ lags + dN/dt, from Sol2D's own du/dt over every tube. A failure would mean a nuclei channel missing from the books. It closes to 1e-13–1e-15 on every run, and 1e-6 in the unit test on an unsteady state with molecules. It found one gap on the way: the D₂ wall-source lag is a nuclei term (2 × used − implied), now its own lag row in /s.
+  - **tube power books | d(energy)/dt** (handoff): Σ of the Leg1D power-balance residuals equals the solver's dE/dt to 1e-16. Checked 1-T and 2-T, steady and 3 steps in.
+  - **particles: plasma + tube atoms dN/dt**: steadiness in conserved units, independent of the solver's norm.
+  - The "worst tube particle residual" row is an identity of Leg1D's neutral books, not a steadiness check. It is relabelled as a handoff.
+- **Driver:** "converged" now needs all criteria met on 2 consecutive iterations (CONV_STREAK), not one dip of a noisy residual.
+- **Comparator:** `sparc-lore-compare.ts` reads edge-sol2d outputs with TubeFan band areas, and **refuses runs whose ledger is not converged** (ALLOW_UNCONVERGED=1 lists them, marked).
+
+**Tests.** `npm test` in packages/physics: three typechecks (library, numeric, scripts) clean; 49 files / 231 tests pass. New in edge-simulation.test: the nuclei identity in both controls (molecules, pump, far SOL, core leak); fuel = sinks exactly in gas control; the level-scaling round trip.
+
+**Ledgers (all handoffs ≤ 1e-13; restart of each 11-24 state, then a confirmation restart on the final code).**
+| case | iterations to converge | external fuel /s | pumped /s | nuclei closure | worst lag (of fuel + leak) | nuclei identity | plasma change vs 11-24 |
+|---|---|---|---|---|---|---|---|
+| SPARC atoms χ 0.04 | already converged; 3 confirm | 1.848e21 | 1.848e21 | 1.3e-6 | 2.4e-6 | 3.5e-14 | none |
+| SPARC + D₂ χ 0.04 | 8 (11-24 gap −7.4 %) | 5.666e21 | 2.82e21 D₂ (5.64e21 nuclei) | 1.6e-5 | 7.2e-5 | 1.2e-13 | T_t ≤ 0.4 % |
+| ARC S30 | 4 (11-24 gap −98.7 %) | 4.76e18 | 4.75e18 | 1.1e-5 | 1.2e-5 | 1.3e-15 | T_t ≤ 3 % (0.7 mm tube 82.7 → 80.0 eV) |
+- **ARC S30's external fuel is 4.8e18 /s, not the ~2e20–2e21 /s the old runs printed.** The core is fuelled almost entirely by the core leak (3.6e21 /s). The 30 m³/s floor pump at z = −4 m sees 0.076 Pa (atoms 1.6e17 m⁻³), so this divertor is effectively closed. The 2-D floor sink (a numerical 1e-3 /s regulariser) is 0.34 % of the pumped flux here: allowed, but not negligible.
+- The plasma solutions barely moved: the earlier non-closure was in the particle bookkeeping (fuel), not in the plasma. Every "fuel / pumped" number from earlier ARC runs with this pump is wrong by orders of magnitude, though. Treat them as unconverged.
+- SPARC + D₂: pump face 1.95 Pa (D₂ 1.18e20 m⁻³ at 0.1 eV), effective speed 24 m³/s (nominal D₂ speed at 0.1 eV).
+
+### 2026-11-25 — SPARC 2-D (Sol2D + 2-D gas) vs Lore 2024, χ scan at 10 MW: converged cases only (exhaust-sparc/2d-v3)
+Settings as the 1-D Lore scan: D⊥ = 10 χ, f_div 0.67, n_sep 1e20, FAR 15 mm, R = 1 except the plenum pump (capture probability R 0.95 on 0.7758 m²). Public wall plus the digitised V2y plenum; nsepControl gas; ANDERSON 5. The comparator (`sparc-lore-compare.ts`) only lists runs whose ledger says converged.
+| run | X-pt λq fit ≤1.5 mm / ≤0.5 mm / integral (mm) | Lore λq | T_e,t sep/max eV (Lore) | n_e,t sep/max 1e21 (Lore) | q⊥ sep/max MW/m² (Lore) | P_t MW |
+|---|---|---|---|---|---|---|
+| atoms χ 0.01 (9 tubes ≤1.3 mm) | 0.41 / 0.19 / 0.14 | 0.15 | 157/157 (63/65) | 0.43/2.64 (0.1/4.0) | 103/103 (22/31) | 5.07 |
+| atoms χ 0.04 (11 tubes ≤2.5 mm) | 0.45 / 0.20 / 0.16 | 0.30 | 33/33 (44/46) | 2.58/3.23 (0.2/2.3) | 53/53 (15/18) | 3.49 |
+| + D₂ χ 0.04 | 0.50 / 0.22 / 0.16 | 0.30 | 105/105 (44/46) | 0.44/1.43 (0.2/2.3) | 63/63 (15/18) | 3.87 |
+- **The λq comparison depends on the definition more than on χ.** At the X-point, q∥ is a spike in the innermost tube, then a broad tail. The values are 1.4e10, 4.1e9 and 2.5e9 W/m² at 0.03, 0.08 and 0.15 mm (χ 0.01), and the tail runs ~0.5–1 mm. A single exponential fitted out to 1.5 mm measures the tail (0.41–0.50). Fitted to 0.5 mm it gives 0.19–0.22; the integral width gives 0.14–0.16. Lore's exact fit range is not confirmed: a fetch of the paper got the method only as an unverified summary (single exponential over "near-SOL attached flux tubes", conduction + convection at the X-point). **No λq agreement or disagreement is claimed until the definition is pinned from the PDF** (Sec. 2.2–3, Fig. 2, Table 1). Also, only 2–3 tubes lie inside 0.25 mm: the radial resolution near the separatrix is too coarse to resolve a 0.15 mm channel.
+- With 2-D gas, λq still barely changes with χ, on every definition: χ 0.01 → 0.04 widens it ~10–15 %; Lore's widens 2×. Spreading the recycled neutrals in 2-D (the 11-19 hypothesis) does not by itself restore λq(χ).
+- Peak q⊥ is still 3–5× Lore at χ 0.01–0.04. T_e,t at the separatrix: 2.5× high at χ 0.01; at χ 0.04, 0.75× (atoms) and 2.4× (D₂).
+- **D₂ changes the divertor a lot.** At χ 0.04, D₂ against atoms alone: T_e,t sep 105 vs 33 eV, n_e,t sep 0.44 vs 2.6e21. Recycled D₂ leaves the mm-wide tubes into the 2-D field and is destroyed further out (the outer tubes detach, T_t < 1 eV beyond 1 mm). Atoms re-ionise in their own tube. Atoms-only also over-pumps nuclei ~8× (186 vs 24 m³/s). The D₂ runs are the configuration to compare with SOLPS-EIRENE.
+- **Still running at the time of writing** (2d-v3): atoms χ 0.10 (iteration 5, atom residual ~0.13, about 1 min/iteration); D₂ χ 0.01 and χ 0.10 (still in their first plasma solve after ~35 min, started from atoms-only states). The χ 0.10 start is the old 2d/b state with the 4.8 mm tube removed; its stale exchange backgrounds were dropped (with them the atom residual started at 3.5e10 and the level factor at ×4.3). χ 0.02 / 0.08 have no 2-D start yet.
+- **Next:**
+  - pin Lore's λq definition from the PDF;
+  - a radial resolution test near the separatrix (tubes at 0.01–0.1 mm);
+  - check whether putting all P_div into tube 0 (the core boundary) makes the X-point spike;
+  - finish the D₂ χ scan.
