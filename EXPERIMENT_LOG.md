@@ -4530,3 +4530,111 @@ Settings as the 1-D Lore scan: D⊥ = 10 χ, f_div 0.67, n_sep 1e20, FAR 15 mm, 
   - a radial resolution test near the separatrix (tubes at 0.01–0.1 mm);
   - check whether putting all P_div into tube 0 (the core boundary) makes the X-point spike;
   - finish the D₂ χ scan.
+
+## 2026-11-26 — VALIDATION of the converged 2-D answers: several checks FAIL (runs in stonelab-runs/exhaust-sparc/{val,valc,bench}; StoneLab-exhaust 4a6ac68 + uncommitted)
+Question: are the converged answers *the* answer, or artefacts of the path and the numerics? All runs below have closed ledgers (hand-offs ≤ 1e-13), so these are discretisation and model-setup questions, not bookkeeping ones. Unless stated otherwise: SPARC atoms only, χ 0.04, D 0.4, 10 MW, 120 cells, 11 tubes, gas grid 1 cm, nsepControl gas.
+
+**Passed.**
+- **Momentum identity** (new): parallel momentum books (upstream pressure, sheath-entrance momentum flux, mirror force Σ p ΔA, friction, cross-field, two-sided pin) = m_i ∫ d(nv)/dt to 1e-16 on ARC and SPARC, and to 1e-10 in a unit test (1-T / 2-T × ghost / consistent, flared area, external momentum, unsteady). It found one missing term on the way: the two-sided upstream pin removes momentum.
+- **Uniqueness on a fixed grid.** Two different converged states (the 11-25 run, and one reached from the D₂ state) were put on the same tube faces with regridding off. Both went to the same answer: fuel 1.848e21, leak 1.09e22, farIon 1.71e22, T_t 33.1 eV, every tube identical. On one grid there is one solution.
+- **Restart exactness.** A restart rebuilt Sol2D's shared phi faces from tube 0. The φ↔s maps are interpolated, so that moved tubes by up to 1.2 % of a cell. Re-auditing a converged χ 0.10 state then gave lags of 3 % and dN/dt of 1 %. Fixed: checkpoints now carry the faces (test regrids every 5 steps; restart exact to 1e-13).
+- **Analytic gas check:** the 2-D diffusion solver matches the K₀ line-source solution (existing test). Two-point model: the existing Leg1D test passes, within 2 % in the conduction-limited case.
+
+**FAILED / changes the picture.**
+1. **Sheath BC regression: every 2-D run so far used the "ghost" sheath.** The 11-15 audit chose "consistent" as the production BC: ghost walked 70 → 301 eV with refinement on ARC, consistent held ±4 %. But Leg1D still defaults to ghost, and edge-sol2d never set it. All 2d / 2d-v2 / 2d-v3 runs, including ARC S30 and every SPARC 2-D number in the 11-24/25 entries, are ghost. The 1-D Lore scan they were compared with is consistent. The sheath form is now explicit (EdgePlasmaConfig.sheathFlux is required; the driver defaults to consistent and records it).
+
+   | χ 0.04 | T_e,t sep | n_e,t sep/max 1e21 | q⊥ max | fuel /s |
+   |---|---|---|---|---|
+   | ghost (120 cells) | 33.1 | 2.58/3.23 | 53 | 1.85e21 |
+   | ghost (240 cells) | 32.2 | 2.74/3.46 | 52 | 2.11e21 |
+   | ghost restarted from the consistent state | 32.8 | 2.64/3.30 | 52 | 2.08e21 |
+   | consistent | 98.1 | 0.41/1.59 | 44 | 1.70e21 |
+   | + D₂, ghost / consistent | 105 / 119 | 0.44 / 0.34 | 63 / 59 | 5.67e21 / 4.71e21 |
+   | χ 0.10, ghost / consistent | 5.8–6.5 / 9.2–13.0 | 4.2 / 2.0–2.65 | 14 / 13–14 | 4.6–4.9e21 / 4.1–4.6e21 |
+   - On SPARC the two BCs do not approach each other at 240 cells; restarting ghost from the consistent state returns to ghost's answer. This is not bistability: **the BC form sets the target state (3× in T_e,t at χ 0.04).**
+   - The new resolution row (target heat flux from the extrapolated face vs from the last cell) fails on every run, by 10–42 %: the near-target recycling layer is not resolved. The monitor floor MONLEN 2 cm keeps cells near the target at ~6 mm on SPARC. The ionisation length at the target is ~0.1–0.2 mm.
+   - Running: 240 cells with MONLEN 2 mm for both BCs (valc/{c04,g04}_c240_mon2mm), the decisive test of which, if either, is converged.
+2. **Path dependence through the adaptive grid.** Regridding only happens once the ideal grid has drifted 1.5 cells, so converged states sit on path-dependent grids, and the answer depends on the grid.
+   - χ 0.04, from the 11-24 state vs from the D₂ state (each also re-converged with RESTOL 1e-5, CLOSETOL 1e-4): T_t 33.1 vs 32.9, fuel 1.85 vs 2.07e21 (12 %), core leak 1.09 vs 0.78e22 (28 %), farIon 1.71 vs 1.94e22.
+   - χ 0.10 ghost, same start, different outer scheme: T_t 5.7–6.5, fuel 4.6–4.95e21, leak 1.73 vs 2.25e22, λq (fit ≤1.5 mm) 0.37–0.53.
+   - χ 0.10 consistent: Anderson 5 vs RELAX 1, same start: **T_t 13.0 vs 9.2 eV**, n_t 2.0 vs 2.65e21, fuel 4.14 vs 4.61e21.
+   - A "grid polish" option (GRID_POLISH: re-equidistribute at convergence, iterate again) brought the χ 0.04 pair closer (fuel 1.91 / 2.07e21, leak 0.98 / 0.84e22), but the grid never settled: moves of 2–8 cells recurred over 80 iterations. The equidistribution map is not a contraction.
+3. **Gas grid not converged; the pumped flux is not converging at all.**
+   | gas cell | 1 cm | 5 mm | 2.5 mm | 1.25 mm |
+   |---|---|---|---|---|
+   | T_e,t sep (eV, ghost) | 33.1 | 27.6 | 23.4 | 22.0 |
+   | q⊥ max | 53 | 48 | 43 | 44 |
+   | fuel = pumped (/s) | 1.85e21 | 1.76e21 | 1.38e21 | 1.00e21 |
+   | pump face (Pa) | 4.79 | 4.57 | 3.57 | – |
+   - Consistent BC, 1 cm → 5 mm: T_t 98 → 88 eV, fuel 1.70 → 1.56e21.
+   - The plasma converges at about 2.5 mm, to ~6 %. The pumped flux halves from 1 cm to 1.25 mm, so the plenum/pump geometry (cm-scale neck and box) is under-resolved at the default 1 cm.
+4. **The X-point "spike" is the core-power-into-tube-0 artefact (item C).** All of P_div enters tube 0, and its q∥ at the X-point scales with that tube's band width:
+
+   | tube 0 band (mm) | q∥ at X-point, tube 0 (W/m²) | peak q⊥ (MW/m², consistent) |
+   |---|---|---|
+   | 0–0.1 | 6.0e9 | 42 |
+   | 0–0.055 | 9.6e9 | 44 |
+   | 0–0.015 | 2.3e10 | 68 |
+   - Beyond ~0.1 mm the X-point profiles agree across the three tube sets to ~5–10 %.
+   - **Peak / separatrix q⊥ and the integral λq** (0.149 → 0.063 mm with the fine set) **are not tube-converged.** The tail fit (≤1.5 mm) is (0.42–0.51).
+5. **Lengyel limit: not applicable as a test.** In an argon-radiating Leg1D case (60 m, 1e20, c_Ar 3 %), the radiating zone is not conduction-dominated. Convection is 19–60 % of the conducted flux, and the Rusanov numerical energy flux is 18 % (320 cells) to 32 % (160 cells) of it at 12 eV. Lengyel's q² relation therefore holds only to ~30 %; no test was added. The numerical heat flux halves with each cell doubling: in cold dense regions at standard resolution it is a real part of the heat transport.
+6. **Cold start (independentStart) failed at R = 1.** Closed tubes with R = 1 and a fuel-only pin have no particle sink and started 10× over n_sep. Fixed: the isolated solves now cap R at 0.99. The relaunched cold run had not finished its first plasma solve after 50 min. The first iteration after any large perturbation (BC switch, CELLS or DEPTHS change, legacy start) costs 10–50 min, versus 10–20 s for later ones.
+
+**Lore et al. 2024: read from the published PDF (pages 2–7), not a summary.**
+- "Figure 2 shows profiles of q∥ (comprising conduction and convection, including potential energy from ionization) evaluated at the poloidal position of the outer x-point and plotted against the distance from the separatrix at the OMP."
+- Table 1's λq values are fits "of the form q∥ = q∥0 exp(−(s−s_sep)_OMP/λq) using data from the near-SOL attached flux tubes".
+- They are taken at **low density**: "the ion particle flux through the core boundary is varied to achieve a relatively low upstream density (n_e,sep^OMP ≈ 1–3×10^19 m^-3) where the plasma is in an attached state".
+- **Fig. 3: λq broadens strongly with n_e,sep.** At n_sep ≈ 8–9e19, χ 0.01 gives λq ≈ 0.4 mm (read from the figure), not 0.15.
+- D⊥ = 10 χ⊥ is confirmed: "D⊥ = 0.1 m²s⁻¹" with χ⊥ = 0.01, then "the SOL χ⊥ and D⊥ are scaled by a constant factor ranging from 1 to 16".
+- Table 2 (at n_sep 1e20): "the first number … the separatrix and the second … the maximum value along the divertor plate".
+- At 1e20 the 10 MW cases are in the HOCI regime, with parallel-current-driven heat flux (no drifts, but currents included). Our outer-leg-only model has no currents and a fixed f_div.
+- **So comparing our n_sep = 1e20 λq with Table 1 (1–3e19) was never like for like.** The ~0.4 mm we get at χ 0.01 sits where Lore's own Fig. 3 puts high-density cases.
+
+**What this means.**
+- No 2-D SPARC (or ARC) target number logged since 11-22 is a converged-model result. They depend on:
+  - the sheath BC form (3×);
+  - the near-target resolution (resolution row 10–42 %);
+  - the adaptive-grid path (up to 40 % in T_t near detachment, ~30 % in core leak);
+  - the gas grid (pumped flux 2×).
+- The ledger closes on all of them: closure is necessary, not sufficient.
+- The Lore comparison is on hold until near-target resolution, BC form and grid path dependence are settled. Its λq leg has to be redone at Lore's density (1–3e19), not 1e20.
+
+**Outer loop (part B; measured, nothing changed yet).** SPARC atoms χ 0.10 from the same start:
+
+| scheme | outer iterations | Sol2D steps after it 1 | wall after it 1 |
+|---|---|---|---|
+| ANDERSON 5, RELAX 0.5 | 31 | 1484 | 2293 s |
+| ANDERSON 0, RELAX 0.5 | 27 | 495 | 487 s |
+| ANDERSON 0, RELAX 0.8 | 16 | 373 | 482 s |
+| ANDERSON 0, RELAX 1.0 | 14 | 340 | 469 s |
+
+- With consistent BC (χ 0.10, from the ghost state), ANDERSON 5 vs RELAX 1.0 took 16 / 16 iterations, 453 / 431 steps, 902 / 765 s.
+- **Diagnosis check:** the level-factor overshoots coincide with large Anderson background updates ("change" 0.066–0.086 at iterations 3, 7, 12, 22), not with the plasma solve. Without Anderson, convergence is smooth and geometric (ratio ~0.8 at RELAX 0.5) with no overshoot. The slow drift in T_t is the Picard slow mode itself (9.1 → 6.2 eV monotone).
+- Anderson on the ln-backgrounds alone extrapolates a mode that also lives in the plasma state, and hurts. Plain Picard at RELAX 1.0 is 2× fewer iterations and 4× fewer Sol2D steps.
+- The first plasma solve after a perturbation dominates wall time (600–700 s of ~1200 s).
+- **Acceptance (answers match the unaccelerated run) cannot be judged yet.** Runs with different schemes land on different adaptive grids, and the grid-induced spread (failure 2) is larger than any scheme effect.
+- D₂ χ 0.04 and ARC S30 RELAX 1 benches are running (valc/m04c_r10, arc_c_r10).
+
+### 2026-11-27 — Sheath form decided (consistent); correction to the 11-25 entries; outcome of the 11-26 runs still in flight
+**Decisive pair** (SPARC atoms χ 0.04, 240 cells, 2 mm monitor floor vs the default 2 cm; valc/{c,g}04_c240_mon2mm, valc/c04_cells240):
+
+| sheath | T_t,peak, 2 cm floor | T_t,peak, 2 mm floor | resolution row |
+|---|---|---|---|
+| consistent | 94.9 eV | 93.1 eV (not converged, see below) | 0.29 → 0.19 |
+| ghost | 33 eV | 52.7 eV (converged, 29 it, 5155 s) | → 0.21 |
+
+- Consistent moves 2 % under 3× near-target refinement; ghost moves 60 % *toward* consistent. Ghost is a resolution artefact. **Consistent is the production form** (the 11-15 decision stands; the driver default set on 11-26 is kept).
+- `c04_c240_mon2mm` ran 22 654 s (6.3 h, 81 iterations) without converging: atom residual stuck at ~0.19, lag rows 0.2. The grid keeps moving (failure 2 of 11-26), so this is the grid-path problem, not the sheath.
+- **Correction to 11-25:** the "SPARC 2-D vs Lore 2024" table and the ARC S30 numbers there are ghost-sheath results and are superseded. Do not quote them.
+
+**Outer-loop benches, finished:**
+| case | scheme | iterations | wall | T_t,peak | core leak |
+|---|---|---|---|---|---|
+| SPARC + D₂ χ 0.04 (consistent) | ANDERSON 5 / RELAX 0.5 | 23 | 1950 s | 119.3 | 8.55e21 |
+| | RELAX 1.0 | 15 | 2373 s | 117.2 | 7.13e21 |
+| SPARC atoms χ 0.10 (consistent) | ANDERSON 5 / RELAX 0.5 | 16 | 902 s | 13.0 | 1.99e22 |
+| | RELAX 1.0 | 16 | 765 s | 9.2 | 1.63e22 |
+
+- RELAX 1.0 is not a uniform win: with D₂ it takes fewer iterations but more wall time.
+- The two schemes still land on different answers (core leak 17–20 %, T_t up to 40 %) because they end on different adaptive grids. No acceleration result is admissible until the converged state is grid-unique.
+- ARC runs `valc/arc_c`, `valc/arc_c_r10`, `val/pa_arc_legacy` stopped ~10:00–10:25 unconverged (77 / 77 / 10 iterations, Sol2D not steady, 7–8 rows open). Their checkpoints are kept.
