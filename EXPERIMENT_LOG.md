@@ -4673,3 +4673,97 @@ Question: are the converged answers *the* answer, or artefacts of the path and t
 - 240 cells: worst difference 1.2 % (T_t,peak); fuel −0.7 %, leak −0.3 %, q⊥ +0.3 %, λq fit +0.2 %.
 - 120 cells: worst 4.5 % (leak); T_t +3.3 %.
 - **Production: 240 cells.**
+
+## 2026-11-28 — Item 2 FIXED: gas grid converged at 2.5 mm, after two mapping fixes (StoneLab-exhaust c6cbdfb, f2f1d3f)
+**Diagnosis on a frozen plasma** (the converged χ 0.04 consistent state, one gas solve per resolution).
+- The pumped flux and the core leak would not converge however fine the gas grid was. The plenum was not the cause.
+
+| gas cell | 10 mm | 5 mm | 2.5 mm | 1.25 mm |
+|---|---|---|---|---|
+| pumped /s, centre mapping (as 11-26) | 1.70e21 | 1.66e21 | 1.45e21 | 1.26e21 |
+| core leak /s, centre mapping | 0.92e22 | 1.06e22 | 2.01e22 | 2.53e22 |
+| far-loss recycling deposited *inside the plenum* /s | 1.13e21 | 0.90e21 | 0.65e21 | – |
+| pumped /s, footprint + plenum stop | 1.741e21 | 1.542e21 | 1.295e21 | 1.264e21 |
+| core leak /s, footprint + plenum stop | 1.04e22 | 7.79e21 | 6.92e21 | 7.00e21 |
+
+1. **The fan was porous to the gas.**
+   - Each tube cell went to the one gas cell holding its centre. At the target the fan is ~1 cm wide with tubes 0.2–2 mm apart.
+   - On grids finer than that, the plasma (collisionality, edge-tube absorption) sat only on the tubes' centre lines. The gas streamed through the gaps; the core leak rose 2.7×.
+   - Fix, `mapping: "footprint"` (required in EdgeGasConfig): each tube cell's real poloidal extent is sampled (width dPsi/(R B_p) across, poloidal length along) and shared among the gas cells it covers, weights ∝ R summing to 1. A test checks the weights and that every hand-off still holds.
+2. **Far-SOL recycling was deposited inside the pump plenum.**
+   - The outward march from the outer tube ran up the plenum neck. It deposited ~1e21 /s, comparable to the whole pumped flux, at the plenum's back wall.
+   - That share fell with the cell size.
+   - Fix: the march stops at plena (`sideRecycleStop`). The far-SOL plasma reaches the vessel wall, not the inside of a pump duct.
+
+**Coupled, converged** (χ 0.04 atoms, graded 240, separatrix-flux deposit; CONVERGED, RESTOL 1e-4):
+
+| gas cell | 5 mm | 2.5 mm | 1.25 mm | 2.5 vs 1.25 |
+|---|---|---|---|---|
+| pumped = fuel /s | 1.860e21 | 1.5965e21 | 1.5707e21 | +1.65 % |
+| T_t,peak eV | 60.67 | 62.50 | 61.20 | +2.1 % |
+| core leak /s | 5.38e21 | 5.10e21 | 5.06e21 | +0.7 % |
+| q⊥ peak MW/m² | 24.0 | 24.7 | 24.4 | +1.0 % |
+| pump face Pa | 4.82 | 4.14 | 4.07 | |
+| iterations / wall | 18 / 838 s | 17 / 1617 s | 16 / ~4000 s | |
+
+- **PASS: ≤3 % on the next halving.** `SPARC_LSN.neutralRes` is now 2.5 mm (265k gas cells).
+- 1 cm and 5 mm are not converged: pumped is 16–18 % high at 5 mm.
+- No local refinement was needed. A gas solve costs ~25 s at 2.5 mm and ~4 min at 1.25 mm.
+- The driver's RES now defaults to the START's. It used to take the machine's, which silently put one 480-cell restart back on 1 cm; that run was killed and redone.
+- ARC's 2 cm default is untouched and unvalidated. ARC is out of scope.
+
+## 2026-11-28 — Item 3: core power deposited as the separatrix flux; X-point spike gone; q⊥ and λq tube-converged (StoneLab-exhaust c6cbdfb, 6166b2c)
+**Diagnosis.** The X-point spike was poloidal, not radial.
+- addCoreSources deposited P_div uniformly per unit *volume* of tube 0 above its X-point.
+- A near-separatrix tube dwells at the X-point, where B_p → 0. With the volume form, 49.6 % of P_div landed within 10 cm of the X-point (0.03 mm tube); 56 % at 0.005 mm. The share grows as tube 0 narrows, which is the 6e9 → 2.3e10 W/m² trend of 11-26.
+
+**Change: `coreDeposit: "separatrix-flux"`** (required in EdgePlasmaConfig; "volume" is legacy).
+- Inside the separatrix, n, T and their ψ-gradients are flux functions. So q⊥ = n χ R B_p |dT/dψ| ∝ R B_p, through a side area 2πR (B_p/B) ds.
+- The deposit per unit length is therefore ∝ R² B_p² / B: mostly outboard, 0.3 % within 10 cm of the X-point.
+- Particles (fuel + core leak) follow the same weight.
+- addCoreSources uses exact per-cell shares of a cumulative weight. The totals are P_div and fuel + leak to round-off, for any weight. A test checks |ΣP/P_div − 1| < 1e-12 and < 5 % near the X-point; the ledger's core-power and core-particle hand-off rows hold to 1e-13 on every run.
+- **Radially it is still a boundary flux into tube 0.** A finite-volume boundary flux enters the first cell, and with the poloidal form fixed the profile converges (below).
+- I did **not** add a radial spreading width. Any such width would be a free physics parameter, for example finite orbit width. Whether to add one is the user's decision.
+
+**Tube-set study** (χ 0.04 atoms, production configuration; all CONVERGED).
+
+| tubes (tube 0 band) | 8 (0–0.1 mm) | 11 (0–0.055 mm, production) | 16 (0–0.015 mm) | 11 vs 16 |
+|---|---|---|---|---|
+| q⊥ peak MW/m² | 23.73 | 24.68 | 25.47 | −3.1 % PASS |
+| λq, fit on a common 0.1–1.5 mm grid (mm) | 0.640 | 0.637 | 0.644 | −1.0 % PASS |
+| λq, fit over the tubes ≤ 1.5 mm (mm) | 0.521 | 0.495 | 0.456 | +8.5 % |
+| λq, integral width (mm) | 0.464 | 0.411 | 0.355 | +15.6 % |
+| X-point q∥, innermost tube (W/m²) | 3.01e9 @ 0.05 mm | 3.41e9 @ 0.03 mm | 3.95e9 @ 0.01 mm | |
+| T_t,peak eV / core leak /s | 60.1 / 5.12e21 | 62.5 / 5.10e21 | 62.7 / 5.31e21 | −0.3 % / −4.0 % |
+| (volume deposit, 11-26: q∥ tube 0 / q⊥ peak) | 6.0e9 / 42 | 9.6e9 / 44 | 2.3e10 / 68 | |
+
+- The X-point q∥ profile agrees to 1–2 % at the depths the sets share: 0.15 mm 1.87/1.84/1.86e9; 0.5 mm 7.02/7.02/6.94e8; 1.3 mm 2.42/2.44/2.43e8. It rises smoothly to ~4e9 at the separatrix; there is no spike.
+- The per-tube fit and the integral width move because they sample that near-separatrix rise differently, not because the profile moves. A per-tube fit is not tube-converged by construction.
+- `edge-compare.ts` reports the common-grid fit (`lambdaGridMm`) next to it for comparisons.
+- **Acceptance: peak q⊥ 3.1 % and λq (common grid) 1.0 % PASS. The per-tube fit (8.5 %) and integral width (15.6 %) FAIL** for that sampling reason.
+- **The answer moved a lot.** Consistent sheath, χ 0.04: T_t,peak 95 → 62.5 eV, q⊥ peak 44 → 24.7 MW/m². χ 0.10 detaches: T_t,peak 0.79 eV, was 9–13 eV.
+  - This is the deposit and the converged gas grid together. I did not separate them: the graded runs on the old physics were stopped.
+  - Nothing here is compared with Lore yet. That needs n_sep 1–3e19, as noted on 11-26.
+
+## 2026-11-28 — THE BASELINE (stonelab-runs/exhaust-sparc/baseline; StoneLab-exhaust f2f1d3f)
+**Configuration** (baseline/run.sh sets every setting explicitly):
+- SPARC LSN, atoms only, consistent sheath, P 10 MW, f_div 0.67, n_sep 1e20 held by the gas level (NSEPCTL gas), D = 10 χ, FAR 15 mm.
+- Grid: graded 240 cells (a 0.2 mm, uniform share 0.5).
+- Gas: 2.5 mm, footprint mapping, plenum stop. Core deposit: separatrix-flux.
+- Solver: MOMSCALE 1e24, STEADYDT 1e3.
+- Outer loop: **plain Picard, ANDERSON 0, RELAX 0.5**. Convergence: RESTOL 1e-4, CLOSETOL 1e-3, CONV_STREAK 2.
+
+| case | start | iterations | wall | Sol2D steps (after it. 1) | 1st iteration | T_t,peak eV | fuel = pumped /s | core leak /s | q⊥ peak MW/m² | λq grid mm |
+|---|---|---|---|---|---|---|---|---|---|---|
+| χ 0.04 (11 tubes 0.03–2.5 mm) | start_c04 (= valc/c04_cells240) | 17 | 1483 s | 579 (496) | 455 s | 62.50 | 1.5965e21 | 5.098e21 | 24.68 | 0.637 |
+| χ 0.10 (10 tubes 0.1–3.6 mm) | start_c10 (= valc/c10c) | 30 | 2234 s | 979 (868) | 535 s | 0.791 | 5.318e21 | 1.083e22 | 2.21 | – |
+
+- Each case was reached by two paths that agree to ≤0.01 % (item 1).
+- The baseline/run.sh rerun reproduces prod/c04_A and prod/c10_A **bit for bit** (state max relative difference 0.0). The wall clock differs with machine load: 1617 s vs 1483 s.
+- Every ledger row is closed; the resolution row is 0.082 (χ 0.04) and 0.063 (χ 0.10).
+- **Files:** ref_c04/ref_c10 .json/.ckpt.json/.log (the references); start_*.ckpt.json; history_*.tsv (per iteration: residual, change, Sol2D steps, steady, cumulative and per-iteration wall, fuel, leak, worst lag/balance, status; `history.sh LOG`).
+- **Yardstick, for acceleration work** (nothing was accelerated here):
+  - The residual falls geometrically, ×0.58 per iteration (χ 0.04) and ×0.7 (χ 0.10).
+  - Every iteration after the first takes ~31 Sol2D steps and 50–80 s. The 31 steps are mostly the pseudo-time ramp from DT0 1e-6 s to STEADYDT 1e3 s (2^30): a cost per iteration independent of how far the plasma moves.
+  - The first iteration (cold gas on the new grid) takes 455–535 s.
+- **Acceptance for an accelerated run:** same run.sh with only the outer-scheme variables changed, then `edge-compare.ts ref_c04.json NAME.json` ≤ 1 %.
