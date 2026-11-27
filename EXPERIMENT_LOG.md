@@ -4637,4 +4637,4 @@ Question: are the converged answers *the* answer, or artefacts of the path and t
 
 - RELAX 1.0 is not a uniform win: with D₂ it takes fewer iterations but more wall time.
 - The two schemes still land on different answers (core leak 17–20 %, T_t up to 40 %) because they end on different adaptive grids. No acceleration result is admissible until the converged state is grid-unique.
-- ARC runs `valc/arc_c`, `valc/arc_c_r10`, `val/pa_arc_legacy` stopped ~10:00–10:25 unconverged (77 / 77 / 10 iterations, Sol2D not steady, 7–8 rows open). Their checkpoints are kept.
+- ARC runs `valc/arc_c`, `valc/arc_c_r10`, `val/pa_arc_legacy` are still running (slow: ~10 outer iterations each, Sol2D not steady, 7–8 rows open as of 12:00). An earlier version of this line said they had stopped; that was wrong.
