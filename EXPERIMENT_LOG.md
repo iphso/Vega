@@ -4704,7 +4704,7 @@ Question: are the converged answers *the* answer, or artefacts of the path and t
 | core leak /s | 5.38e21 | 5.10e21 | 5.06e21 | +0.7 % |
 | q⊥ peak MW/m² | 24.0 | 24.7 | 24.4 | +1.0 % |
 | pump face Pa | 4.82 | 4.14 | 4.07 | |
-| iterations / wall | 18 / 838 s | 17 / 1617 s | 16 / ~4000 s | |
+| iterations / wall | 18 / 838 s | 17 / 1617 s | 17 / 4261 s | |
 
 - **PASS: ≤3 % on the next halving.** `SPARC_LSN.neutralRes` is now 2.5 mm (265k gas cells).
 - 1 cm and 5 mm are not converged: pumped is 16–18 % high at 5 mm.
