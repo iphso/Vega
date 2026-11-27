@@ -4638,3 +4638,38 @@ Question: are the converged answers *the* answer, or artefacts of the path and t
 - RELAX 1.0 is not a uniform win: with D₂ it takes fewer iterations but more wall time.
 - The two schemes still land on different answers (core leak 17–20 %, T_t up to 40 %) because they end on different adaptive grids. No acceleration result is admissible until the converged state is grid-unique.
 - ARC runs `valc/arc_c`, `valc/arc_c_r10`, `val/pa_arc_legacy` are still running (slow: ~10 outer iterations each, Sol2D not steady, 7–8 rows open as of 12:00). An earlier version of this line said they had stopped; that was wrong.
+
+## 2026-11-28 — Item 1 FIXED: grid-path dependence gone (state-independent graded grid); runs in stonelab-runs/exhaust-sparc/prod (StoneLab-exhaust c6cbdfb)
+**Change.** `EdgePlasmaConfig.grid` (required): `graded`, a fixed grid from `TubeFan.gradedPhiFaces`.
+- Cell density along tube 0 is 1/(a + x) + b, with x the distance to the target. That is geometric grading from the target into uniform cells upstream; b is set so half the cells are uniform. a = 0.2 mm.
+- Faces are shared in phi through tube 0, and there is no regridding. Doubling CELLS halves every cell, so a cell-count study refines one fixed mapping.
+- At 240 cells the target cell is 0.022 mm (tube 0) / 0.020 mm (outer tube), against 0.85–3.6 mm on the adaptive grids. Growth ratio 1.11, largest cell 0.34 m.
+- `adaptive` is kept for exploration only.
+- I rejected nothing from the suggested design. The 1.5-cell regrid hysteresis is gone by construction. A test checks that two different start grids land on identical faces, that the faces never move, and that a restart is exact.
+
+**Two numerical fixes the fine target cells needed** (both in c6cbdfb):
+- **Newton damping.** With the momentum scale at 1e22, one near-target cell whose flow reverses (n v ~ 1e23–1e24 through zero) damped every Newton update to ~1 %. The march stalled at dt ~ 1e-10 s, 2000 steps per iteration, ~30 min per iteration. `Sol2D momentumScale` is now 1e24 in EdgeSimulation; dt then reaches 1e3 s within ~60 steps.
+- **Steady test.** The rate norm |du/dt| τ/u alone cannot certify steadiness on 0.02 mm cells. At a state 1e-9 from the fixed point in flux terms, conduction stiffness (χ∥/ds² ~ 1e19 /s) still shows ~1e-3. Now the plasma is also steady when a step of at least `steadyDt` (1e3 s) converges at its first Newton iteration. The ledger's dN/dt and power rows still gate convergence on conserved totals.
+
+**Acceptance: two paths per case, CONVERGED (every row closed), RESTOL 1e-4, CLOSETOL 1e-3, plain Picard (ANDERSON 0, RELAX 0.5).**
+- Production configuration: graded 240 cells, footprint gas mapping, separatrix-flux core deposit, gas 2.5 mm. Items 2 and 3 are below.
+- `scripts/exhaust/edge-compare.ts` makes the comparison.
+
+| case | path A (start) | path B (start) | T_t,peak eV | fuel /s | core leak /s | pumped /s | worst difference | iterations / wall |
+|---|---|---|---|---|---|---|---|---|
+| atoms χ 0.04 | valc/c04_cells240 (adaptive 240) | valc/c04_c240_mon2mm (the 6.3 h unconverged run) | 62.497 / 62.496 | 1.5965e21 / 1.5965e21 | 5.0979 / 5.0982e21 | 1.5965e21 | **0.01 % PASS** | 17 / 1617 s; 15 / 1237 s |
+| atoms χ 0.10 | valc/c10c (Anderson, 13.0 eV) | valc/c10c_r10 (RELAX 1, 9.2 eV) | 0.791 / 0.791 | 5.3179e21 / 5.3179e21 | 1.0832e22 / 1.0832e22 | 5.3179e21 | **0.00 % PASS** | 30 / 2523 s; 29 / 2498 s |
+
+- q⊥ peak, X-point q∥ and both λq agree to the same digits.
+- The 11-26 pair differed by 12 % in fuel and 28 % in core leak. The 11-27 χ 0.10 pair had T_t 13.0 vs 9.2 eV; it is now one state.
+- The new numbers differ from 11-26/27 mainly through the core-power deposit (item 3): χ 0.10 is now detached at 10 MW.
+- Convergence is geometric: the residual falls ×0.58 per iteration at χ 0.04 and ~×0.7 at χ 0.10. With the plasma steady in 31 Sol2D steps, an iteration takes 60–80 s at 2.5 mm gas.
+
+**Resolution row (target heat flux, extrapolated face vs last cell; tolerance 0.1).**
+- Adaptive grids gave 0.29 (2 cm monitor floor) and 0.19 (2 mm floor) at χ 0.04, and 0.43 at χ 0.10.
+- Graded grid at χ 0.04: 0.109 (120 cells), 0.082 (240), 0.062 (480). At χ 0.10: 0.063 (240).
+
+**Cell-count study (χ 0.04, against 480 cells; all CONVERGED).**
+- 240 cells: worst difference 1.2 % (T_t,peak); fuel −0.7 %, leak −0.3 %, q⊥ +0.3 %, λq fit +0.2 %.
+- 120 cells: worst 4.5 % (leak); T_t +3.3 %.
+- **Production: 240 cells.**
