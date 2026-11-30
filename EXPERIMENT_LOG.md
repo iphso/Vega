@@ -4767,3 +4767,56 @@ Question: are the converged answers *the* answer, or artefacts of the path and t
   - Every iteration after the first takes ~31 Sol2D steps and 50–80 s. The 31 steps are mostly the pseudo-time ramp from DT0 1e-6 s to STEADYDT 1e3 s (2^30): a cost per iteration independent of how far the plasma moves.
   - The first iteration (cold gas on the new grid) takes 455–535 s.
 - **Acceptance for an accelerated run:** same run.sh with only the outer-scheme variables changed, then `edge-compare.ts ref_c04.json NAME.json` ≤ 1 %.
+
+## 2026-11-30 — External comparison at 1e20, 10 MW: does not pass; the guessed far boundary controls χ 0.10 (runs in stonelab-runs/exhaust-sparc/ext, StoneLab-exhaust f2f1d3f, no code change)
+**Setup.** Every run is the 11-28 baseline with only the named ENV changed (`ext/run.sh`, `ext/chain.sh`, `ext/launched.txt`), RESTOL 1e-4, CLOSETOL 1e-3. All numbers below are CONVERGED with every ledger row closed. The benchmarks are SOLPS-ITER calculations, not measurements.
+
+**Against Lore 2024 Table 2 (outer-target maximum, FAR 15):**
+
+| χ | T_e,t ours / Lore (eV) | q⊥ ours / Lore (MW/m²) | n_e,t ours / Lore (1e21) |
+|---|---|---|---|
+| 0.01 | 253 / 64.8 | 72.6 / 30.5 | 1.28 / 4.0 |
+| 0.02 | 145 / 81.8 | 45.9 / 33.3 | 1.50 / 3.5 |
+| 0.04 | 62.5 / 45.9 | 24.7 / 17.6 | 2.00 / 2.3 |
+| 0.08 | 12.0 / 12.4 | 8.7 / 6.7 | 2.75 / 1.6 |
+| 0.10 | 0.8 / 6.3 | 2.2 / 4.6 | 3.13 / 1.8 |
+- Too steep in χ. The 0.08 temperature agreement is where the curves cross, not a pass (q⊥ +30 %, n_e +70 % there).
+
+**Far boundary (the FAR decay length, a guess):**
+
+| χ | FAR 15 | 20 | 25 | 50 | 150 | 500 | published |
+|---|---|---|---|---|---|---|---|
+| 0.10, T_e,t (eV) | 0.8 | 10.0 | 20.5 | 40.3 | 52.5 | – | 6.3 (Lore) |
+| 0.10, q⊥ (MW/m²) | 2.2 | 7.4 | 10.5 | 14.6 | 16.6 | – | 4.6 |
+| 0.10, power out of the far edge (MW of 6.7) | 4.49 | 3.62 | 3.00 | 1.59 | 0.55 | – | not stated |
+| 0.04, T_e,t (eV) | 62.5 | – | – | 99.2 | 113 | 118 | 45.9 |
+- χ 0.10 would need FAR between 15 and 20 mm; χ 0.04 would need FAR below 15 mm (T rises with FAR). No value tested matches both. Choosing one would be fitting. Closed failed from a cold jump; 500 mm is near-closed.
+
+**χ 0.10 density scan, FAR 15 (target flux = ledger target recycling):**
+
+| n_sep (1e20) | 0.45 | 0.6 | 0.7 | 0.8 | 0.9 | 1.0 | 1.2 |
+|---|---|---|---|---|---|---|---|
+| T_e,t (eV) | 142 | 59 | 34 | 16 | 5.0 | 0.8 | 0.2 |
+| target flux (1e23 /s) | 1.03 | 1.88 | 2.33 | 2.70 | 2.83 | 2.34 | 0.06 |
+| T_e,OMP ours (eV) | 205 | 185 | 181 | 177 | 174 | 170 | 138 |
+- Rollover at ~0.9e20 against ~1.12e20 (Lomanowski 2026 Fig. 4): 20 % low, at the edge of the ±20 % criterion, and moved by FAR.
+- T_e,OMP from Lomanowski Fig. 4 (10 MW, χ 0.10; read by eye): ~157 at 0.6e20, ~140 at 0.8, ~127 at 1.0. Ours is +18, +26, +34 %: the density trend is too flat. χ 0.05 at 1e20: ours 200 vs ~176 (+14 %).
+- Same tube as ours in both (theirs 0.1 mm from the separatrix), but their core fuelling differs (Γ_D,core scan; the paper says it lowers T_e,OMP by convection). Not yet separated. n_sep 0.3 not reached yet.
+- **Second start:** n_sep 1.0 reached from the attached 0.9 state equals ref_c10 to 2e-5. So 0.8 eV is not a hysteresis artefact for these two paths.
+
+**Single changes at χ 0.04 (baseline T_e,t 62.5 eV, q⊥ 24.7):** ghost sheath 59.0; tubes to 4 mm 74.1; D₂ on 75.7; old (volume) core deposit 86.1; P_sep 7.5 MW (5.0 MW to the leg) 33.1.
+- Power share at χ 0.10: 5.5 MW to the leg gives 0.2 eV; 7.6 MW gives 4.3 eV (baseline 6.7 MW: 0.8). The published bracket is wide enough to move between detached and near-published.
+- D₂ at χ 0.10: 0.8e20 with D₂ gives 10.3 eV (16.2 without). χ 0.10 at 1e20 with 300 K D₂ did NOT converge (atom residual 1.4e-3, D₂ lag 2e-2) and is not used.
+- D₂ raises T_e,t at χ 0.04 and lowers it at χ 0.10 0.8e20.
+
+**Structural gaps found in the code review (not fixed):** no private-flux region (text search of src/edge and the sol2d exchange code: the innermost tube has no inward neighbour); no parallel heat-flux limiter; atoms fixed at 3 eV with T_n,eff = min(3 eV, T_i); the public equilibrium's d_Rsep ~ -1.9 mm by the audit agent's calculation, against the 2 cm used by Lore / Lomanowski.
+
+**Corrections to earlier entries**
+- **11-27 "Sheath form decided".** The consistent fine run never converged, and both runs were on the adaptive grid. On the fixed graded grid, ghost and consistent differ by 6 % in T_e,t (59.0 vs 62.5), so "ghost moves toward consistent under refinement" and the threefold gap were adaptive-grid results. "The grid keeps moving" as the cause of the 6.3 h stall was not shown.
+- **Lore fuelling.** The "~4e21 /s at 1.4 Pa" for Lore's pump (11-22 era) is not supported by the paper, per the audit agent; I have not found it in the text. "SPARC runs at 15–18 Pa" (11-18) is a strike-point patch average; the pump chamber is ~1.6 Pa (agent, not checked by me).
+- **Pump.** The page said the baseline is pumped 15x faster than the papers. Per pascal, the 3 eV atoms are pumped ~15x *slower* in nuclei than 300 K D₂ (3.9e20 vs 5.9e21 nuclei/s/Pa).
+- **11-27 ARC line.** The three ARC runs were stopped on 30 Nov at the user's request, unconverged (last iterations 110, 109, 42; NOT steady, 8 rows open). No consistent-sheath ARC result exists.
+- **Runs not previously logged (able-ada's handoff; checked in the logs):** val/p_cold converged only at the old tolerances (lag 1.5e-3, resolution row 0.36), T_t0 33.0. 2d-v3/mol_chi0.01 (T_t0 297) and mol_chi0.10 (T_t0 10.1; lag 6.4e-3) also passed only the old CLOSETOL 1e-2. All predate the sheath and grid changes; do not quote.
+- The driver's defaults are still RESTOL 1e-3 / CLOSETOL 1e-2; acceptance runs set 1e-4 / 1e-3 explicitly. Left unchanged.
+
+**Process.** Four first-batch runs (chi001, s04_farclosed, n03_c04, n03_c10) jumped too far from their start state and were still on their first iteration after 2.5–3 h (level factor 2e-7 to 0.4, NOT steady); stopped and redone in steps. Verdict: the model is not validated against published SPARC results. Next code, in order: real-wall tubes / published equilibrium (removes FAR), private-flux region, neutral energy, flux limiter (off by default).
