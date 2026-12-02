@@ -4820,3 +4820,38 @@ Question: are the converged answers *the* answer, or artefacts of the path and t
 - The driver's defaults are still RESTOL 1e-3 / CLOSETOL 1e-2; acceptance runs set 1e-4 / 1e-3 explicitly. Left unchanged.
 
 **Process.** Four first-batch runs (chi001, s04_farclosed, n03_c04, n03_c10) jumped too far from their start state and were still on their first iteration after 2.5–3 h (level factor 2e-7 to 0.4, NOT steady); stopped and redone in steps. Verdict: the model is not validated against published SPARC results. Next code, in order: real-wall tubes / published equilibrium (removes FAR), private-flux region, neutral energy, flux limiter (off by default).
+
+## 2026-12-01 — Physical far boundary (simple-SOL width) and consistency checks: χ 0.04 matches Lore, the χ trend is still too steep (StoneLab-exhaust e5c2aa0; runs in stonelab-runs/exhaust-sparc/ext)
+**Code.** `far: {kind: "simple-sol"}` (driver `FAR=simple`, off by default) replaces the guessed FAR decay length with λ = √(D L_sh / c_s). L_sh is the connection length of the field line midway between the fan's outer edge and the outboard-midplane wall (11.6–12.4 m here). c_s is from the outer tube's upstream T_e + T_i, updated every iteration and exact on restart. A new ledger lag row covers it. The test is on the ARC fixture; 64/64 edge+neutrals tests pass.
+
+**Placement.** On the public PRD wall, tubes reach the outer target out to 4 mm (the midplane wall gap is 7.4 mm). 5–6 mm tubes end on the baffle (L ≈ 12 m) and 8 mm+ on the main wall. So the physical domain edge is ~4 mm, not the baseline 2.5 mm. At χ 0.04 the 2.5 mm domain gives T_e,t 10.5 eV and the 4 mm domain 43.6 eV, so the result depends strongly on domain width.
+
+**All χ on the 4 mm domain, FAR=simple, 1e20, 10 MW (converged, all rows closed; Lore Table 2 outer-target max):**
+
+| χ | λ_far (mm) | T_e,t ours / Lore (eV) | q⊥ ours / Lore (MW/m²) | n_e,t ours / Lore (1e21) | far loss (MW of 6.7) |
+|---|---|---|---|---|---|
+| 0.01 | 3.9 | 213 / 64.8 | 61.3 / 30.5 | 1.25 / 4.0 | 0.54 |
+| 0.02 | 5.1 | 111 / 81.8 | 37.0 / 33.3 | 1.51 / 3.5 | 1.26 |
+| 0.04 | 6.9 | 43.6 / 45.9 | 18.8 / 17.6 | 2.19 / 2.3 | 2.57 |
+| 0.05 | 7.6 | 19.4 / – | – | – | 3.31 |
+| 0.08 | 9.5 | 0.4 / 12.4 | 1.7 / 6.7 | 2.45 / 1.6 | 4.66 |
+| 0.10 | 11.0 | 0.2 / 6.3 | 0.9 / 4.6 | 0.07 / 1.8 | 4.51 |
+| 0.10, 0.8e20 | 10.6 | 1.6 / 6.3 (1e20) | 2.6 / 4.6 | 2.82 / 1.8 | 4.41 |
+- χ 0.04 is within 5–7 % on all three. That is again a crossing: from χ 0.01 to 0.08 ours spans 213 → 0.4 eV, Lore's 65 → 12.
+- The far loss rises from 8 % to 70 % of the leg power, and 96–98 % of it leaves the main SOL above the X-point (`diag/farwhere.ts`). The outer tube is at 44–64 eV upstream. In SOLPS, power crossing the 4 mm surface still reaches baffle/target structures that our grid lacks, so the high-χ collapse is at least partly a domain artefact.
+- χ 0.10 at 1e20 sits in a fuelling run-away (fuel 2.3e22 /s, target flux 0.08e23 /s). Do not quote it beyond "collapsed".
+- The low-χ side is too hot by 35–230 %. The candidates are the missing ion flux limiter (T_i,u 628 eV at χ 0.01) and the missing private-flux region.
+
+**Consistency checks (no experiment; `diag/consistency.ts` on converged runs):**
+- Ion conductive flux / free streaming: 1.0–2.5 (SOLPS caps at 0.5). The worst point is upstream, 25–33 m from the target. Electrons are at 0.09–0.17 (cap 0.15).
+- Total pressure target/upstream: 0.80–0.86 attached, 0.80 at 5 eV, 0.44 at 0.8 eV. SOLPS (Lomanowski Fig. 3a) has 1.1–1.3, ~1.0 and ~0.6. With D₂ ours gives 1.17, a gain that is not explained.
+- ν* 4–13. Kn at the target 0.5–8, so fluid closure is marginal at the target for the hot cases.
+- Fixed 3 eV atoms pull T_i from 14 to 3 eV in the last cm while T_e stays at 62 eV (ref_c04).
+- Hermes-3 slab rerun is identical to 11-14 (n_u decay 8.28 vs 8.53 mm, T_e,u 24.9 vs 25.8 eV, Γ_t 37.8 vs 33.5).
+
+**Other.** n06_c04 (30 Nov chain) converged: T_e,t 213 eV at 0.6e20, χ 0.04.
+
+**Verdict.** Still not validated. The physical boundary fixes one point (χ 0.04) without a tuned number, but not the χ trend. Next, in order:
+1. Ion and electron flux limiter, and atoms at T_i (all off by default).
+2. Baffle-ending tubes for 4–7.4 mm.
+3. TCV-X21 with the current model (measurements).
